@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MENYA | Iga, Menya, Terimbere</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        :root {
+            --primary: #c9a55c;
+            --secondary: #1e4d58;
+            --bg-body: #faf9f6;     
+            --text-dark: #2a2a2a;
+            --text-light: #ffffff;
+            --shadow: 0 6px 15px rgba(30, 77, 88, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; transition: all 0.3s ease; }
+        body { background-color: var(--bg-body); color: var(--text-dark); display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; }
+
+        header {
+            background: var(--secondary);
+            color: var(--text-light);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .logo h1 { color: var(--primary); font-size: 1.8rem; letter-spacing: 2px; }
+
+        .menu-toggle {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 28px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .menu-toggle span { height: 3px; width: 100%; background: white; border-radius: 3px; }
+
+        nav.nav-panel {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 260px;
+            height: 100vh;
+            background: white;
+            padding: 80px 30px;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            z-index: 1500;
+        }
+        nav.nav-panel.active { right: 0; }
+        .nav-links { list-style: none; display: flex; flex-direction: column; gap: 25px; }
+        .nav-links a { text-decoration: none; color: var(--secondary); font-weight: bold; text-transform: uppercase; font-size: 1.1rem; }
+
+        .content-container { padding: 30px 5%; flex: 1; max-width: 1200px; margin: 0 auto; width: 100%; }
+        
+        .filter-container { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .filter-btn { padding: 10px 22px; border: none; background: white; color: var(--secondary); border-radius: 25px; cursor: pointer; box-shadow: var(--shadow); font-weight: 600; }
+        .filter-btn.active { background: var(--primary); color: white; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            display: block;
+            border-top: 5px solid var(--primary);
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .category-tag { color: var(--primary); font-size: 0.75rem; font-weight: 800; text-transform: uppercase; margin-bottom: 12px; display: block; }
+        .card h3 { margin-bottom: 12px; color: var(--secondary); font-size: 1.3rem; }
+        .card p { font-size: 0.95rem; color: #555; line-height: 1.5; }
+
+        /* Full Screen Post View */
+        #postOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-body);
+            z-index: 2000;
+            display: none;
+            overflow-y: auto;
+            padding: 40px 5%;
+        }
+        .overlay-content { max-width: 800px; margin: 0 auto; }
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: var(--secondary);
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .full-post-title { color: var(--secondary); font-size: 2.2rem; margin-bottom: 15px; }
+        .full-post-body { line-height: 1.8; font-size: 1.1rem; color: #333; }
+
+        footer { background: var(--secondary); color: white; padding: 30px; text-align: center; margin-top: 40px; }
+        .made-rw { font-weight: bold; color: var(--primary); margin-top: 10px; display: block; }
+
+        #loading { text-align: center; padding: 50px; font-weight: bold; color: var(--secondary); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo"><h1>MENYA</h1></div>
+        <div class="menu-toggle" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </header>
+
+    <nav class="nav-panel" id="navPanel">
+        <ul class="nav-links">
+            <li><a href="#" onclick="loadPosts('all'); toggleMenu();">Byose</a></li>
+            <li><a href="#" onclick="loadPosts('habits'); toggleMenu();">Habits</a></li>
+            <li><a href="#" onclick="loadPosts('facts'); toggleMenu();">Facts</a></li>
+            <li><a href="#" onclick="loadPosts('tutoring'); toggleMenu();">Tutoring</a></li>
+        </ul>
+    </nav>
+
+    <div class="content-container">
+        <div class="filter-container">
+            <button class="filter-btn active" id="btn-all" onclick="loadPosts('all')">Byose</button>
+            <button class="filter-btn" id="btn-habits" onclick="loadPosts('habits')">Habits</button>
+            <button class="filter-btn" id="btn-facts" onclick="loadPosts('facts')">Facts</button>
+            <button class="filter-btn" id="btn-tutoring" onclick="loadPosts('tutoring')">Tutoring</button>
+        </div>
+
+        <div id="loading">Tegereza gato...</div>
+        <div class="grid" id="contentGrid"></div>
+    </div>
+
+    <div id="postOverlay">
+        <div class="overlay-content">
+            <span class="back-btn" onclick="closePost()">← Subira inyuma</span>
+            <div id="fullPostData">
+                </div>
+            
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Menya Platform</p>
+        <span class="made-rw">🇷🇼 Proudly made in Rwanda</span>
+    </footer>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCNIsjSl60AlGmtmtC4H3uy5bQ_WCG2HV0",
+            authDomain: "poats-dd25a.firebaseapp.com",
+            projectId: "poats-dd25a",
+            storageBucket: "poats-dd25a.firebasestorage.app",
+            messagingSenderId: "804924221918",
+            appId: "1:804924221918:web:2aeed317da8773e3fbd54f"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        function loadPosts(filter = 'all') {
+            const grid = document.getElementById('contentGrid');
+            const loading = document.getElementById('loading');
+            grid.innerHTML = '';
+            loading.style.display = 'block';
+
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            if(filter === 'all') document.getElementById('btn-all').classList.add('active');
+            else document.getElementById(`btn-${filter}`).classList.add('active');
+
+            let postsQuery = db.collection('posts').orderBy('createdAt', 'desc').limit(20);
+            
+            if (filter !== 'all') {
+                postsQuery = db.collection('posts').where('category', '==', filter).orderBy('createdAt', 'desc');
+            }
+
+            postsQuery.onSnapshot((querySnapshot) => {
+                loading.style.display = 'none';
+                grid.innerHTML = ''; 
+
+                if (querySnapshot.empty) {
+                    grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1;">Nta makuru aboneka ubu.</p>';
+                    return;
+                }
+
+                querySnapshot.forEach((doc) => {
+                    const post = doc.data();
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.onclick = () => openPost(doc.id);
+                    card.innerHTML = `
+                        <span class="category-tag">${post.category}</span>
+                        <h3>${post.title}</h3>
+                        <p>${post.content.substring(0, 100)}...</p> 
+                    `;
+                    grid.appendChild(card);
+                });
+            }, (error) => {
+                console.error("Error:", error);
+                loading.innerText = "Habaye ikibazo mu gushaka amakuru.";
+            });
+        }
+
+        async function openPost(postId) {
+            const overlay = document.getElementById('postOverlay');
+            const container = document.getElementById('fullPostData');
+            
+            overlay.style.display = 'block';
+            document.body.style.overflow = 'hidden'; // Guhagarika kuscrolla inyuma
+            container.innerHTML = 'Loading...';
+
+            try {
+                const doc = await db.collection('posts').doc(postId).get();
+                if (doc.exists) {
+                    const post = doc.data();
+                    container.innerHTML = `
+                        <span class="category-tag">${post.category}</span>
+                        <h2 class="full-post-title">${post.title}</h2>
+                        <div class="full-post-body">${post.content}</div>
+                    `;
+                }
+            } catch (error) {
+                container.innerHTML = "Icyitonderwa: Ntitubashije gufungura amakuru.";
+            }
+        }
+
+        function closePost() {
+            document.getElementById('postOverlay').style.display = 'none';
+            document.body.style.overflow = 'auto'; // Gusubiza kuscrolla
+        }
+
+        function toggleMenu() {
+            document.getElementById('navPanel').classList.toggle('active');
+        }
+
+        loadPosts('all');
+    </script>
+</body>
+</html>
