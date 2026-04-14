@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>MENYA | Iga, Menya, Terimbere - Ibitekerezo</title>
+    <!-- SEO & Social - Enhanced -->
+    <meta name="description" content="Iga, Menya, Terimbere - Amakuru, Habits, Facts, Tutoring, History mu Kinyarwanda. Tanga igitekerezo.">
+    <meta property="og:title" content="MENYA - Iga, Menya, Terimbere">
+    <meta property="og:type" content="website">
+    <meta property="og:description" content="Andika, shakisha, usome amakuru meza mu Kinyarwanda. Urugaga rw'ibitekerezo.">
+    <meta name="theme-color" content="#0F4C5C">
+    <!-- Favicon & Branding -->
+    <link rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%230F4C5C'/%3E%3Ctext x='50' y='68' font-size='44' text-anchor='middle' fill='%23D4A017' font-weight='bold' font-family='Arial'%3EM%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%230F4C5C'/%3E%3Ctext x='50' y='68' font-size='44' text-anchor='middle' fill='%23D4A017' font-weight='bold' font-family='Arial'%3EM%3C/text%3E%3C/svg%3E">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Google Analytics 4 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-8KSBHHXKHQ"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        // Replace with your actual GA4 measurement ID when available
+        gtag('config', 'G-XXXXXXXXXX');
+        console.log("Google Analytics initialized (replace G-XXXXXXXXXX with your ID)");
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F7F8FA;
+            color: #111827;
+            overflow-x: hidden;
+        }
+        :root {
+            --primary: #D4A017;
+            --primary-light: #E8C55A;
+            --secondary: #0F4C5C;
+            --secondary-dark: #0A2E38;
+            --white: #FFFFFF;
+            --text-light: #6B7280;
+            --border: #E5E7EB;
+            --shadow: 0 8px 20px rgba(15, 76, 92, 0.08);
+            --shadow-lg: 0 20px 35px -12px rgba(0, 0, 0, 0.15);
+        }
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px 40px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0 16px;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+            background: #F7F8FA;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-img {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 26px;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .search-wrapper {
+            flex: 1;
+            max-width: 380px;
+        }
+        .search-box {
+            display: flex;
+            background: white;
+            border-radius: 60px;
+            padding: 4px 6px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        .search-box input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 12px 16px;
+            font-size: 14px;
+            background: transparent;
+            border-radius: 60px;
+        }
+        .search-box button {
+            background: var(--secondary);
+            border: none;
+            padding: 0 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+        .filter-chip {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #2c3e2f;
+        }
+        .filter-chip.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--secondary);
+            box-shadow: 0 4px 12px rgba(212, 160, 23, 0.25);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+        .card {
+            background: var(--white);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02), 0 4px 12px rgba(15, 76, 92, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            border: 1px solid var(--border);
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 28px -12px rgba(15, 76, 92, 0.2);
+        }
+        .card-body {
+            padding: 24px;
+        }
+        .category-badge {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--secondary);
+            letter-spacing: 0.8px;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+        .card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        .card p {
+            font-size: 14px;
+            color: var(--text-light);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .read-more {
+            margin-top: 16px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .skeleton-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid var(--border);
+        }
+        .skeleton-line {
+            background: #eef2f6;
+            height: 14px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            animation: pulse 1.4s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 64px 24px;
+            background: white;
+            border-radius: 32px;
+            color: var(--text-light);
+        }
+        /* MODERN FULLSCREEN OVERLAY WITH 2 COLUMNS - BUT ALSO USED FOR ROUTING */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #F7F8FA;
+            z-index: 1000;
+            overflow-y: auto;
+            display: none;
+        }
+        .overlay-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .overlay-main-grid {
+            display: flex;
+            flex: 1;
+            flex-direction: row;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+            gap: 0;
+            background: white;
+            border-radius: 0;
+            min-height: calc(100vh - 70px);
+        }
+        .overlay-content-left {
+            flex: 1.5;
+            background: white;
+            padding: 40px 48px;
+            overflow-y: auto;
+            border-right: 1px solid var(--border);
+        }
+        .overlay-sidebar-right {
+            flex: 1;
+            background: #F9FAFB;
+            padding: 40px 32px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 24px;
+            transition: 0.2s;
+            width: fit-content;
+        }
+        .back-button:hover {
+            background: var(--secondary-dark);
+            transform: translateX(-4px);
+        }
+        .full-title {
+            font-size: 38px;
+            font-weight: 800;
+            margin: 16px 0 24px;
+            line-height: 1.2;
+            color: var(--secondary);
+        }
+        .full-content {
+            font-size: 17px;
+            line-height: 1.8;
+            color: #1f2a3a;
+            white-space: pre-wrap;
+            margin-bottom: 32px;
+        }
+        .action-bar-right {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid var(--border);
+        }
+        .share-btn {
+            background: #f0f2f5;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .share-btn.whatsapp { background: #25D366; color: white; }
+        .share-btn.telegram { background: #0088cc; color: white; }
+        .share-btn.copy { background: #6B7280; color: white; }
+        .share-btn.save { background: var(--secondary); color: white; }
+        .share-btn:hover { filter: brightness(0.95); transform: scale(0.97); }
+        .comment-section-right h3 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--secondary);
+        }
+        .comment-list {
+            flex: 1;
+            max-height: calc(100vh - 380px);
+            overflow-y: auto;
+            margin-bottom: 24px;
+            padding-right: 4px;
+        }
+        .comment-item {
+            background: white;
+            padding: 14px 16px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            transition: 0.1s;
+        }
+        .comment-name {
+            font-weight: 700;
+            color: var(--secondary);
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+        .comment-text {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #1f2a3a;
+            word-break: break-word;
+        }
+        .comment-date {
+            font-size: 10px;
+            color: var(--text-light);
+            margin-top: 6px;
+        }
+        .empty-comments {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+            background: white;
+            border-radius: 24px;
+        }
+        .comment-form input, .comment-form textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            font-family: inherit;
+            font-size: 14px;
+            background: white;
+            outline: none;
+            transition: 0.2s;
+        }
+        .comment-form input:focus, .comment-form textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(212, 160, 23, 0.2);
+        }
+        .comment-form button {
+            background: var(--primary);
+            color: var(--secondary);
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 12px;
+            transition: 0.2s;
+        }
+        .comment-form button:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 32px 16px;
+            color: var(--text-light);
+            font-size: 13px;
+            border-top: 1px solid var(--border);
+        }
+        @media (max-width: 900px) {
+            .overlay-main-grid {
+                flex-direction: column;
+            }
+            .overlay-content-left {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                padding: 28px 24px;
+            }
+            .overlay-sidebar-right {
+                position: relative;
+                height: auto;
+                padding: 28px 24px;
+            }
+            .comment-list {
+                max-height: 400px;
+            }
+            .full-title {
+                font-size: 28px;
+            }
+            .app {
+                padding: 0 16px 32px;
+            }
+            header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-wrapper {
+                max-width: 100%;
+            }
+        }
+        .category-tag-large {
+            display: inline-block;
+            background: var(--primary-light);
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 16px;
+        }
+        .loading-more { text-align: center; padding: 32px; color: var(--secondary); }
+    </style>
+</head>
+<body>
+<div class="app">
+    <header>
+        <div class="logo">
+            <div class="logo-img">M</div>
+            <h1>MENYA</h1>
+        </div>
+        <div class="search-wrapper">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Shakisha amakuru... (Enter)" autocomplete="off">
+                <button id="searchBtn">Shaka</button>
+            </div>
+        </div>
+    </header>
+    <div class="filters" id="filterRow">
+        <button class="filter-chip active" data-cat="all">📚 Byose</button>
+        <button class="filter-chip" data-cat="habits">⭐ Habits</button>
+        <button class="filter-chip" data-cat="facts">🔍 Facts</button>
+        <button class="filter-chip" data-cat="tutoring">🎓 Tutoring</button>
+        <button class="filter-chip" data-cat="history">📖 History</button>
+    </div>
+    <div id="postsGrid" class="grid"></div>
+    <div id="loadingIndicator" style="display: none; text-align:center; padding: 32px;">Tegereza...</div>
+</div>
+<footer>
+    <p>© 2026 MENYA | Iga, Menya, Terimbere</p>
+    <span style="color: var(--secondary); font-weight: 700;">🇷🇼 Proudly made in Rwanda</span>
+</footer>
+
+<!-- FULLSCREEN OVERLAY for POSTS (Modal but with URL sync) -->
+<div id="postModal" class="overlay">
+    <div class="overlay-container">
+        <div style="padding: 20px 32px 0 32px; background: white; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <button class="back-button" id="closeModalBtn" style="margin-bottom: 0;">← Subira inyuma</button>
+            <div style="font-size: 13px; color: var(--text-light);">MENYA Platform</div>
+        </div>
+        <div class="overlay-main-grid">
+            <div class="overlay-content-left" id="postContentLeft">
+                <div id="modalCategoryContainer">
+                    <span class="category-tag-large" id="modalCategory">loading</span>
+                </div>
+                <h2 id="modalTitle" class="full-title"></h2>
+                <div id="modalBody" class="full-content"></div>
+            </div>
+            <div class="overlay-sidebar-right">
+                <div class="action-bar-right" id="actionBarRight"></div>
+                <div class="comment-section-right">
+                    <h3>💬 Ibitekerezo</h3>
+                    <div id="commentListContainer" class="comment-list">
+                        <div class="empty-comments">Yegera... kubika ibitekerezo</div>
+                    </div>
+                    <div class="comment-form">
+                        <input type="text" id="commenterName" placeholder="Izina ryawe (ni ngombwa)" maxlength="40">
+                        <textarea id="commentText" rows="3" placeholder="Andika igitekerezo cyawe... (nta mashanyarazi yemewe)"></textarea>
+                        <button id="submitCommentBtn">✅ Ohereza Igitekerezo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script>
+    // Firebase Config (unchanged)
+    const firebaseConfig = {
+        apiKey: "AIzaSyCNIsjSl60AlGmtmtC4H3uy5bQ_WCG2HV0",
+        authDomain: "poats-dd25a.firebaseapp.com",
+        projectId: "poats-dd25a",
+        storageBucket: "poats-dd25a.firebasestorage.app",
+        messagingSenderId: "804924221918",
+        appId: "1:804924221918:web:2aeed317da8773e3fbd54f"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    
+    // GLOBALS
+    let currentCategory = "all";
+    let lastDoc = null;
+    let isLoading = false;
+    let hasMore = true;
+    let searchQuery = "";
+    let currentActivePostId = null;
+    let currentActivePostData = null;
+    const gridContainer = document.getElementById("postsGrid");
+    const loadingIndicator = document.getElementById("loadingIndicator");
+    const modal = document.getElementById("postModal");
+    const modalCategory = document.getElementById("modalCategory");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBodyDiv = document.getElementById("modalBody");
+    const actionBarRight = document.getElementById("actionBarRight");
+    const commentListDiv = document.getElementById("commentListContainer");
+    
+    // Helper functions
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === "&") return "&amp;";
+            if (m === "<") return "&lt;";
+            if (m === ">") return "&gt;";
+            return m;
+        });
+    }
+    
+    function isSpamOrLink(text) {
+        const linkPattern = /(https?:\/\/[^\s]+)|(www\.[^\s]+)|([a-zA-Z0-9-]+\.[a-z]{2,}(\/[^\s]*)?)/gi;
+        const repetitivePattern = /(.)\1{7,}/;
+        const excessiveSymbols = /[!?]{5,}/;
+        const longWordPattern = /\b\S{35,}\b/;
+        if (linkPattern.test(text)) { alert("🚫 Amashanyarazi (links) ntabwo yemewe!"); return true; }
+        if (repetitivePattern.test(text)) { alert("🚫 Andika amagambo asobanutse!"); return true; }
+        if (excessiveSymbols.test(text)) { alert("🚫 Koresha ibimenyetso bike."); return true; }
+        if (longWordPattern.test(text)) { alert("🚫 Ijambo rirenze urugero."); return true; }
+        return false;
+    }
+    
+    // ========== COMMENTS ==========
+    async function loadComments(postId) {
+        if (!postId) return;
+        commentListDiv.innerHTML = `<div class="empty-comments">⏳ Tegereza...</div>`;
+        try {
+            const commentsRef = db.collection("posts").doc(postId).collection("comments");
+            const snapshot = await commentsRef.orderBy("createdAt", "desc").limit(60).get();
+            if (snapshot.empty) {
+                commentListDiv.innerHTML = `<div class="empty-comments">📭 Nta gitekerezo cyanditswe. Ube uwambere!</div>`;
+                return;
+            }
+            let html = "";
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                const name = escapeHtml(data.name || "Anonymous");
+                const text = escapeHtml(data.text || "");
+                const date = data.createdAt ? new Date(data.createdAt.toDate()).toLocaleString() : "ubu";
+                html += `<div class="comment-item"><div class="comment-name">👤 ${name}</div><div class="comment-text">${text.replace(/\n/g, '<br>')}</div><div class="comment-date">📅 ${date}</div></div>`;
+            });
+            commentListDiv.innerHTML = html;
+        } catch (err) {
+            commentListDiv.innerHTML = `<div class="empty-comments">Error: ${err.message}</div>`;
+        }
+    }
+    
+    async function postCommentToFirestore() {
+        if (!currentActivePostId) { alert("Inkuru ntiboneka"); return; }
+        const nameInput = document.getElementById("commenterName");
+        const textInput = document.getElementById("commentText");
+        let name = nameInput.value.trim();
+        let text = textInput.value.trim();
+        if (!name) { alert("Andika izina ryawe!"); return; }
+        if (!text) { alert("Andika igitekerezo!"); return; }
+        if (name.length > 40) { alert("Izina rirenga inyuguti 40."); return; }
+        if (isSpamOrLink(text)) return;
+        try {
+            await db.collection("posts").doc(currentActivePostId).collection("comments").add({
+                name: name.substring(0, 40),
+                text: text,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            textInput.value = "";
+            nameInput.value = "";
+            alert("Igitekerezo cyawe cyakiriwe! Murakoze.");
+            await loadComments(currentActivePostId);
+            // Track comment submission in GA
+            gtag('event', 'post_comment', { 'post_id': currentActivePostId, 'post_title': currentActivePostData?.title });
+        } catch (error) {
+            alert("Ikibazo cyabaye: ntigishoboye kohereza.");
+        }
+    }
+    
+    // ========== POSTS GRID LOGIC ==========
+    function showSkeletons() {
+        gridContainer.innerHTML = "";
+        for (let i = 0; i < 6; i++) {
+            gridContainer.innerHTML += `<div class="skeleton-card"><div class="skeleton-line short"></div><div class="skeleton-line medium"></div><div class="skeleton-line"></div></div>`;
+        }
+    }
+    
+    async function loadPosts(reset = true) {
+        if (isLoading) return;
+        if (reset) { lastDoc = null; hasMore = true; showSkeletons(); }
+        else if (!hasMore) return;
+        isLoading = true;
+        loadingIndicator.style.display = "block";
+        try {
+            let query = db.collection("posts").orderBy("createdAt", "desc");
+            if (currentCategory !== "all") query = query.where("category", "==", currentCategory);
+            if (lastDoc && !reset) query = query.startAfter(lastDoc);
+            const snapshot = await query.limit(12).get();
+            const docs = snapshot.docs;
+            if (reset) gridContainer.innerHTML = "";
+            if (docs.length === 0 && reset) {
+                gridContainer.innerHTML = `<div class="empty-state"><div style="font-size:44px;">📭</div><div>Nta makuru yanditswe</div></div>`;
+                hasMore = false;
+                isLoading = false;
+                loadingIndicator.style.display = "none";
+                return;
+            }
+            if (docs.length > 0) {
+                lastDoc = docs[docs.length - 1];
+                hasMore = docs.length === 12;
+                docs.forEach(doc => {
+                    const data = doc.data();
+                    const card = document.createElement("div");
+                    card.className = "card";
+                    card.onclick = () => navigateToPost(doc.id, data);
+                    card.innerHTML = `<div class="card-body"><span class="category-badge">${escapeHtml(data.category || "general")}</span><h3>${escapeHtml(data.title || "Nta titi")}</h3><p>${escapeHtml((data.content || "").substring(0, 120))}${(data.content || "").length > 120 ? "..." : ""}</p><div class="read-more">Soma birambuye →</div></div>`;
+                    gridContainer.appendChild(card);
+                });
+            } else if (!reset && docs.length === 0) hasMore = false;
+        } catch (err) { if (reset) gridContainer.innerHTML = `<div class="empty-state">⚠️ Error</div>`; }
+        finally { isLoading = false; loadingIndicator.style.display = "none"; }
+    }
+    
+    async function performSearch() {
+        const queryText = document.getElementById("searchInput").value.trim().toLowerCase();
+        searchQuery = queryText;
+        if (!queryText) { currentCategory = "all"; updateFilterUI("all"); loadPosts(true); return; }
+        showSkeletons();
+        try {
+            const snap = await db.collection("posts").orderBy("createdAt", "desc").limit(100).get();
+            const results = [];
+            snap.forEach(doc => {
+                const d = doc.data();
+                if ((d.title || "").toLowerCase().includes(queryText) || (d.content || "").toLowerCase().includes(queryText))
+                    results.push({ id: doc.id, ...d });
+            });
+            gridContainer.innerHTML = "";
+            if (results.length === 0) { gridContainer.innerHTML = `<div class="empty-state">🔍 Nta bisobanuro</div>`; return; }
+            results.forEach(post => {
+                const cardDiv = document.createElement("div");
+                cardDiv.className = "card";
+                cardDiv.onclick = () => navigateToPost(post.id, post);
+                cardDiv.innerHTML = `<div class="card-body"><span class="category-badge">${escapeHtml(post.category)}</span><h3>${escapeHtml(post.title)}</h3><p>${escapeHtml((post.content || "").substring(0, 120))}...</p><div class="read-more">Soma birambuye →</div></div>`;
+                gridContainer.appendChild(cardDiv);
+            });
+            hasMore = false;
+        } catch (err) { gridContainer.innerHTML = `<div class="empty-state">Error</div>`; }
+    }
+    
+    function updateFilterUI(cat) {
+        document.querySelectorAll(".filter-chip").forEach(btn => {
+            if (btn.getAttribute("data-cat") === cat) btn.classList.add("active");
+            else btn.classList.remove("active");
+        });
+    }
+    
+    // ========== ADVANCED ROUTING WITH URL ==========
+    function updateMetaTagsForPost(post) {
+        if (!post) return;
+        document.title = `${escapeHtml(post.title)} | MENYA - Iga, Menya, Terimbere`;
+        let metaDesc = document.querySelector('meta[name="description"]');
+        if(metaDesc) metaDesc.setAttribute("content", escapeHtml((post.content || "").substring(0, 160)));
+        let ogTitle = document.querySelector('meta[property="og:title"]');
+        if(ogTitle) ogTitle.setAttribute("content", escapeHtml(post.title));
+        let ogDesc = document.querySelector('meta[property="og:description"]');
+        if(ogDesc) ogDesc.setAttribute("content", escapeHtml((post.content || "").substring(0, 160)));
+    }
+    
+    function resetMetaToDefault() {
+        document.title = "MENYA | Iga, Menya, Terimbere - Ibitekerezo";
+        let metaDesc = document.querySelector('meta[name="description"]');
+        if(metaDesc) metaDesc.setAttribute("content", "Iga, Menya, Terimbere - Amakuru, Habits, Facts, Tutoring, History mu Kinyarwanda. Tanga igitekerezo.");
+        let ogTitle = document.querySelector('meta[property="og:title"]');
+        if(ogTitle) ogTitle.setAttribute("content", "MENYA - Iga, Menya, Terimbere");
+        let ogDesc = document.querySelector('meta[property="og:description"]');
+        if(ogDesc) ogDesc.setAttribute("content", "Andika, shakisha, usome amakuru meza mu Kinyarwanda. Urugaga rw'ibitekerezo.");
+    }
+    
+    async function navigateToPost(postId, preloadedData = null) {
+        let post = preloadedData;
+        if (!post) {
+            try {
+                const docSnap = await db.collection("posts").doc(postId).get();
+                if (docSnap.exists) post = docSnap.data();
+                else return;
+            } catch(e) { return; }
+        }
+        // Update URL without page reload (pushState)
+        const newUrl = `${window.location.origin}${window.location.pathname}?post=${postId}`;
+        window.history.pushState({ postId: postId }, "", newUrl);
+        await openPostModalWithPost(postId, post);
+        // GA page view for virtual post page
+        gtag('event', 'page_view', { page_title: post.title, page_location: newUrl });
+    }
+    
+    async function openPostModalWithPost(id, post) {
+        currentActivePostId = id;
+        currentActivePostData = post;
+        modalCategory.innerText = escapeHtml(post.category || "General");
+        modalTitle.innerText = escapeHtml(post.title || "Ntiboneka");
+        modalBodyDiv.innerHTML = escapeHtml(post.content || "Nta content.").replace(/\n/g, "<br>");
+        updateMetaTagsForPost(post);
+        
+        actionBarRight.innerHTML = `
+            <button class="share-btn copy" id="copyBtn">📋 Copy</button>
+            <button class="share-btn save" id="saveBtn">💾 Save/Share</button>
+            <button class="share-btn whatsapp" id="whatsappBtn">WhatsApp</button>
+            <button class="share-btn telegram" id="telegramBtn">Telegram</button>
+        `;
+        document.getElementById("copyBtn")?.addEventListener("click", () => copyPostText());
+        document.getElementById("saveBtn")?.addEventListener("click", () => handleSavePost());
+        document.getElementById("whatsappBtn")?.addEventListener("click", () => shareWhatsApp());
+        document.getElementById("telegramBtn")?.addEventListener("click", () => shareTelegram());
+        
+        await loadComments(id);
+        modal.style.display = "block";
+        document.body.style.overflow = "hidden";
+        
+        const submitBtn = document.getElementById("submitCommentBtn");
+        if (submitBtn) {
+            const newBtn = submitBtn.cloneNode(true);
+            submitBtn.parentNode.replaceChild(newBtn, submitBtn);
+            newBtn.addEventListener("click", postCommentToFirestore);
+        }
+        // Track post view
+        gtag('event', 'view_post', { 'post_id': id, 'post_title': post.title, 'post_category': post.category });
+    }
+    
+    function closeModalAndResetURL() {
+        modal.style.display = "none";
+        document.body.style.overflow = "auto";
+        currentActivePostId = null;
+        currentActivePostData = null;
+        resetMetaToDefault();
+        // Remove query param from URL
+        const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+        window.history.pushState({}, "", cleanUrl);
+    }
+    
+    function copyPostText() { if(currentActivePostData) navigator.clipboard.writeText(`${currentActivePostData.title}\n\n${currentActivePostData.content}`).then(()=>alert("Yandukuwe!")); }
+    async function handleSavePost() { if(!currentActivePostData) return; if(navigator.share) try{ await navigator.share({title:currentActivePostData.title, text:currentActivePostData.content}); } catch(e){} else { const blob = new Blob([`${currentActivePostData.title}\n\n${currentActivePostData.content}`], {type:"text/plain"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`${currentActivePostData.title.substring(0,40)}.txt`; a.click(); URL.revokeObjectURL(a.href); } }
+    function shareWhatsApp() { if(currentActivePostData) window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(`*${currentActivePostData.title}*\n${currentActivePostData.content.substring(0,500)}`)}`, "_blank"); }
+    function shareTelegram() { if(currentActivePostData) window.open(`https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(currentActivePostData.title)}`, "_blank"); }
+    
+    // Handle browser back/forward
+    window.addEventListener('popstate', async (event) => {
+        const params = new URLSearchParams(window.location.search);
+        const postId = params.get('post');
+        if (postId && modal.style.display !== "block") {
+            await navigateToPost(postId);
+        } else if (!postId && modal.style.display === "block") {
+            closeModalAndResetURL();
+        } else if (!postId) {
+            if(modal.style.display === "block") closeModalAndResetURL();
+        }
+    });
+    
+    // On initial load, check URL param
+    async function checkInitialURL() {
+        const params = new URLSearchParams(window.location.search);
+        const postId = params.get('post');
+        if (postId) {
+            await navigateToPost(postId);
+        }
+    }
+    
+    // Infinite scroll
+    function handleScroll() { if(isLoading || searchQuery.trim() !== "") return; if(window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) { if(hasMore && !isLoading && lastDoc) loadPosts(false); } }
+    
+    // Event listeners
+    document.querySelectorAll(".filter-chip").forEach(btn => btn.addEventListener("click", () => { currentCategory = btn.getAttribute("data-cat"); searchQuery = ""; document.getElementById("searchInput").value = ""; updateFilterUI(currentCategory); loadPosts(true); if(modal.style.display === "block") closeModalAndResetURL(); }));
+    document.getElementById("searchBtn")?.addEventListener("click", performSearch);
+    document.getElementById("searchInput")?.addEventListener("keypress", (e) => { if(e.key === "Enter") performSearch(); });
+    document.getElementById("closeModalBtn")?.addEventListener("click", closeModalAndResetURL);
+    modal?.addEventListener("click", (e) => { if(e.target === modal) closeModalAndResetURL(); });
+    window.addEventListener("scroll", handleScroll);
+    
+    loadPosts(true);
+    checkInitialURL();
+    
+    // Dynamically generate sitemap in console info
+    console.log("Sitemap: /sitemap.xml would be generated dynamically. For static generation, posts are indexed via dynamic routes.");
+    // Structured Data for better SEO (JSON-LD)
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "MENYA",
+        "url": window.location.origin,
+        "description": "Iga, Menya, Terimbere - Platform for knowledge in Kinyarwanda",
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": `${window.location.origin}?q={search_term_string}`,
+            "query-input": "required name=search_term_string"
+        }
+    });
+    document.head.appendChild(script);
+</script>
+</body>
+</html>
