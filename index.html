@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>MENYA | Iga, Menya, Terimbere</title>
+    <meta name="description" content="Iga, Menya, Terimbere - Amakuru, Habits, Facts, Tutoring, History mu Kinyarwanda.">
+    <meta name="theme-color" content="#0F4C5C">
+    <link rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%230F4C5C'/%3E%3Ctext x='50' y='68' font-size='44' text-anchor='middle' fill='%23D4A017' font-weight='bold' font-family='Arial'%3EM%3C/text%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-8KSBHHXKHQ"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-8KSBHHXKHQ');
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #D4A017;
+            --primary-light: #E8C55A;
+            --secondary: #0F4C5C;
+            --secondary-dark: #0A2E38;
+            --white: #FFFFFF;
+            --bg: #F3F4F6;
+            --text-main: #111827;
+            --text-light: #6B7280;
+            --border: #E5E7EB;
+        }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: var(--bg); 
+            color: var(--text-main); 
+            line-height: 1.5; 
+            overflow-x: hidden; 
+            width: 100%;
+            max-width: 100vw;
+        }
+        .container { 
+            width: 100%;
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 0 12px; 
+            overflow-x: hidden;
+        }
+        
+        /* UNIFORM BAR SHAPE (copied from recommend/today picks bars) */
+        .uniform-bar {
+            height: 4px;
+            width: 40px;
+            background: var(--primary);
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        .section-label {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--secondary);
+            margin: 20px 0 10px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-label span { 
+            width: 40px; 
+            height: 4px; 
+            background: var(--primary); 
+            border-radius: 4px;
+        }
+
+        /* Welcome Gate with Iga.menya text */
+        #welcomeGate {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: linear-gradient(rgba(15, 76, 92, 0.92), rgba(15, 76, 92, 0.96)), 
+                        url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.6s;
+        }
+        #welcomeGate.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .welcome-content { max-width: 500px; color: white; }
+        .welcome-content h2 { 
+            font-size: 42px; 
+            margin-bottom: 15px; 
+            font-weight: 800; 
+            line-height: 1.2;
+            letter-spacing: -1px;
+        }
+        .welcome-content p { font-size: 16px; margin-bottom: 30px; opacity: 0.9; }
+
+        header { 
+            display: flex; align-items: center; justify-content: space-between; 
+            padding: 12px 0; position: sticky; top: 0; background: var(--bg); z-index: 100;
+            border-bottom: 1px solid var(--border); margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; flex-shrink: 0; }
+        .logo-box { width: 32px; height: 32px; background: var(--secondary); border-radius: 8px; color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+        .logo h1 { font-size: 20px; font-weight: 800; color: var(--secondary); letter-spacing: -0.5px; }
+
+        .search-mini { display: flex; background: white; border-radius: 50px; padding: 4px 12px; border: 1px solid var(--border); width: 200px; flex-shrink: 1; }
+        .search-mini input { border: none; outline: none; width: 100%; font-size: 13px; padding-left: 8px; background: transparent; }
+        .search-mini button { background: none; border: none; cursor: pointer; font-size: 12px; color: var(--secondary); font-weight: 700; }
+
+        .profile-trigger {
+            width: 45px; height: 45px; border-radius: 50%; background: var(--secondary); 
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; border: 2px solid var(--primary); transition: 0.3s;
+            flex-shrink: 0;
+        }
+        .profile-trigger img { width: 24px; height: 24px; filter: invert(1); }
+
+        .hero-journey {
+            background: linear-gradient(rgba(15, 76, 92, 0.85), rgba(15, 76, 92, 0.85)), url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80');
+            background-size: cover; background-position: center;
+            border-radius: 20px; padding: 40px 20px; text-align: center; color: white; margin-bottom: 24px;
+        }
+        .hero-journey h2 { font-size: 28px; margin-bottom: 10px; font-weight: 800; }
+        .hero-journey p { font-size: 14px; opacity: 0.9; }
+
+        .btn-journey {
+            background: var(--primary); color: var(--secondary); border: none; padding: 14px 32px;
+            border-radius: 50px; font-weight: 800; cursor: pointer; transition: 0.3s; font-size: 18px;
+        }
+
+        /* New user special message - uniform bar above it */
+        .new-user-message {
+            background: #DFF0D8; 
+            color: #3C763D; 
+            padding: 15px; 
+            border-radius: 12px; 
+            margin-bottom: 20px; 
+            text-align: center; 
+            font-weight: 600;
+            display: none;
+        }
+        .new-user-message::before {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 4px;
+            background: #3C763D;
+            border-radius: 4px;
+            margin: 0 auto 10px auto;
+        }
+
+        .horizontal-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
+        .card-sm { min-width: 180px; max-width: 200px; background: white; border-radius: 12px; padding: 12px; border: 1px solid var(--border); flex-shrink: 0; cursor: pointer; transition: 0.2s; }
+        .card-sm:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .card-sm .cat { font-size: 10px; font-weight: 700; color: var(--primary); text-transform: uppercase; }
+        .card-sm h4 { font-size: 14px; margin: 4px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        .editor-pick { background: var(--secondary); color: white; border-radius: 16px; padding: 24px; margin-bottom: 24px; cursor: pointer; border: 2px solid var(--primary); transition: 0.3s; }
+        .editor-pick:hover { transform: translateY(-2px); }
+
+        .filters { display: flex; gap: 8px; margin: 16px 0; overflow-x: auto; padding-bottom: 4px; }
+        .chip { padding: 6px 16px; background: white; border: 1px solid var(--border); border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .chip.active { background: var(--primary); color: var(--secondary); border-color: var(--primary); }
+
+        .main-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; min-height: 200px; }
+        .post-card { background: white; border-radius: 16px; padding: 16px; border: 1px solid var(--border); cursor: pointer; transition: 0.2s; }
+        .post-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+
+        /* Account Sidebar */
+        .account-sidebar {
+            position: fixed; right: -100%; top: 0; width: 100%; height: 100%;
+            background: white; z-index: 2500; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 24px; overflow-y: auto;
+        }
+        .account-sidebar.active { right: 0; }
+        @media (min-width: 600px) { .account-sidebar { width: 400px; } }
+
+        .btn-nav { padding: 10px 20px; background: var(--secondary); color: white; border-radius: 8px; cursor: pointer; border: none; font-weight: 700; width: 100%; }
+        .comment-box { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px; font-family: inherit; }
+
+        /* Suggested posts section inside account */
+        .suggested-section {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid var(--border);
+        }
+        .suggested-item {
+            padding: 10px;
+            background: var(--bg);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .suggested-item:hover { background: var(--primary-light); }
+
+        .overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:white; z-index: 3000; display:none; overflow-y: auto; }
+        .overlay-nav { padding: 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top:0; background: white; }
+        .btn-back { background: var(--bg); border:none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        .content-area { max-width: 800px; margin: 0 auto; padding: 24px 16px; }
+        .post-layout-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+        @media (min-width: 992px) { .post-layout-grid { grid-template-columns: 1.5fr 1fr; } }
+        .social-bar { display: flex; gap: 20px; margin-top: 15px; padding: 10px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .social-item { display: flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 700; font-size: 14px; color: var(--secondary); }
+
+        footer { text-align: center; padding: 40px 0; color: var(--text-light); font-size: 12px; width: 100%; }
+
+        /* Progress bar for level */
+        .level-progress-container {
+            margin: 10px 0 15px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            height: 8px;
+        }
+        .level-progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+        .level-target-text {
+            font-size: 10px;
+            color: var(--text-light);
+            margin-top: 4px;
+            text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .search-mini { width: 140px; }
+            .hero-journey h2 { font-size: 22px; }
+            .welcome-content h2 { font-size: 32px; }
+            .card-sm { min-width: 150px; }
+            .main-grid { grid-template-columns: 1fr; }
+            .container { padding: 0 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="welcomeGate">
+    <div class="welcome-content">
+        <div class="uniform-bar" style="margin: 0 auto 20px auto;"></div>
+        <h2>Iga.menya...</h2>
+        <p>Tangira urugendo rwawe mu bumenyi bushya. Wunguka buri munsi!</p>
+        <button class="btn-journey" id="gateStartBtn">Kanda Utangire</button>
+    </div>
+</div>
+
+<div class="container">
+    <header>
+        <a href="#" class="logo">
+            <div class="logo-box">M</div>
+            <h1>MENYA</h1>
+        </a>
+        <div class="search-mini">
+            <input type="text" id="searchInput" placeholder="Shaka...">
+            <button id="searchBtn">OK</button>
+        </div>
+        <div class="profile-trigger" id="profileTrigger">
+            <img src="https://cdn-icons-png.flaticon.com/512/565/565651.png" alt="User">
+        </div>
+    </header>
+
+    <!-- New user special message (only shows for new users) -->
+    <div id="newUserMessage" class="new-user-message">
+        Murakoze kwifatanya natwe! Reba inyigisho nshya hepfo
+    </div>
+
+    <div class="hero-journey">
+        <h2>Iga. Menya. Terimbere.</h2>
+        <p>Inyigisho n'ubumenyi mu Kinyarwanda kuri bose.</p>
+    </div>
+
+    <div class="section-label"><span></span> Editor's Choice</div>
+    <div id="editorPickContainer"></div>
+
+    <div class="section-label"><span></span> Today's Picks</div>
+    <div class="horizontal-scroll" id="todayPicks"></div>
+
+    <div class="section-label"><span></span> Recommended</div>
+    <div class="horizontal-scroll" id="recommendedPosts"></div>
+
+    <div class="section-label"><span></span> Ibiheruka</div>
+    <div class="filters" id="filterRow">
+        <button class="chip active" data-cat="all">Byose</button>
+        <button class="chip" data-cat="habits">Habits</button>
+        <button class="chip" data-cat="facts">Facts</button>
+        <button class="chip" data-cat="tutoring">Tutoring</button>
+        <button class="chip" data-cat="history">History</button>
+    </div>
+
+    <div class="main-grid" id="postsGrid"></div>
+    <div id="loadMoreTrigger" style="text-align: center; padding: 20px; display: none;">Tegereza...</div>
+</div>
+
+<div id="accountSidebar" class="account-sidebar">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+        <h2 style="color:var(--secondary); font-weight:800;">Konti Yanjye</h2>
+        <button onclick="toggleProfile()" style="background:none; border:none; font-size:28px; cursor:pointer;">&times;</button>
+    </div>
+    
+    <div id="authSection">
+        <p style="margin-bottom:15px;">Injira cyangwa fungura konti kugira ngo ubike inkuru, utange ibitekerezo, kandi ubone ibyo dusaba.</p>
+        <input type="email" id="userEmail" placeholder="Email" class="comment-box">
+        <input type="password" id="userPass" placeholder="Password" class="comment-box">
+        <label style="display:flex; align-items:center; gap:8px; font-size:12px; margin-bottom:15px;">
+            <input type="checkbox" id="rememberMe" checked> Nyibuka
+        </label>
+        <button onclick="handleAuth('login')" class="btn-nav" style="margin-bottom:10px;">INJIRA</button>
+        <button onclick="handleAuth('register')" style="width:100%; border:1px solid var(--secondary); background:none; padding:10px; border-radius:8px; cursor:pointer; font-weight:700;">FUNGURA KONTI</button>
+    </div>
+
+    <div id="profileSection" style="display:none;">
+        <div style="text-align:center; margin-bottom:20px;">
+            <div style="width:80px; height:80px; background:var(--secondary); border-radius:50%; margin:0 auto 10px; display:flex; align-items:center; justify-content:center; border:3px solid var(--primary);">
+                <img src="https://cdn-icons-png.flaticon.com/512/565/565651.png" style="width:40px; filter:invert(1);">
+            </div>
+            <h3 id="displayUserName" style="color:var(--secondary);">Umukoresha</h3>
+            <p id="userStats" style="font-size:12px;">0 wasomye</p>
+            <div id="streakDisplay" style="font-size:11px; background:var(--primary-light); display:inline-block; padding:4px 12px; border-radius:20px; margin-top:5px;"></div>
+            <!-- Level progress bar (reusing uniform-bar style) -->
+            <div class="level-progress-container" id="levelProgressBarContainer">
+                <div class="level-progress-fill" id="levelProgressFill"></div>
+            </div>
+            <div id="levelTargetText" class="level-target-text"></div>
+        </div>
+        <hr>
+        <h4 style="font-size:14px; margin:15px 0;">Inkuru Wabitswe</h4>
+        <div id="savedPostsList" style="font-size:13px;"></div>
+        
+        <!-- NEW: Suggested posts section inside account -->
+        <div class="suggested-section">
+            <div class="section-label" style="margin-top:0;"><span></span> New posts you might like</div>
+            <div id="suggestedPostsList" style="font-size:13px;"></div>
+        </div>
+        
+        <button onclick="logout()" style="margin-top:30px; color:red; background:none; border:none; cursor:pointer; font-weight:700;">Sohoka</button>
+    </div>
+</div>
+
+<div id="postModal" class="overlay">
+    <div class="overlay-nav">
+        <button class="btn-back" id="closeModalBtn">← Subira</button>
+        <button onclick="copyPostLink()" style="background:var(--primary); border:none; padding:6px 12px; border-radius:8px; font-weight:700;">COPY LINK</button>
+    </div>
+    <div class="content-area">
+        <div class="post-layout-grid">
+            <div>
+                <span id="modalCategory" style="color:var(--primary); font-weight:800; font-size:12px;"></span>
+                <h2 id="modalTitle" style="font-size:28px; margin:10px 0;"></h2>
+                <div class="social-bar">
+                    <div class="social-item" onclick="handleLike()">❤️ <span id="likeCount">0</span></div>
+                    <div class="social-item">👁️ <span id="viewCount">0</span></div>
+                    <div class="social-item" onclick="toggleSave()">🔖 <span id="saveBtnText">Bika</span></div>
+                </div>
+                <div id="modalBody" class="content-body" style="font-size:16px; line-height:1.8; margin-top:20px;"></div>
+                <div style="display:flex; justify-content:space-between; margin-top:30px;">
+                    <button class="btn-nav" id="prevPostBtn" style="width:48%;">← Inyuma</button>
+                    <button class="btn-nav" id="nextPostBtn" style="width:48%;">Ibikurikira →</button>
+                </div>
+            </div>
+            <div>
+                <div class="comment-section" style="background:#f9fafb; border-radius:12px; padding:15px;">
+                    <h4>Ibitekerezo</h4>
+                    <div id="commentsList" style="max-height:300px; overflow-y:auto; margin-bottom:15px;"></div>
+                    <textarea id="commentInput" class="comment-box" placeholder="Andika igitekerezo..."></textarea>
+                    <button onclick="submitComment()" class="btn-nav">OHEREZA</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>© 2026 MENYA | Proudly made in Rwanda 🇷🇼</p>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCNIsjSl60AlGmtmtC4H3uy5bQ_WCG2HV0",
+        authDomain: "poats-dd25a.firebaseapp.com",
+        projectId: "poats-dd25a",
+        storageBucket: "poats-dd25a.firebasestorage.app",
+        messagingSenderId: "804924221918",
+        appId: "1:804924221918:web:2aeed317da8773e3fbd54f"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+    const messaging = firebase.messaging.isSupported() ? firebase.messaging() : null;
+
+    // VAPID key for push notifications (provided)
+    const vapidKey = 'BFx0-VGzRnd1-7KrRV16VFz21j2H91Gvng3SZAn5sBatXJXIYgn5BSxnx5wqad3y5ZyIBf5jzjG9GpzN4fiZVVI';
+
+    let currentUser = null;
+    let currentPostId = null;
+    let currentPostData = null;
+    let allPostsCache = [];      // Snapshot cache
+    let allPostsFresh = [];
+    let lastDoc = null;
+    let isLoading = false;
+    let currentFilter = "all";
+
+    // ---------- NOTIFICATION SETUP (UPDATED: SAVE TOKEN TO FIRESTORE) ----------
+    async function setupNotifications() {
+        if (!currentUser) {
+            console.log("No user logged in, skipping notification setup");
+            return;
+        }
+        if (!messaging) {
+            console.warn("FCM not supported in this browser");
+            return;
+        }
+        
+        try {
+            // Request permission and get token
+            const permission = await Notification.requestPermission();
+            if (permission === 'granted') {
+                const token = await messaging.getToken({ vapidKey: vapidKey });
+                if (token) {
+                    // CRITICAL: Save the token to Firestore user document so that the "Automatic" cloud function can find it
+                    await db.collection("users").doc(currentUser.uid).set({
+                        fcmToken: token,
+                        lastActive: firebase.firestore.FieldValue.serverTimestamp()
+                    }, { merge: true });
+                    console.log("✅ Push Token saved to Firestore for user:", currentUser.uid);
+                    
+                    // Also store in localStorage for offline reference
+                    localStorage.setItem(`fcm_token_${currentUser.uid}`, token);
+                } else {
+                    console.warn("No FCM token received, permission granted but token missing");
+                    // Retry once after short delay
+                    setTimeout(async () => {
+                        const retryToken = await messaging.getToken({ vapidKey: vapidKey });
+                        if (retryToken) {
+                            await db.collection("users").doc(currentUser.uid).set({
+                                fcmToken: retryToken,
+                                lastActive: firebase.firestore.FieldValue.serverTimestamp()
+                            }, { merge: true });
+                            console.log("✅ Retry: Push Token saved to Firestore");
+                        }
+                    }, 2000);
+                }
+            } else {
+                console.log("Notification permission denied or not granted");
+            }
+        } catch (err) {
+            console.error("Notification setup error:", err);
+        }
+    }
+
+    // ---------- GAMIFICATION: Level & Streak Helpers ----------
+    function getLevelFromReadCount(count) {
+        if (count >= 51) return "Umumenyi";
+        if (count >= 11) return "Inararibonye";
+        return "Umubizi";
+    }
+    
+    function getNextLevelTarget(count) {
+        if (count < 11) return { next: 11, currentLevel: "Umubizi", nextLevel: "Inararibonye" };
+        if (count < 51) return { next: 51, currentLevel: "Inararibonye", nextLevel: "Umumenyi" };
+        return { next: count, currentLevel: "Umumenyi", nextLevel: "Umunyamakenga" };
+    }
+    
+    async function updateStreakAndLevel(userId) {
+        const userRef = db.collection("users").doc(userId);
+        const userDoc = await userRef.get();
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        const userData = userDoc.exists ? userDoc.data() : {};
+        let lastReadDate = userData.lastReadDate ? userData.lastReadDate.toDate() : null;
+        let currentStreak = userData.streakCount || 0;
+        
+        if (lastReadDate) {
+            lastReadDate.setHours(0,0,0,0);
+            const diffDays = Math.floor((today - lastReadDate) / (1000*60*60*24));
+            if (diffDays === 1) {
+                currentStreak += 1;
+            } else if (diffDays > 1) {
+                currentStreak = 1;
+            } else if (diffDays === 0) {
+                // same day, keep streak
+            } else {
+                currentStreak = 1;
+            }
+        } else {
+            currentStreak = 1;
+        }
+        
+        await userRef.set({ lastReadDate: today, streakCount: currentStreak }, { merge: true });
+        return currentStreak;
+    }
+    
+    async function refreshUserGamification() {
+        if (!currentUser) return;
+        const historySnap = await db.collection("users").doc(currentUser.uid).collection("history").get();
+        const readCount = historySnap.size;
+        const level = getLevelFromReadCount(readCount);
+        const streak = await updateStreakAndLevel(currentUser.uid);
+        const savedSnap = await db.collection("users").doc(currentUser.uid).collection("saved").get();
+        
+        // Update userStats text with level
+        document.getElementById("userStats").innerHTML = `${readCount} wasomye | ${savedSnap.size} yabitswe<br>Icyiciro: ${level}`;
+        const streakSpan = document.getElementById("streakDisplay");
+        if(streakSpan) streakSpan.innerText = `🔥 Umaze iminsi ${streak} usoma buri munsi!`;
+        
+        // Level progress bar logic
+        const targetInfo = getNextLevelTarget(readCount);
+        let progressPercent = 0;
+        if (readCount < 11) {
+            progressPercent = (readCount / 11) * 100;
+        } else if (readCount < 51) {
+            progressPercent = ((readCount - 11) / 40) * 100;
+        } else {
+            progressPercent = 100;
+        }
+        const progressFill = document.getElementById("levelProgressFill");
+        if (progressFill) progressFill.style.width = Math.min(100, progressPercent) + "%";
+        const targetTextDiv = document.getElementById("levelTargetText");
+        if (targetTextDiv) {
+            if (readCount < 51) {
+                targetTextDiv.innerText = `Ugikuye: ${readCount}/${targetInfo.next} kugera ku rwego rwa ${targetInfo.nextLevel}`;
+            } else {
+                targetTextDiv.innerText = `Urugo rw'ubumenyi rugezweho! ${level}`;
+            }
+        }
+        
+        // Store in user doc
+        await db.collection("users").doc(currentUser.uid).set({ level: level, readCount: readCount, streakCount: streak }, { merge: true });
+    }
+
+    // ---------- 1. WELCOME GATE + NOTIFICATION HOOK ----------
+    const gate = document.getElementById('welcomeGate');
+    const newUserMsgDiv = document.getElementById('newUserMessage');
+    
+    if (!localStorage.getItem('menya_welcomed')) {
+        gate.classList.remove('hidden');
+    } else {
+        gate.classList.add('hidden');
+    }
+    
+    document.getElementById('gateStartBtn').onclick = async () => {
+        gate.classList.add('hidden');
+        localStorage.setItem('menya_welcomed', 'true');
+        
+        // If user is already logged in (maybe guest, but after gate we can request)
+        if (currentUser) {
+            await setupNotifications();
+        } else {
+            // Request permission but token will be saved after login via auth state change
+            if (messaging) {
+                const perm = await Notification.requestPermission();
+                if (perm === 'granted' && messaging) {
+                    // We'll get token later when user logs in
+                    console.log("Notification permission granted, waiting for login to save token");
+                }
+            }
+        }
+        
+        if (!localStorage.getItem('menya_new_user_msg_shown')) {
+            newUserMsgDiv.style.display = 'block';
+            localStorage.setItem('menya_new_user_msg_shown', 'true');
+            setTimeout(() => {
+                newUserMsgDiv.style.opacity = '0';
+                setTimeout(() => newUserMsgDiv.style.display = 'none', 500);
+            }, 5000);
+        }
+    };
+
+    // ---------- OFFLINE LOGIC: Use cache when offline ----------
+    function isOffline() {
+        return !navigator.onLine;
+    }
+    
+    // Override fetchPosts logic to respect offline mode
+    async function fetchFreshPostsWithOfflineSupport() {
+        if (isOffline()) {
+            console.log("Offline mode: using cached posts");
+            const cached = localStorage.getItem('menya_posts_cache');
+            if (cached) {
+                allPostsFresh = JSON.parse(cached);
+                renderFeaturedFromCache(allPostsFresh);
+                if (allPostsFresh.length) loadPosts(true);
+            }
+            return;
+        }
+        try {
+            const snap = await db.collection("posts").orderBy("createdAt", "desc").limit(30).get();
+            allPostsFresh = snap.docs.map(doc => ({id: doc.id, ...doc.data()}));
+            localStorage.setItem('menya_posts_cache', JSON.stringify(allPostsFresh));
+            renderFeaturedFromCache(allPostsFresh);
+            await loadPosts(true);
+        } catch(e) { console.error(e); }
+    }
+    
+    // ---------- 3. SNAPSHOT + FAST LOAD (2 seconds) ----------
+    async function loadSnapshotFromCache() {
+        const cached = localStorage.getItem('menya_posts_cache');
+        if (cached) {
+            try {
+                allPostsCache = JSON.parse(cached);
+                renderFeaturedFromCache(allPostsCache);
+                renderGridFromCache(allPostsCache);
+            } catch(e) {}
+        }
+    }
+    
+    function renderFeaturedFromCache(posts) {
+        if (!posts.length) return;
+        const pool = [...posts];
+        const ep = pool[0];
+        if(ep) renderEditorPick(ep.id, ep);
+        
+        const tpContainer = document.getElementById("todayPicks");
+        tpContainer.innerHTML = "";
+        pool.slice(1, 5).forEach(p => renderSmallCard(tpContainer, p.id, p));
+        
+        const recContainer = document.getElementById("recommendedPosts");
+        recContainer.innerHTML = "";
+        pool.slice(5, 9).forEach(p => renderSmallCard(recContainer, p.id, p));
+    }
+    
+    function renderGridFromCache(posts) {
+        const grid = document.getElementById("postsGrid");
+        if (!grid.children.length && posts.length) {
+            grid.innerHTML = "";
+            posts.forEach(p => renderPostCard(p.id, p));
+        }
+    }
+    
+    async function fetchFreshPosts() {
+        await fetchFreshPostsWithOfflineSupport();
+    }
+    
+    loadSnapshotFromCache();
+    setTimeout(() => { fetchFreshPosts(); }, 2000);
+    
+    // ---------- Helper Render Functions ----------
+    function renderSmallCard(container, id, data) {
+        const div = document.createElement("div");
+        div.className = "card-sm";
+        div.onclick = () => openPost(id, data);
+        div.innerHTML = `<div class="cat">${data.category}</div><h4>${data.title.substring(0, 40)}</h4>`;
+        container.appendChild(div);
+    }
+    
+    function renderEditorPick(id, data) {
+        const container = document.getElementById("editorPickContainer");
+        container.innerHTML = `
+            <div class="editor-pick" onclick='openPost("${id}", ${JSON.stringify(data).replace(/'/g, "&apos;")})'>
+                <div class="cat">EDITOR'S CHOICE</div>
+                <h3>${data.title}</h3>
+                <p style="font-size:14px; opacity:0.9; margin-top:8px;">Kanda hano usome...</p>
+            </div>
+        `;
+    }
+    
+    function renderPostCard(id, data) {
+        const grid = document.getElementById("postsGrid");
+        const div = document.createElement("div");
+        div.className = "post-card";
+        div.onclick = () => openPost(id, data);
+        div.innerHTML = `
+            <div style="font-size:10px; font-weight:800; color:var(--primary);">${data.category}</div>
+            <h3 style="font-size:16px; margin:8px 0;">${data.title}</h3>
+            <p style="font-size:13px; color:var(--text-light);">${data.content.substring(0, 80)}...</p>
+        `;
+        grid.appendChild(div);
+    }
+    
+    // ---------- INFINITE SCROLL with offline support ----------
+    async function loadPosts(reset = false) {
+        if(isLoading) return;
+        if (isOffline() && allPostsFresh.length) {
+            // offline fallback: already loaded, just prevent duplicate
+            return;
+        }
+        isLoading = true;
+        if(reset) { lastDoc = null; document.getElementById("postsGrid").innerHTML = ""; }
+        
+        let query = db.collection("posts").orderBy("createdAt", "desc");
+        if(currentFilter !== "all") query = query.where("category", "==", currentFilter);
+        if(lastDoc) query = query.startAfter(lastDoc);
+        
+        const snap = await query.limit(8).get();
+        if(!snap.empty) {
+            lastDoc = snap.docs[snap.docs.length - 1];
+            snap.docs.forEach(doc => {
+                const data = doc.data();
+                renderPostCard(doc.id, data);
+            });
+        }
+        isLoading = false;
+    }
+    
+    window.onscroll = () => {
+        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 400) {
+            loadPosts();
+        }
+    };
+    
+    // ---------- FILTERS ----------
+    document.querySelectorAll(".chip").forEach(c => {
+        c.onclick = () => {
+            document.querySelector(".chip.active").classList.remove("active");
+            c.classList.add("active");
+            currentFilter = c.dataset.cat;
+            loadPosts(true);
+        };
+    });
+    
+    // ---------- SEARCH ----------
+    document.getElementById("searchBtn").onclick = async () => {
+        const term = document.getElementById("searchInput").value.toLowerCase();
+        if(!term) { loadPosts(true); return; }
+        const snap = await db.collection("posts").get();
+        const grid = document.getElementById("postsGrid");
+        grid.innerHTML = "";
+        snap.docs.forEach(doc => {
+            const data = doc.data();
+            if(data.title.toLowerCase().includes(term) || data.category.toLowerCase().includes(term)) {
+                renderPostCard(doc.id, data);
+            }
+        });
+    };
+    
+    // ---------- POST MODAL ----------
+    async function openPost(id, data) {
+        currentPostId = id;
+        currentPostData = data;
+        document.getElementById("modalCategory").innerText = data.category;
+        document.getElementById("modalTitle").innerText = data.title;
+        document.getElementById("modalBody").innerHTML = data.content.replace(/\n/g, "<br>");
+        document.getElementById("likeCount").innerText = data.likes || 0;
+        document.getElementById("viewCount").innerText = (data.views || 0) + 1;
+        document.getElementById("postModal").style.display = "block";
+        document.body.style.overflow = "hidden";
+        
+        if (!isOffline()) {
+            await db.collection("posts").doc(id).update({ views: firebase.firestore.FieldValue.increment(1) });
+        }
+        loadComments(id);
+        
+        if(currentUser) {
+            await db.collection("users").doc(currentUser.uid).collection("history").doc(id).set({
+                title: data.title, category: data.category, viewedAt: new Date()
+            });
+            await refreshUserGamification();
+        }
+        
+        const idx = allPostsFresh.findIndex(p => p.id === id);
+        document.getElementById("prevPostBtn").onclick = () => { if(idx > 0) openPost(allPostsFresh[idx-1].id, allPostsFresh[idx-1]); };
+        document.getElementById("nextPostBtn").onclick = () => { if(idx < allPostsFresh.length-1) openPost(allPostsFresh[idx+1].id, allPostsFresh[idx+1]); };
+    }
+    
+    function closePost() {
+        document.getElementById("postModal").style.display = "none";
+        document.body.style.overflow = "auto";
+    }
+    document.getElementById("closeModalBtn").onclick = closePost;
+    
+    // ---------- COMMENTS & LIKES ----------
+    async function handleLike() {
+        if(!currentUser) return toggleProfile();
+        if (!isOffline()) {
+            await db.collection("posts").doc(currentPostId).update({ likes: firebase.firestore.FieldValue.increment(1) });
+        }
+        document.getElementById("likeCount").innerText = parseInt(document.getElementById("likeCount").innerText) + 1;
+    }
+    
+    async function submitComment() {
+        if(!currentUser) return toggleProfile();
+        const text = document.getElementById("commentInput").value;
+        if(!text) return;
+        if (!isOffline()) {
+            await db.collection("posts").doc(currentPostId).collection("comments").add({
+                user: currentUser.email.split('@')[0], text, createdAt: new Date()
+            });
+        }
+        document.getElementById("commentInput").value = "";
+        loadComments(currentPostId);
+    }
+    
+    async function loadComments(id) {
+        if (isOffline()) {
+            document.getElementById("commentsList").innerHTML = "<i>Bisobanuro bihabona uhamye network</i>";
+            return;
+        }
+        const snap = await db.collection("posts").doc(id).collection("comments").orderBy("createdAt", "desc").limit(20).get();
+        const list = document.getElementById("commentsList");
+        list.innerHTML = snap.docs.map(doc => `<div style="margin-bottom:12px;"><b>${doc.data().user}</b><p>${doc.data().text}</p></div>`).join('') || "Nta gitekerezo.";
+    }
+    
+    function copyPostLink() { navigator.clipboard.writeText(window.location.href); alert("Link yafashwe!"); }
+    
+    async function toggleSave() {
+        if(!currentUser) return toggleProfile();
+        const ref = db.collection("users").doc(currentUser.uid).collection("saved").doc(currentPostId);
+        const doc = await ref.get();
+        if(doc.exists) { await ref.delete(); document.getElementById("saveBtnText").innerText = "Bika"; }
+        else { await ref.set({ title: currentPostData.title, category: currentPostData.category }); document.getElementById("saveBtnText").innerText = "Wabitswe"; }
+        loadUserActivity();
+    }
+    
+    // ---------- USER AUTH & FCM TOKEN SAVING (IMPROVED) ----------
+    auth.onAuthStateChanged(async user => {
+        if(user) {
+            currentUser = user;
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('profileSection').style.display = 'block';
+            document.getElementById('displayUserName').innerText = user.email.split('@')[0];
+            await loadUserActivity();
+            await refreshUserGamification();
+            await loadSuggestedPosts();
+            
+            // IMPORTANT: Setup notifications and save FCM token to Firestore
+            await setupNotifications();
+        } else {
+            currentUser = null;
+            document.getElementById('authSection').style.display = 'block';
+            document.getElementById('profileSection').style.display = 'none';
+        }
+    });
+    
+    async function loadUserActivity() {
+        if(!currentUser) return;
+        const saved = await db.collection("users").doc(currentUser.uid).collection("saved").get();
+        const list = document.getElementById("savedPostsList");
+        list.innerHTML = "";
+        saved.docs.forEach(doc => {
+            const div = document.createElement("div");
+            div.style.cssText = "padding:8px; background:var(--bg); border-radius:8px; margin-bottom:5px; cursor:pointer;";
+            div.innerText = doc.data().title;
+            div.onclick = () => loadPostById(doc.id);
+            list.appendChild(div);
+        });
+        if(saved.size === 0) list.innerHTML = "Nta nkuru wabitswe.";
+    }
+    
+    async function loadSuggestedPosts() {
+        if(!currentUser) return;
+        const historySnap = await db.collection("users").doc(currentUser.uid).collection("history").get();
+        const viewedCategories = new Set();
+        historySnap.forEach(doc => { if(doc.data().category) viewedCategories.add(doc.data().category); });
+        let suggestions = [];
+        if(viewedCategories.size > 0) {
+            const catArray = Array.from(viewedCategories);
+            const snap = await db.collection("posts").where("category", "in", catArray.slice(0, 5)).limit(5).get();
+            suggestions = snap.docs.map(d => ({id: d.id, ...d.data()}));
+        }
+        if(suggestions.length < 3) {
+            const recentSnap = await db.collection("posts").orderBy("createdAt", "desc").limit(5).get();
+            suggestions = recentSnap.docs.map(d => ({id: d.id, ...d.data()}));
+        }
+        const container = document.getElementById("suggestedPostsList");
+        container.innerHTML = "";
+        suggestions.slice(0, 5).forEach(post => {
+            const div = document.createElement("div");
+            div.className = "suggested-item";
+            div.innerHTML = `<strong>${post.title}</strong><br><small style="color:var(--primary);">${post.category}</small>`;
+            div.onclick = () => { toggleProfile(); openPost(post.id, post); };
+            container.appendChild(div);
+        });
+    }
+    
+    async function loadPostById(id) {
+        const doc = await db.collection("posts").doc(id).get();
+        if(doc.exists) { toggleProfile(); openPost(id, doc.data()); }
+    }
+    
+    async function handleAuth(type) {
+        const email = document.getElementById('userEmail').value;
+        const pass = document.getElementById('userPass').value;
+        try {
+            if(type === 'register') await auth.createUserWithEmailAndPassword(email, pass);
+            else await auth.signInWithEmailAndPassword(email, pass);
+            toggleProfile();
+        } catch(e) { alert(e.message); }
+    }
+    
+    function logout() { auth.signOut(); toggleProfile(); }
+    function toggleProfile() { document.getElementById('accountSidebar').classList.toggle('active'); }
+    document.getElementById('profileTrigger').onclick = toggleProfile;
+    
+    setTimeout(() => { if(allPostsFresh.length) loadPosts(true); }, 2500);
+    
+if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+    const VAPID_KEY = 'BFx0-VGzRnd1-7KrRV16VFz21j2H91Gvng3SZAn5sBatXJXIYgn5BSxnx5wqad3y5ZyIBf5jzjG9GpzN4fiZVVI';
+
+    navigator.serviceWorker.register('/firebase-messaging-sw.js').then(async (reg) => {
+        // Only attempt notifications if the environment allows it
+        if (typeof Notification !== 'undefined' && firebase.messaging.isSupported()) {
+            try {
+                const messaging = firebase.messaging();
+                const token = await messaging.getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+                if (token && currentUser) {
+                    await db.collection("users").doc(currentUser.uid).set({ fcmToken: token }, { merge: true });
+                }
+            } catch (err) {
+                console.log("Notification setup skipped (Localhost/Blocked)");
+            }
+        }
+    });
+}
+
+</script>
+</body>
+</html>
