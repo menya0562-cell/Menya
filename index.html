@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<title>Menya — Ask questions, get answers from students &amp; teachers in Rwanda</title>
+
+<!-- SEO: description + indexing -->
+<meta name="description" content="Menya is a free Q&A community for Rwandan students — ask questions in Math, Science, English, Kinyarwanda, French, History, Geography and ICT, and get answers from other students and teachers." />
+<meta name="robots" content="index, follow" />
+<!-- Replace with your real production domain once you have one (custom domain or your *.web.app / *.firebaseapp.com URL) -->
+<link rel="canonical" href="https://poats-dd25a.web.app/" />
+
+<!-- Open Graph (Facebook, WhatsApp, LinkedIn link previews) -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Menya" />
+<meta property="og:title" content="Menya — Ask. Answer. Learn." />
+<meta property="og:description" content="A free Q&A community where Rwandan students ask questions and get answers across Math, Science, English, Kinyarwanda, French, History, Geography and ICT." />
+<meta property="og:url" content="https://poats-dd25a.web.app/" />
+<!-- 1200x630 recommended. Upload a real image and point this at it — without it, shared links show no preview image. -->
+<meta property="og:image" content="https://poats-dd25a.web.app/og-image.png" />
+
+<!-- Twitter/X Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Menya — Ask. Answer. Learn." />
+<meta name="twitter:description" content="A free Q&A community for Rwandan students — ask, answer, and learn together." />
+<meta name="twitter:image" content="https://poats-dd25a.web.app/og-image.png" />
+
+<meta name="theme-color" content="#1F5C4C" />
+
+<!-- Structured data: helps Google understand what this site is -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Menya",
+  "url": "https://poats-dd25a.web.app/",
+  "description": "A free Q&A community for Rwandan students to ask questions and get answers across school subjects."
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" media="print" onload="this.media='all'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" /></noscript>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #E7E2D6; }
+body[data-theme="dark"] { background: #0E0D0C; }
+
+.mn-shell {
+  /* ---- light theme (default) ---- */
+  --bg-outer: #E7E2D6;
+  --paper: #FBFAF5;
+  --paper-raised: #FFFFFF;
+  --paper-line: rgba(30,28,25,0.055);
+  --border: #E3DFD1;
+  --border-strong: #D3CDBB;
+  --red: #B7402F;      --red-soft: #F4E4E1;
+  --green: #1F5C4C;    --green-soft: #E1EBE6;
+  --blue: #2C6E8E;     --blue-soft: #E2EBEF;
+  --yellow: #C98A12;   --yellow-soft: #FBEECB;  --yellow-ink: #8A6412;
+  --ink: #1E1C19;
+  --ink-soft: #6B675F;
+  --ink-faint: #A39D8D;
+  --shadow-sm: 0 1px 2px rgba(30,26,20,0.05), 0 1px 1px rgba(30,26,20,0.03);
+  --shadow-md: 0 8px 24px rgba(30,26,20,0.10), 0 2px 6px rgba(30,26,20,0.06);
+  --overlay: rgba(20,18,15,0.55);
+  background: var(--bg-outer);
+}
+
+.mn-shell[data-theme="dark"] {
+  --bg-outer: #0E0D0C;
+  --paper: #1A1815;
+  --paper-raised: #221F1B;
+  --paper-line: rgba(255,255,255,0.04);
+  --border: #2E2B25;
+  --border-strong: #3A362E;
+  --red: #E2735F;      --red-soft: rgba(226,115,95,0.15);
+  --green: #57BB99;    --green-soft: rgba(87,187,153,0.14);
+  --blue: #71B8DB;     --blue-soft: rgba(113,184,219,0.14);
+  --yellow: #E8B23D;   --yellow-soft: rgba(232,178,61,0.14); --yellow-ink: #E8B23D;
+  --ink: #ECE8DD;
+  --ink-soft: #A29C8D;
+  --ink-faint: #6C675A;
+  --shadow-sm: 0 1px 0 rgba(255,255,255,0.02);
+  --shadow-md: 0 12px 28px rgba(0,0,0,0.45);
+  --overlay: rgba(0,0,0,0.65);
+}
+
+.mn-shell :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 3px; }
+.mn-shell button, .mn-shell input, .mn-shell textarea { font-family: inherit; }
+
+.mn-app {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background:
+    repeating-linear-gradient(var(--paper) 0 27px, var(--paper-line) 27px 28px),
+    var(--paper);
+  font-family: 'Inter', sans-serif;
+  color: var(--ink);
+  padding-left: 34px;
+  overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.mn-punchcol { position: absolute; top: 0; left: 14px; bottom: 0; width: 2px; background: var(--red); opacity: 0.75; }
+.mn-punchcol::before {
+  content: ""; position: absolute; top: 0; left: -13px; width: 28px; height: 100%;
+  background-image: radial-gradient(circle, var(--paper) 4px, transparent 4.5px);
+  background-size: 28px 34px; background-position: 0 20px;
+}
+
+/* ---------------- header ---------------- */
+.mn-header {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 14px 16px; min-height: 60px;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.mn-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mn-brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.mn-wordmark { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 19px; letter-spacing: -0.02em; }
+.mn-tagline { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--ink-soft); letter-spacing: 0.03em; white-space: nowrap; }
+.mn-header-right { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.mn-iconbtn {
+  display: flex; align-items: center; justify-content: center; width: 34px; height: 34px;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--paper-raised);
+  color: var(--ink-soft); cursor: pointer; padding: 0; transition: background-color .15s, color .15s, border-color .15s;
+}
+.mn-iconbtn:hover { color: var(--ink); border-color: var(--border-strong); }
+.mn-iconbtn:active { transform: scale(0.94); }
+.mn-header-avatar-btn { background: none; border: none; padding: 0; cursor: pointer; flex: 0 0 auto; }
+.mn-signin-link {
+  font-family: 'Inter', sans-serif; font-weight: 600; font-size: 12.5px; color: var(--paper);
+  background: var(--ink); border: none; border-radius: 999px; padding: 8px 14px; cursor: pointer;
+  white-space: nowrap; transition: opacity .15s;
+}
+.mn-shell[data-theme="dark"] .mn-signin-link { color: var(--paper); background: var(--ink); }
+.mn-signin-link:active { opacity: 0.8; }
+
+.mn-detail-header { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.mn-detail-header-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.mn-main { padding: 16px 16px 108px 16px; }
+
+/* ---------------- search + chips ---------------- */
+.mn-search { position: relative; margin-bottom: 12px; }
+.mn-search input {
+  width: 100%; font-size: 13.5px;
+  padding: 11px 12px 11px 36px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--paper-raised); color: var(--ink); box-shadow: var(--shadow-sm);
+}
+.mn-search input::placeholder { color: var(--ink-faint); }
+.mn-search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--ink-soft); pointer-events: none; }
+
+.mn-chiprow { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; margin-bottom: 16px; }
+.mn-chiprow::-webkit-scrollbar { display: none; }
+.mn-chiprow-wrap { flex-wrap: wrap; overflow: visible; }
+.mn-chip {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 2px;
+  font-size: 13px; font-weight: 500;
+  padding: 4px 6px 4px 14px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--paper-raised); color: var(--ink-soft); transition: background-color .15s, color .15s, border-color .15s;
+}
+.mn-chip-label { background: none; border: none; font: inherit; color: inherit; cursor: pointer; padding: 3px 0; }
+.mn-chip-star { background: none; border: none; cursor: pointer; padding: 3px 6px; font-size: 13px; color: var(--ink-faint); line-height: 1; }
+.mn-chip-star-active { color: var(--yellow); }
+.mn-chip-active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.mn-chip-solo { padding: 8px 14px; cursor: pointer; }
+
+/* ---------------- feed cards ---------------- */
+.mn-feed { display: flex; flex-direction: column; gap: 10px; }
+
+.mn-card {
+  background: var(--paper-raised); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 14px 12px 14px; box-shadow: var(--shadow-sm); cursor: pointer;
+  transition: border-color .15s, transform .1s;
+}
+.mn-card:active { transform: scale(0.995); }
+.mn-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.mn-time { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-faint); }
+.mn-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 500; padding: 3px 9px; border-radius: 6px; letter-spacing: 0.02em; }
+.mn-card-title { font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 600; line-height: 1.35; margin: 0 0 8px 0; }
+.mn-card-desc { font-size: 13px; line-height: 1.55; color: var(--ink-soft); margin: -3px 0 10px 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.mn-card-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border); }
+.mn-card-author { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-soft); min-width: 0; }
+.mn-card-author span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mn-card-stats { display: flex; gap: 2px; flex: 0 0 auto; }
+.mn-stat {
+  display: flex; align-items: center; gap: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+  color: var(--ink-soft); background: none; border: none; cursor: pointer; padding: 5px 7px; border-radius: 7px;
+  transition: background-color .15s, color .15s;
+}
+.mn-stat:hover { background: var(--paper-line); }
+.mn-stat-upvote { color: var(--green); }
+.mn-stat-upvoted { color: var(--yellow-ink); }
+
+.mn-avatar {
+  width: 26px; height: 26px; border-radius: 50%; background: var(--green-soft); color: var(--green);
+  display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif;
+  font-size: 11px; font-weight: 700; flex: 0 0 auto;
+}
+
+.mn-empty { text-align: center; padding: 56px 20px; }
+.mn-empty svg { color: var(--ink-faint); margin-bottom: 10px; }
+.mn-empty-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; margin: 0 0 4px 0; }
+.mn-empty-sub { font-size: 13px; color: var(--ink-soft); margin: 0; }
+
+.mn-section-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); margin: 18px 0 8px 0; }
+.mn-section-label:first-child { margin-top: 0; }
+
+/* ---------------- inputs ---------------- */
+.mn-field { margin-bottom: 14px; }
+.mn-field label { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); margin-bottom: 6px; }
+.mn-input, .mn-textarea {
+  width: 100%; font-size: 14.5px; color: var(--ink);
+  background: var(--paper-raised); border: 1px solid var(--border); border-radius: 10px; padding: 12px; resize: none;
+  transition: border-color .15s;
+}
+.mn-input:focus, .mn-textarea:focus { border-color: var(--blue); }
+.mn-input::placeholder, .mn-textarea::placeholder { color: var(--ink-faint); }
+
+.mn-postbtn, .mn-primary-btn {
+  width: 100%; margin-top: 16px; padding: 13px; border: none; border-radius: 10px;
+  background: var(--green); color: var(--paper); font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600; font-size: 15px; cursor: pointer; transition: opacity 0.15s ease, transform .1s;
+}
+.mn-shell[data-theme="dark"] .mn-postbtn, .mn-shell[data-theme="dark"] .mn-primary-btn { color: #0E1512; }
+.mn-postbtn:disabled, .mn-primary-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.mn-postbtn:not(:disabled):active, .mn-primary-btn:not(:disabled):active { transform: scale(0.985); }
+
+.mn-hint-box { display: flex; gap: 10px; align-items: flex-start; background: var(--green-soft); border-radius: 10px; padding: 12px 14px; font-size: 12.5px; color: var(--green); line-height: 1.5; margin-bottom: 4px; }
+.mn-hint-box svg { flex: 0 0 auto; margin-top: 1px; }
+
+/* ---------------- gate ---------------- */
+.mn-gate { text-align: center; padding: 64px 24px; }
+.mn-gate-icon {
+  width: 52px; height: 52px; border-radius: 50%; background: var(--paper-line); color: var(--ink-soft);
+  display: flex; align-items: center; justify-content: center; margin: 0 auto 14px auto;
+}
+.mn-gate-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px; margin: 0 0 6px 0; }
+.mn-gate-sub { font-size: 13px; color: var(--ink-soft); margin: 0 0 22px 0; line-height: 1.5; }
+.mn-gate-btns { display: flex; gap: 10px; justify-content: center; }
+.mn-gate-btns button { flex: 1; max-width: 140px; padding: 11px; border-radius: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+.mn-gate-btn-primary { background: var(--green); color: var(--paper); border: none; }
+.mn-shell[data-theme="dark"] .mn-gate-btn-primary { color: #0E1512; }
+.mn-gate-btn-ghost { background: none; color: var(--ink); border: 1px solid var(--border-strong); }
+
+/* ---------------- profile ---------------- */
+.mn-profile-card { background: var(--paper-raised); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow-sm); margin-bottom: 16px; position: relative; }
+.mn-profile-head { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+.mn-profile-head .mn-avatar { width: 56px; height: 56px; font-size: 19px; box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--green-soft); }
+.mn-profile-name { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; margin: 0; }
+.mn-profile-sub { font-size: 13px; color: var(--ink-soft); margin: 2px 0 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mn-profile-editbtn {
+  position: absolute; top: 18px; right: 18px; width: 32px; height: 32px; border-radius: 999px;
+  background: var(--paper-line); border: none; color: var(--ink-soft); display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.mn-profile-meta { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.mn-profile-meta-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-soft); }
+.mn-profile-meta-row svg { flex: 0 0 auto; color: var(--ink-faint); }
+.mn-profile-signout { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); text-align: center; }
+.mn-profile-signout button { background: none; border: none; color: var(--red); font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 4px; }
+
+.mn-stats-row { display: flex; gap: 10px; margin-bottom: 18px; }
+.mn-stat-box { flex: 1; text-align: center; background: var(--paper-raised); border: 1px solid var(--border); border-radius: 12px; padding: 14px 6px; }
+.mn-stat-num { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: var(--ink); }
+.mn-stat-label { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); margin-top: 3px; }
+
+.mn-tabs { display: flex; gap: 4px; background: var(--paper-line); border-radius: 10px; padding: 3px; margin-bottom: 14px; }
+.mn-tab { flex: 1; border: none; background: none; padding: 8px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); cursor: pointer; transition: background-color .15s, color .15s; }
+.mn-tab-active { background: var(--paper-raised); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+.mn-history-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--paper-raised); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; margin-bottom: 8px; text-align: left; width: 100%; }
+.mn-history-item:active { transform: scale(0.99); }
+.mn-history-main { flex: 1; min-width: 0; }
+.mn-history-title { font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; font-weight: 600; margin: 0 0 4px 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.mn-history-body { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 5px 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+.mn-history-meta { display: flex; align-items: center; gap: 8px; }
+.mn-history-chev { flex: 0 0 auto; color: var(--ink-faint); }
+
+.mn-editform { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 14px; }
+
+/* ---------------- answer / detail view ---------------- */
+.mn-detail-post { background: var(--paper-raised); border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: var(--shadow-sm); }
+.mn-detail-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.mn-detail-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.35; margin: 0 0 10px 0; }
+.mn-detail-body { font-size: 14.5px; line-height: 1.7; color: var(--ink); margin: 0 0 16px 0; white-space: pre-wrap; }
+.mn-detail-authorrow { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--border); }
+.mn-detail-author { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-soft); }
+.mn-detail-actions { display: flex; gap: 8px; }
+.mn-detail-upvote {
+  display: flex; align-items: center; gap: 5px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; font-weight: 500;
+  padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--paper); color: var(--ink-soft); cursor: pointer;
+}
+.mn-detail-upvote-active { color: var(--yellow-ink); border-color: var(--yellow); background: var(--yellow-soft); }
+.mn-detail-sharebtn { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border); background: var(--paper); color: var(--ink-soft); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+
+.mn-answers-head { display: flex; align-items: center; gap: 8px; margin: 22px 0 4px 0; }
+.mn-answers-head svg { color: var(--ink-faint); }
+.mn-answers-count { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 14px; }
+
+.mn-comments { display: flex; flex-direction: column; }
+.mn-comment { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.mn-comment:last-child { border-bottom: none; }
+.mn-comment-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.mn-comment-author { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink); font-weight: 600; }
+.mn-comment-author .mn-avatar { width: 22px; height: 22px; font-size: 9.5px; }
+.mn-comment-body { font-size: 13.5px; line-height: 1.6; color: var(--ink); margin: 0 0 6px 28px; white-space: pre-wrap; }
+.mn-comment-upvote { margin-left: 28px; background: none; border: none; cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px; border-radius: 6px; }
+.mn-comment-upvote:hover { background: var(--paper-line); }
+.mn-comment-upvoted { color: var(--yellow-ink); }
+
+.mn-composer-bar {
+  position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; display: flex; gap: 8px; align-items: flex-end;
+  background: color-mix(in srgb, var(--paper) 95%, transparent); backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)) 16px; z-index: 6;
+}
+.mn-composer-bar textarea {
+  flex: 1; font-size: 13.5px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--paper-raised); color: var(--ink); resize: none; max-height: 80px;
+}
+.mn-composer-send {
+  flex: 0 0 auto; width: 40px; height: 40px; border-radius: 999px; background: var(--green); border: none;
+  color: var(--paper); display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.mn-shell[data-theme="dark"] .mn-composer-send { color: #0E1512; }
+.mn-composer-send:disabled { opacity: 0.35; }
+
+/* ---------------- nav ---------------- */
+.mn-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; display: flex; align-items: flex-end; justify-content: space-around;
+  background: var(--paper); border-top: 1px solid var(--border);
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)) 12px; z-index: 5;
+}
+.mn-navbtn { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--ink-faint); font-family: 'IBM Plex Mono', monospace; font-size: 10px; padding: 4px 14px; border-radius: 10px; transition: color .15s; }
+.mn-navbtn-active { color: var(--green); }
+.mn-navbtn-create { color: var(--ink); margin-top: -20px; }
+.mn-fab { width: 46px; height: 46px; border-radius: 50%; background: var(--yellow); color: #241C05; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-md); }
+
+/* ---------------- toast ---------------- */
+.mn-toast {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px;
+  background: var(--paper-raised); color: var(--ink); font-size: 13px; font-weight: 500;
+  padding: 11px 16px; border-radius: 12px; border: 1px solid var(--border); box-shadow: var(--shadow-md);
+  z-index: 40; animation: mn-toast-in 0.22s cubic-bezier(.2,.8,.3,1.2); max-width: 88%; text-align: left;
+}
+.mn-toast svg { flex: 0 0 auto; color: var(--green); }
+@keyframes mn-toast-in { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---------------- auth modal ---------------- */
+.mn-overlay { position: fixed; inset: 0; background: var(--overlay); display: flex; align-items: center; justify-content: center; z-index: 30; padding: 20px; animation: mn-fade-in .15s ease; }
+@keyframes mn-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.mn-modal { background: var(--paper); border-radius: 16px; padding: 22px; width: 100%; max-width: 340px; box-shadow: var(--shadow-md); animation: mn-pop-in .18s cubic-bezier(.2,.8,.3,1.1); }
+@keyframes mn-pop-in { from { opacity: 0; transform: scale(0.96) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.mn-modal-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; margin: 0 0 4px 0; }
+.mn-modal-sub { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 16px 0; }
+.mn-modal-error { display: flex; gap: 8px; align-items: flex-start; background: var(--red-soft); color: var(--red); font-size: 12px; line-height: 1.5; padding: 10px 12px; border-radius: 8px; margin-top: 4px; margin-bottom: 4px; }
+.mn-modal-error svg { flex: 0 0 auto; margin-top: 1px; }
+.mn-modal-close { display: block; margin: 14px auto 0 auto; background: none; border: none; color: var(--ink-soft); font-size: 12.5px; cursor: pointer; }
+
+/* ---------------- share sheet ---------------- */
+.mn-sheet-overlay { position: fixed; inset: 0; background: var(--overlay); display: flex; align-items: flex-end; justify-content: center; z-index: 35; animation: mn-fade-in .15s ease; }
+.mn-sheet {
+  width: 100%; max-width: 480px; background: var(--paper); border-radius: 20px 20px 0 0;
+  padding: 10px 20px calc(22px + env(safe-area-inset-bottom, 0px)) 20px; box-shadow: var(--shadow-md);
+  animation: mn-sheet-up .22s cubic-bezier(.2,.8,.3,1.05);
+}
+@keyframes mn-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.mn-sheet-handle { width: 36px; height: 4px; border-radius: 999px; background: var(--border-strong); margin: 4px auto 14px auto; }
+.mn-sheet-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; margin: 0 0 4px 0; text-align: center; }
+.mn-sheet-subtitle { font-size: 12px; color: var(--ink-soft); text-align: center; margin: 0 0 18px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mn-sheet-grid { display: flex; justify-content: center; gap: 22px; margin-bottom: 18px; }
+.mn-sheet-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+.mn-sheet-icon { width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; transition: transform .12s; }
+.mn-sheet-item:active .mn-sheet-icon { transform: scale(0.92); }
+.mn-sheet-icon-whatsapp { background: #25D366; }
+.mn-sheet-icon-telegram { background: #29A9EA; }
+.mn-sheet-icon-copy { background: var(--ink); color: var(--paper); }
+.mn-sheet-label { font-size: 11.5px; color: var(--ink-soft); font-weight: 500; }
+.mn-sheet-cancel { width: 100%; padding: 13px; border-radius: 10px; background: var(--paper-line); border: none; color: var(--ink); font-weight: 600; font-size: 14px; cursor: pointer; }
+
+/* ---------------- desktop shell / sidebar ---------------- */
+.mn-sidebar { display: none; }
+
+@media (min-width: 960px) {
+  html, body { background: var(--bg-outer, #E7E2D6); }
+  body[data-theme="dark"] { background: #0E0D0C; }
+
+  .mn-shell {
+    display: flex; align-items: flex-start; justify-content: center;
+    gap: 28px; min-height: 100vh; padding: 28px 24px;
+  }
+
+  .mn-sidebar {
+    display: flex; flex-direction: column; gap: 4px;
+    width: 248px; flex: 0 0 248px; position: sticky; top: 28px;
+    background: var(--paper-raised); border: 1px solid var(--border); border-radius: 18px;
+    padding: 20px 14px; box-shadow: var(--shadow-sm); max-height: calc(100vh - 56px);
+  }
+  .mn-sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 6px 10px 18px 10px; }
+  .mn-sidebar-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .mn-sidebar-link {
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+    padding: 11px 12px; border-radius: 11px; border: none; background: none; cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 14.5px; color: var(--ink-soft);
+    transition: background-color .15s, color .15s;
+  }
+  .mn-sidebar-link:hover { background: var(--paper-line); color: var(--ink); }
+  .mn-sidebar-link-active { color: var(--green); background: var(--green-soft); }
+  .mn-sidebar-link-primary { background: var(--yellow); color: #241C05; margin: 6px 0 10px 0; }
+  .mn-sidebar-link-primary:hover { background: var(--yellow); color: #241C05; opacity: .9; }
+  .mn-sidebar-foot { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .mn-sidebar-foot-row { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+  .mn-sidebar-user { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 6px 8px; border-radius: 11px; }
+  .mn-sidebar-user span { font-size: 12.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mn-sidebar-signout { background: none; border: 1px solid var(--border-strong); color: var(--red); font-size: 11.5px; font-weight: 600; border-radius: 8px; padding: 6px 9px; cursor: pointer; flex: 0 0 auto; }
+
+  /* main content becomes a floating card instead of an edge-to-edge mobile screen */
+  .mn-app {
+    max-width: 640px; width: 640px; margin: 0; min-height: 0;
+    border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .mn-header { border-radius: 18px 18px 0 0; }
+  /* the branded top bar is now in the sidebar — only show the header on desktop for the detail (back button) view */
+  .mn-header:not(.mn-header-detail) { display: none; }
+  .mn-main { padding: 20px 22px 28px 22px; }
+
+  .mn-nav { display: none; } /* replaced by sidebar nav */
+
+  .mn-composer-bar {
+    position: sticky; left: auto; bottom: 0; transform: none; width: 100%; max-width: none;
+    border-radius: 0 0 18px 18px; padding: 12px 22px;
+  }
+
+  .mn-feed { gap: 12px; }
+  .mn-card { padding: 18px 18px 15px 18px; }
+  .mn-card-title { font-size: 16.5px; }
+}
+
+@media (min-width: 1240px) {
+  .mn-app { max-width: 720px; width: 720px; }
+}
+
+/* ---------------- boot skeleton (shown before app JS/data is ready) ---------------- */
+.mn-boot-logo, .mn-boot-line, .mn-boot-card {
+  background: linear-gradient(90deg, var(--paper-line) 25%, var(--border) 37%, var(--paper-line) 63%);
+  background-size: 400% 100%; animation: mn-shimmer 1.4s ease infinite; border-radius: 8px;
+}
+.mn-boot-logo { width: 34px; height: 34px; border-radius: 50%; flex: 0 0 auto; }
+.mn-sidebar .mn-boot-logo { margin-right: 10px; }
+.mn-boot-card { height: 92px; border-radius: 12px; margin-bottom: 10px; }
+@keyframes mn-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+@media (prefers-reduced-motion: reduce) { .mn-app * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="mn-shell">
+    <aside class="mn-sidebar" aria-hidden="true">
+      <div class="mn-sidebar-brand"><div class="mn-boot-logo"></div><div class="mn-boot-line" style="width:70px;height:15px;"></div></div>
+    </aside>
+    <div class="mn-app mn-boot">
+      <div class="mn-punchcol" aria-hidden="true"></div>
+      <header class="mn-header"><div class="mn-boot-line" style="width:120px;height:19px;"></div>
+      <!-- Standard Favicon for Browsers -->
+<link rel="icon" type="image/png" href="/path-to-your-icon.png">
+
+<!-- Apple Touch Icon (for mobile home screen bookmarks) -->
+<link rel="apple-touch-icon" href="/path-to-your-icon.png">
+
+      </header>
+      <main class="mn-main">
+        <div class="mn-boot-line" style="width:100%;height:38px;border-radius:10px;margin-bottom:16px;"></div>
+        <div class="mn-boot-card"></div>
+        <div class="mn-boot-card"></div>
+        <div class="mn-boot-card"></div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  onAuthStateChanged, updateProfile, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, doc, setDoc, getDoc, updateDoc, collection, collectionGroup, addDoc,
+  query, orderBy, onSnapshot, serverTimestamp, increment, arrayUnion,
+  where, getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+  getAnalytics, logEvent, isSupported as analyticsIsSupported, setUserId
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+
+/* ============================================================
+   MENYA — Q&A for Rwandan schools, backed by Firebase.
+
+   FIRESTORE SETUP (Firebase console):
+   1. Build > Authentication > Sign-in method > enable Email/Password.
+   2. Build > Firestore Database > Create database (Native mode).
+   3. Firestore > Rules, paste:
+
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /users/{userId} {
+         allow read: if true;
+         allow write: if request.auth != null && request.auth.uid == userId;
+       }
+       match /questions/{questionId} {
+         allow read: if true;
+         allow create: if request.auth != null;
+         allow update: if request.auth != null;
+         match /answers/{answerId} {
+           allow read: if true;
+           allow create: if request.auth != null;
+           allow update: if request.auth != null;
+         }
+       }
+     }
+   }
+
+   4. "My Answers" on the profile screen runs a collectionGroup query
+      over every answers subcollection nested under questions. The first time you
+      run it, Firestore's error message in the console will contain a
+      direct link to auto-create the required index — click it once
+      and the query works from then on. (This is normal for
+      collectionGroup queries and only needs to be done once.)
+
+   Data model:
+     users/{uid}          { username, email, bio, place, totalQuestions,
+                             totalAnswers, totalPoints, subscribedSubjects[] }
+     questions/{id}        { subject, title, body, authorId, authorName,
+                              createdAt, answersCount, points, upvoterIds[] }
+     questions/{id}/answers/{id} { body, authorId, authorName, createdAt,
+                                    points, upvoterIds[], questionId, questionTitle }
+
+   NOTE: because this uses ES module imports, open it through a local
+   server (e.g. `npx serve`, VS Code Live Server, or Firebase Hosting) —
+   double-clicking the file (file://) will block the Firebase imports.
+   ============================================================ */
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCNIsjSl60AlGmtmtC4H3uy5bQ_WCG2HV0",
+  authDomain: "poats-dd25a.firebaseapp.com",
+  projectId: "poats-dd25a",
+  storageBucket: "poats-dd25a.firebasestorage.app",
+  messagingSenderId: "804924221918",
+  appId: "1:804924221918:web:2aeed317da8773e3fbd54f",
+  // Firebase console > Project settings > General > "Add Analytics" (or the
+  // Analytics dashboard's setup flow) will hand you a measurementId that
+  // looks like "G-XXXXXXXXXX". Paste it here — until you do, analytics
+  // stays silently disabled (see analyticsIsSupported check below).
+  measurementId: "G-8KSBHHXKHQ",
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+
+// ---------------- analytics ----------------
+// getAnalytics() throws in environments without it (ad-blockers, some
+// in-app browsers, SSR-like contexts), so we feature-detect first and
+// keep a single safe trackEvent() wrapper the rest of the app calls —
+// nothing else needs to know whether analytics actually loaded.
+let analytics = null;
+analyticsIsSupported().then((ok) => {
+  if (ok) analytics = getAnalytics(fbApp);
+}).catch(() => { /* analytics unavailable — app works fine without it */ });
+
+function trackEvent(name, params) {
+  if (!analytics) return;
+  try { logEvent(analytics, name, params || {}); } catch (e) { /* ignore */ }
+}
+
+const SUBJECTS = [
+  { key: "math", label: "Math" },
+  { key: "science", label: "Science" },
+  { key: "english", label: "English" },
+  { key: "kinyarwanda", label: "Kinyarwanda" },
+  { key: "french", label: "French" },
+  { key: "history", label: "History" },
+  { key: "geography", label: "Geography" },
+  { key: "ict", label: "ICT" },
+];
+
+const TAG_STYLE = {
+  math: { bg: "var(--green-soft)", fg: "var(--green)" },
+  science: { bg: "var(--blue-soft)", fg: "var(--blue)" },
+  english: { bg: "var(--red-soft)", fg: "var(--red)" },
+  kinyarwanda: { bg: "var(--yellow-soft)", fg: "var(--yellow-ink)" },
+  french: { bg: "var(--blue-soft)", fg: "var(--blue)" },
+  history: { bg: "var(--red-soft)", fg: "var(--red)" },
+  geography: { bg: "var(--green-soft)", fg: "var(--green)" },
+  ict: { bg: "var(--yellow-soft)", fg: "var(--yellow-ink)" },
+};
+
+function loadStoredTheme() {
+  try {
+    const saved = localStorage.getItem("menya-theme");
+    if (saved === "light" || saved === "dark") return saved;
+    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
+  } catch (e) { /* ignore */ }
+  return "light";
+}
+
+let state = {
+  theme: loadStoredTheme(),
+  screen: "home",
+  activeSubject: "all",
+  searchTerm: "",
+  form: { subject: "math", title: "", body: "" },
+  toast: null,
+  toastKind: "success",
+  user: null,          // { uid, email }
+  profile: null,       // firestore users/{uid} doc data
+  authModal: null,     // 'signin' | 'signup' | null
+  authForm: { username: "", email: "", password: "" },
+  authError: null,
+  authBusy: false,
+  pendingScreen: null,  // where to go after a successful sign-in that was gated
+  questions: [],        // live home feed
+  answersByQuestion: {},
+  answerDraft: "",
+  answerBusy: false,
+  detailId: null,
+  detailFrom: "home",
+  shareModal: null,     // { id, title } | null
+  profileEdit: false,
+  profileForm: { bio: "", place: "" },
+  profileTab: "questions",
+  myQuestions: [],
+  myQuestionsLoaded: false,
+  myAnswers: [],
+  myAnswersLoaded: false,
+};
+let toastTimer = null;
+
+function setState(patch) { state = { ...state, ...patch }; render(); }
+
+// ---------------- helpers ----------------
+function escapeHtml(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function subjectLabel(key) { const s = SUBJECTS.find((s) => s.key === key); return s ? s.label : key; }
+function initialsOf(name) {
+  if (!name) return "?";
+  const parts = name.trim().split(/\s+/);
+  return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || name[0].toUpperCase();
+}
+function timeAgo(ts) {
+  if (!ts) return "just now";
+  const date = ts.toDate ? ts.toDate() : new Date(ts);
+  const mins = Math.floor((Date.now() - date.getTime()) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return mins + "m";
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return hrs + "h";
+  const days = Math.floor(hrs / 24);
+  if (days < 7) return days + "d";
+  return date.toLocaleDateString();
+}
+function sortByCreatedDesc(list) {
+  return [...list].sort((a, b) => {
+    const av = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+    const bv = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+    return bv - av;
+  });
+}
+function findQuestionById(id) {
+  return state.questions.find((q) => q.id === id) || state.myQuestions.find((q) => q.id === id) || null;
+}
+function iconOk() { return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+function iconWarn() { return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5" stroke-linecap="round"/><circle cx="12" cy="16" r="0.6" fill="currentColor" stroke="none"/></svg>`; }
+function showToast(msg, kind) {
+  state.toast = msg; state.toastKind = kind || "success";
+  render();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { state.toast = null; render(); }, 2600);
+}
+
+// ---------------- theme ----------------
+function toggleTheme() {
+  const next = state.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("menya-theme", next); } catch (e) { /* ignore */ }
+  setState({ theme: next });
+}
+
+// ---------------- auth ----------------
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    let profileSnap = await getDoc(doc(db, "users", user.uid));
+    let profile;
+    if (!profileSnap.exists()) {
+      profile = {
+        username: user.displayName || user.email.split("@")[0],
+        email: user.email, bio: "", place: "",
+        totalQuestions: 0, totalAnswers: 0, totalPoints: 0, subscribedSubjects: [],
+      };
+      await setDoc(doc(db, "users", user.uid), profile);
+    } else {
+      profile = profileSnap.data();
+    }
+    state.user = { uid: user.uid, email: user.email };
+    state.profile = profile;
+    state.profileForm = { bio: profile.bio || "", place: profile.place || "" };
+    if (analytics) setUserId(analytics, user.uid);
+    if (state.screen === "profile") loadMyQuestions();
+  } else {
+    state.user = null;
+    state.profile = null;
+    state.myQuestionsLoaded = false;
+    state.myAnswersLoaded = false;
+    state.myQuestions = [];
+    state.myAnswers = [];
+    if (analytics) setUserId(analytics, null);
+  }
+  render();
+});
+
+function openAuthModal(mode) { setState({ authModal: mode, authError: null, authForm: { username: "", email: "", password: "" } }); }
+function setAuthTab(mode) { setState({ authModal: mode, authError: null }); }
+function closeAuthModal() { setState({ authModal: null, authError: null, authBusy: false, pendingScreen: null }); }
+function setAuthField(field, value) { state.authForm[field] = value; }
+
+async function afterAuthSuccess() {
+  closeAuthModal();
+  if (state.pendingScreen) {
+    const dest = state.pendingScreen;
+    state.pendingScreen = null;
+    state.screen = dest;
+    if (dest === "profile") loadMyQuestions();
+    render();
+  }
+}
+
+async function submitSignUp() {
+  const { username, email, password } = state.authForm;
+  if (!username.trim() || !email.trim() || password.length < 6) {
+    setState({ authError: "Fill in a username, email, and a password of at least 6 characters." });
+    return;
+  }
+  setState({ authBusy: true, authError: null });
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    await updateProfile(cred.user, { displayName: username.trim() });
+    await setDoc(doc(db, "users", cred.user.uid), {
+      username: username.trim(), email: email.trim(), bio: "", place: "",
+      totalQuestions: 0, totalAnswers: 0, totalPoints: 0, subscribedSubjects: [],
+    });
+    await afterAuthSuccess();
+    trackEvent("sign_up", { method: "email" });
+    showToast("Welcome to Menya, " + username.trim() + "!");
+  } catch (err) {
+    setState({ authBusy: false, authError: friendlyAuthError(err) });
+  }
+}
+async function submitSignIn() {
+  const { email, password } = state.authForm;
+  if (!email.trim() || !password) { setState({ authError: "Enter your email and password." }); return; }
+  setState({ authBusy: true, authError: null });
+  try {
+    await signInWithEmailAndPassword(auth, email.trim(), password);
+    await afterAuthSuccess();
+    trackEvent("login", { method: "email" });
+    showToast("Signed in!");
+  } catch (err) {
+    setState({ authBusy: false, authError: friendlyAuthError(err) });
+  }
+}
+function friendlyAuthError(err) {
+  const code = err && err.code;
+  if (code === "auth/email-already-in-use") return "This email is already registered.";
+  if (code === "auth/invalid-email") return "That email doesn't look right.";
+  if (code === "auth/weak-password") return "Password should be at least 6 characters.";
+  if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") return "Incorrect email or password.";
+  return "Something went wrong. Please try again.";
+}
+async function signOutUser() {
+  await signOut(auth);
+  trackEvent("logout");
+  setState({ screen: "home", profileTab: "questions" });
+  showToast("Signed out.");
+}
+
+// ---------------- feed ----------------
+const qRef = query(collection(db, "questions"), orderBy("createdAt", "desc"));
+onSnapshot(qRef, (snap) => {
+  state.questions = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  render();
+  maybeOpenSharedQuestion();
+}, (err) => { console.error(err); });
+
+let sharedOpened = false;
+function maybeOpenSharedQuestion() {
+  if (sharedOpened) return;
+  const params = new URLSearchParams(location.search);
+  const qid = params.get("q");
+  if (qid && state.questions.find((q) => q.id === qid)) {
+    sharedOpened = true;
+    openDetail(qid, "home");
+  }
+}
+
+function selectScreen(screen) {
+  if ((screen === "profile" || screen === "create") && !state.user) {
+    setState({ pendingScreen: screen, authModal: "signin", authError: null });
+    return;
+  }
+  if (screen === "profile" && state.user && !state.myQuestionsLoaded) loadMyQuestions();
+  trackEvent("screen_view", { screen_name: screen });
+  setState({ screen });
+}
+function selectSubject(key) { trackEvent("select_content", { content_type: "subject_filter", item_id: key }); setState({ activeSubject: key }); }
+async function toggleSubscribe(key, ev) {
+  ev.stopPropagation();
+  if (!state.user) { setState({ pendingScreen: "home", authModal: "signin" }); return; }
+  const current = state.profile.subscribedSubjects || [];
+  const isSub = current.includes(key);
+  const next = isSub ? current.filter((k) => k !== key) : [...current, key];
+  state.profile.subscribedSubjects = next;
+  await updateDoc(doc(db, "users", state.user.uid), { subscribedSubjects: next });
+  render();
+  trackEvent(isSub ? "unfollow_subject" : "follow_subject", { subject: key });
+  showToast(isSub ? "You unfollowed " + subjectLabel(key) + "." : "You're now following " + subjectLabel(key) + ".");
+}
+let searchTrackTimer = null;
+function setSearchTerm(v) {
+  state.searchTerm = v;
+  renderFeedOnly();
+  clearTimeout(searchTrackTimer);
+  // debounced so we log once the user pauses typing, not on every keystroke
+  searchTrackTimer = setTimeout(() => { if (v.trim()) trackEvent("search", { search_term: v.trim() }); }, 600);
+}
+
+function setFormSubject(key) { setState({ form: { ...state.form, subject: key } }); }
+function setFormTitle(v) { state.form.title = v; const btn = document.querySelector(".mn-postbtn"); if (btn) btn.disabled = !v.trim(); }
+function setFormBody(v) { state.form.body = v; }
+
+async function postQuestion() {
+  if (!state.user) { setState({ pendingScreen: "create", authModal: "signin" }); return; }
+  if (!state.form.title.trim()) return;
+  const payload = {
+    subject: state.form.subject,
+    title: state.form.title.trim(),
+    body: state.form.body.trim(),
+    authorId: state.user.uid,
+    authorName: state.profile.username,
+    createdAt: serverTimestamp(),
+    answersCount: 0,
+    points: 0,
+    upvoterIds: [],
+  };
+  await addDoc(collection(db, "questions"), payload);
+  await updateDoc(doc(db, "users", state.user.uid), { totalQuestions: increment(1) });
+  state.profile.totalQuestions = (state.profile.totalQuestions || 0) + 1;
+  state.form = { subject: "math", title: "", body: "" };
+  state.screen = "home";
+  state.myQuestionsLoaded = false;
+  render();
+  trackEvent("question_posted", { subject: payload.subject });
+  showToast("Your question has been posted!");
+}
+
+// ---------------- detail / answers ----------------
+function openDetail(id, from) {
+  state.detailId = id;
+  state.detailFrom = from || state.screen;
+  state.screen = "detail";
+  state.answerDraft = "";
+  render();
+  loadAnswers(id);
+  trackEvent("select_content", { content_type: "question", item_id: id });
+}
+function closeDetail() {
+  state.screen = state.detailFrom || "home";
+  state.detailId = null;
+  render();
+}
+async function loadAnswers(id) {
+  const snap = await getDocs(query(collection(db, "questions", id, "answers"), orderBy("createdAt", "asc")));
+  state.answersByQuestion[id] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  render();
+}
+
+async function upvoteQuestion(id, ev) {
+  if (ev) ev.stopPropagation();
+  if (!state.user) { setState({ pendingScreen: state.screen, authModal: "signin" }); return; }
+  const q = findQuestionById(id);
+  if (!q || (q.upvoterIds || []).includes(state.user.uid)) return;
+  await updateDoc(doc(db, "questions", id), { points: increment(1), upvoterIds: arrayUnion(state.user.uid) });
+  if (q.authorId) await updateDoc(doc(db, "users", q.authorId), { totalPoints: increment(1) }).catch(() => {});
+  trackEvent("upvote", { content_type: "question", item_id: id });
+}
+
+function setAnswerDraft(v) {
+  state.answerDraft = v;
+  const btn = document.querySelector(".mn-composer-send");
+  if (btn) btn.disabled = !(v.trim() && !state.answerBusy);
+}
+async function submitAnswer(qid) {
+  if (!state.user) { setState({ pendingScreen: "detail", authModal: "signin" }); return; }
+  if (!state.answerDraft.trim()) return;
+  setState({ answerBusy: true });
+  const q = findQuestionById(qid);
+  await addDoc(collection(db, "questions", qid, "answers"), {
+    body: state.answerDraft.trim(),
+    authorId: state.user.uid,
+    authorName: state.profile.username,
+    createdAt: serverTimestamp(),
+    points: 0,
+    upvoterIds: [],
+    questionId: qid,
+    questionTitle: q ? q.title : "",
+  });
+  await updateDoc(doc(db, "questions", qid), { answersCount: increment(1) });
+  await updateDoc(doc(db, "users", state.user.uid), { totalAnswers: increment(1) });
+  state.profile.totalAnswers = (state.profile.totalAnswers || 0) + 1;
+  state.answerDraft = "";
+  state.answerBusy = false;
+  state.myAnswersLoaded = false;
+  await loadAnswers(qid);
+  trackEvent("answer_posted", { question_id: qid });
+  showToast("Your answer has been posted!");
+}
+async function upvoteAnswer(qid, aid) {
+  if (!state.user) { setState({ pendingScreen: "detail", authModal: "signin" }); return; }
+  const answers = state.answersByQuestion[qid] || [];
+  const a = answers.find((a) => a.id === aid);
+  if (!a || (a.upvoterIds || []).includes(state.user.uid)) return;
+  await updateDoc(doc(db, "questions", qid, "answers", aid), { points: increment(1), upvoterIds: arrayUnion(state.user.uid) });
+  if (a.authorId) await updateDoc(doc(db, "users", a.authorId), { totalPoints: increment(1) }).catch(() => {});
+  await loadAnswers(qid);
+  trackEvent("upvote", { content_type: "answer", item_id: aid });
+}
+
+// ---------------- share sheet ----------------
+function openShare(id, title, ev) {
+  if (ev) ev.stopPropagation();
+  setState({ shareModal: { id, title } });
+}
+function closeShare() { setState({ shareModal: null }); }
+function shareTo(platform) {
+  if (!state.shareModal) return;
+  const { id, title } = state.shareModal;
+  const url = location.origin + location.pathname + "?q=" + id;
+  trackEvent("share", { method: platform, content_type: "question", item_id: id });
+  if (platform === "whatsapp") window.open("https://wa.me/?text=" + encodeURIComponent(title + " — " + url), "_blank");
+  else if (platform === "telegram") window.open("https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(title), "_blank");
+  else if (platform === "copy") navigator.clipboard.writeText(url).then(() => showToast("Link copied to clipboard!"));
+  closeShare();
+}
+
+// ---------------- profile / history ----------------
+async function loadMyQuestions() {
+  if (!state.user) return;
+  try {
+    // NOTE: filtering only (no orderBy) avoids needing a composite Firestore
+    // index — we sort client-side instead, so this always works out of the box.
+    const snap = await getDocs(query(collection(db, "questions"), where("authorId", "==", state.user.uid)));
+    state.myQuestions = sortByCreatedDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    state.myQuestionsLoaded = true;
+    render();
+  } catch (err) {
+    console.error("loadMyQuestions failed:", err);
+    state.myQuestionsLoaded = true;
+    render();
+  }
+}
+async function loadMyAnswers() {
+  if (!state.user) return;
+  try {
+    const snap = await getDocs(query(collectionGroup(db, "answers"), where("authorId", "==", state.user.uid)));
+    state.myAnswers = sortByCreatedDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    state.myAnswersLoaded = true;
+    render();
+  } catch (err) {
+    console.error("loadMyAnswers failed:", err);
+    state.myAnswersLoaded = true;
+    render();
+  }
+}
+function selectProfileTab(tab) {
+  state.profileTab = tab;
+  if (tab === "answers" && !state.myAnswersLoaded) loadMyAnswers();
+  render();
+}
+
+function toggleProfileEdit() { setState({ profileEdit: !state.profileEdit }); }
+function setProfileField(field, v) { state.profileForm[field] = v; }
+async function saveProfile() {
+  await updateDoc(doc(db, "users", state.user.uid), { bio: state.profileForm.bio, place: state.profileForm.place });
+  state.profile.bio = state.profileForm.bio;
+  state.profile.place = state.profileForm.place;
+  setState({ profileEdit: false });
+  showToast("Your profile has been updated.");
+}
+
+// ---------------- render: small pieces ----------------
+function tagHtml(subjectKey) {
+  const style = TAG_STYLE[subjectKey] || TAG_STYLE.math;
+  return `<span class="mn-tag" style="background:${style.bg};color:${style.fg}">${subjectLabel(subjectKey)}</span>`;
+}
+function avatarHtml(name) { return `<div class="mn-avatar">${escapeHtml(initialsOf(name))}</div>`; }
+function iconShare() { return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5 15.4 6.5M8.6 13.5l6.8 4" stroke-linecap="round"/></svg>`; }
+function iconChevRight() { return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+function iconLock() { return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg>`; }
+function iconLink() { return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1.5 1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 12a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1.5-1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+function iconWhatsapp() { return `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.9-2-1-.3-.1-.5-.1-.6.1-.2.3-.7 1-.9 1.1-.2.2-.3.2-.6 0-.3-.1-1.2-.5-2.3-1.5-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.2-.4.1-.2 0-.4 0-.5s-.6-1.4-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.3s1 2.7 1.2 2.9c.1.2 2 3 4.8 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.7-.7 2-1.4.2-.6.2-1.1.2-1.3-.1-.1-.3-.2-.6-.3z"/><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3a8.2 8.2 0 1 1 7.1 3.8z"/></svg>`; }
+function iconTelegram() { return `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 3.5 2.7 10.9c-1 .4-1 1.7.1 2l4.6 1.5 1.8 5.6c.2.7 1 .9 1.6.4l2.5-2.2 4.7 3.4c.7.5 1.7.1 1.9-.7l3.2-15.5c.2-1-.7-1.7-1.6-1.9zM9.1 15.1l-1-3.5 9.6-6-7.9 7.4-.7 2.1z"/></svg>`; }
+function iconMoon() { return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+function iconSun() { return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" stroke-linecap="round"/></svg>`; }
+
+function questionCardHtml(q) {
+  const upvoted = state.user && (q.upvoterIds || []).includes(state.user.uid);
+  return `
+    <article class="mn-card" id="q-${q.id}" onclick="openDetail('${q.id}','${state.screen === "profile" ? "profile" : "home"}')">
+      <div class="mn-card-top">
+        ${tagHtml(q.subject)}
+        <span class="mn-time">${timeAgo(q.createdAt)}</span>
+      </div>
+      <h3 class="mn-card-title">${escapeHtml(q.title)}</h3>
+      ${q.body ? `<p class="mn-card-desc">${escapeHtml(q.body)}</p>` : ""}
+      <div class="mn-card-foot">
+        <div class="mn-card-author">${avatarHtml(q.authorName)}<span>${escapeHtml(q.authorName || "")}</span></div>
+        <div class="mn-card-stats">
+          <button class="mn-stat" onclick="openDetail('${q.id}','${state.screen === "profile" ? "profile" : "home"}'); event.stopPropagation();" title="Answers">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+            ${q.answersCount || 0}
+          </button>
+          <button class="mn-stat ${upvoted ? "mn-stat-upvoted" : "mn-stat-upvote"}" onclick="upvoteQuestion('${q.id}', event)" title="Upvote">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+            ${q.points || 0}
+          </button>
+          <button class="mn-stat" onclick="openShare('${q.id}','${escapeHtml(q.title).replace(/'/g, "\\'")}', event)" title="Share">
+            ${iconShare()}
+          </button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function historyQuestionItem(q) {
+  return `
+    <button class="mn-history-item" onclick="openDetail('${q.id}','profile')">
+      <div class="mn-history-main">
+        <p class="mn-history-title">${escapeHtml(q.title)}</p>
+        <div class="mn-history-meta">${tagHtml(q.subject)}<span class="mn-time">${timeAgo(q.createdAt)}</span></div>
+      </div>
+      <span class="mn-history-chev">${iconChevRight()}</span>
+    </button>
+  `;
+}
+function historyAnswerItem(a) {
+  return `
+    <button class="mn-history-item" onclick="openDetail('${a.questionId}','profile')">
+      <div class="mn-history-main">
+        <p class="mn-history-title">${escapeHtml(a.questionTitle || "Untitled question")}</p>
+        <p class="mn-history-body">${escapeHtml(a.body)}</p>
+        <div class="mn-history-meta"><span class="mn-time">${timeAgo(a.createdAt)}</span></div>
+      </div>
+      <span class="mn-history-chev">${iconChevRight()}</span>
+    </button>
+  `;
+}
+
+function filteredQuestions() {
+  let list = state.activeSubject === "all" ? state.questions : state.questions.filter((q) => q.subject === state.activeSubject);
+  const term = state.searchTerm.trim().toLowerCase();
+  if (term) list = list.filter((q) => (q.title || "").toLowerCase().includes(term) || (q.body || "").toLowerCase().includes(term));
+  return list;
+}
+
+// ---------------- render: screens ----------------
+function renderHome() {
+  const subscribed = (state.profile && state.profile.subscribedSubjects) || [];
+  const chips = SUBJECTS.map((s) => `
+    <div class="mn-chip ${state.activeSubject === s.key ? "mn-chip-active" : ""}">
+      <button class="mn-chip-label" onclick="selectSubject('${s.key}')">${s.label}</button>
+      <button class="mn-chip-star ${subscribed.includes(s.key) ? "mn-chip-star-active" : ""}" onclick="toggleSubscribe('${s.key}', event)" title="Follow">★</button>
+    </div>
+  `).join("");
+
+  const list = filteredQuestions();
+  const feed = list.length === 0
+    ? `<div class="mn-empty">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <p class="mn-empty-title">No questions match</p>
+        <p class="mn-empty-sub">Try another subject, or be the first to ask.</p>
+      </div>`
+    : `<div class="mn-feed">${list.map((q) => questionCardHtml(q)).join("")}</div>`;
+
+  return `
+    <div class="mn-home">
+      <div class="mn-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="mn-search-input" placeholder="Search questions or subjects..." value="${escapeHtml(state.searchTerm)}" oninput="setSearchTerm(this.value)" />
+      </div>
+      <div class="mn-chiprow">
+        <button class="mn-chip mn-chip-solo ${state.activeSubject === "all" ? "mn-chip-active" : ""}" onclick="selectSubject('all')">All</button>
+        ${chips}
+      </div>
+      ${feed}
+    </div>
+  `;
+}
+
+function renderCreate() {
+  if (!state.user) return gateHtml("Sign in to ask a question", "You need an account to post a question and get answers from the community.");
+  const chips = SUBJECTS.map((s) => `<button class="mn-chip mn-chip-solo ${state.form.subject === s.key ? "mn-chip-active" : ""}" onclick="setFormSubject('${s.key}')">${s.label}</button>`).join("");
+  return `
+    <div class="mn-create">
+      <div class="mn-hint-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01" stroke-linecap="round"/></svg>
+        <span>Ask a clear, specific question — include the subject and any useful context so others can help you faster.</span>
+      </div>
+      <p class="mn-section-label">Subject</p>
+      <div class="mn-chiprow mn-chiprow-wrap">${chips}</div>
+      <p class="mn-section-label">Your question</p>
+      <input class="mn-input" placeholder="Type your question in a few words..." maxlength="140" value="${escapeHtml(state.form.title)}" oninput="setFormTitle(this.value)" />
+      <p class="mn-section-label">Details (optional)</p>
+      <textarea class="mn-textarea" rows="5" placeholder="Add more context..." oninput="setFormBody(this.value)">${escapeHtml(state.form.body)}</textarea>
+      <button class="mn-postbtn" onclick="postQuestion()" ${state.form.title.trim() ? "" : "disabled"}>Post question</button>
+    </div>
+  `;
+}
+
+function gateHtml(title, sub) {
+  return `
+    <div class="mn-gate">
+      <div class="mn-gate-icon">${iconLock()}</div>
+      <p class="mn-gate-title">${title}</p>
+      <p class="mn-gate-sub">${sub}</p>
+      <div class="mn-gate-btns">
+        <button class="mn-gate-btn-primary" onclick="openAuthModal('signin')">Sign in</button>
+        <button class="mn-gate-btn-ghost" onclick="openAuthModal('signup')">Sign up</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderProfile() {
+  if (!state.user) return gateHtml("Sign in to view your profile", "Create an account to track your questions, answers, and points.");
+  const p = state.profile;
+
+  const editForm = state.profileEdit ? `
+    <div class="mn-editform">
+      <div class="mn-field">
+        <label>Bio</label>
+        <textarea class="mn-textarea" rows="3" placeholder="Tell others a bit about you..." oninput="setProfileField('bio', this.value)">${escapeHtml(state.profileForm.bio)}</textarea>
+      </div>
+      <div class="mn-field">
+        <label>Location</label>
+        <input class="mn-input" placeholder="School or district" value="${escapeHtml(state.profileForm.place)}" oninput="setProfileField('place', this.value)" />
+      </div>
+      <button class="mn-primary-btn" style="margin-top:0;" onclick="saveProfile()">Save changes</button>
+    </div>
+  ` : "";
+
+  const metaRows = (!state.profileEdit && (p.bio || p.place)) ? `
+    <div class="mn-profile-meta">
+      ${p.bio ? `<div class="mn-profile-meta-row"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>${escapeHtml(p.bio)}</span></div>` : ""}
+      ${p.place ? `<div class="mn-profile-meta-row"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.3"/></svg><span>${escapeHtml(p.place)}</span></div>` : ""}
+    </div>
+  ` : "";
+
+  const tabIsQuestions = state.profileTab === "questions";
+  let historyBody;
+  if (tabIsQuestions) {
+    historyBody = !state.myQuestionsLoaded
+      ? `<p class="mn-empty-sub" style="text-align:center;padding:24px 0;">Loading...</p>`
+      : state.myQuestions.length === 0
+        ? `<div class="mn-empty"><p class="mn-empty-title">You haven't asked anything yet</p><p class="mn-empty-sub">Tap the + button below to ask your first question.</p></div>`
+        : state.myQuestions.map(historyQuestionItem).join("");
+  } else {
+    historyBody = !state.myAnswersLoaded
+      ? `<p class="mn-empty-sub" style="text-align:center;padding:24px 0;">Loading...</p>`
+      : state.myAnswers.length === 0
+        ? `<div class="mn-empty"><p class="mn-empty-title">You haven't answered anything yet</p><p class="mn-empty-sub">Browse the feed and help someone out.</p></div>`
+        : state.myAnswers.map(historyAnswerItem).join("");
+  }
+
+  return `
+    <div class="mn-profile">
+      <div class="mn-profile-card">
+        <button class="mn-profile-editbtn" onclick="toggleProfileEdit()" title="${state.profileEdit ? "Close" : "Edit profile"}">
+          ${state.profileEdit
+            ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg>`
+            : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1.2-4.4L15.8 5a1.8 1.8 0 0 1 2.5 0l.7.7a1.8 1.8 0 0 1 0 2.5L8.4 18.8 4 20z" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+        </button>
+        <div class="mn-profile-head">
+          ${avatarHtml(p.username)}
+          <div><h2 class="mn-profile-name">${escapeHtml(p.username)}</h2><p class="mn-profile-sub">${escapeHtml(p.email)}</p></div>
+        </div>
+        ${metaRows}
+        ${editForm}
+        <div class="mn-profile-signout"><button onclick="signOutUser()">Sign out</button></div>
+      </div>
+      <div class="mn-stats-row">
+        <div class="mn-stat-box"><span class="mn-stat-num">${p.totalQuestions || 0}</span><span class="mn-stat-label">Questions</span></div>
+        <div class="mn-stat-box"><span class="mn-stat-num">${p.totalAnswers || 0}</span><span class="mn-stat-label">Answers</span></div>
+        <div class="mn-stat-box"><span class="mn-stat-num">${p.totalPoints || 0}</span><span class="mn-stat-label">Points</span></div>
+      </div>
+      <div class="mn-tabs">
+        <button class="mn-tab ${tabIsQuestions ? "mn-tab-active" : ""}" onclick="selectProfileTab('questions')">My Questions</button>
+        <button class="mn-tab ${!tabIsQuestions ? "mn-tab-active" : ""}" onclick="selectProfileTab('answers')">My Answers</button>
+      </div>
+      ${historyBody}
+    </div>
+  `;
+}
+
+function renderDetail() {
+  const q = findQuestionById(state.detailId);
+  if (!q) return `<div class="mn-empty"><p class="mn-empty-title">This question isn't available</p><p class="mn-empty-sub">It may have been removed.</p></div>`;
+  const upvoted = state.user && (q.upvoterIds || []).includes(state.user.uid);
+  const answers = state.answersByQuestion[q.id] || [];
+  const answersLoaded = Object.prototype.hasOwnProperty.call(state.answersByQuestion, q.id);
+
+  const answersHtml = !answersLoaded
+    ? `<p class="mn-empty-sub" style="text-align:center;padding:20px 0;">Loading answers...</p>`
+    : answers.length === 0
+      ? `<p class="mn-empty-sub" style="text-align:center;padding:20px 0;">No answers yet. Be the first to help!</p>`
+      : `<div class="mn-comments">${answers.map((a) => {
+          const aUpvoted = state.user && (a.upvoterIds || []).includes(state.user.uid);
+          return `
+          <div class="mn-comment">
+            <div class="mn-comment-head">
+              <div class="mn-comment-author">${avatarHtml(a.authorName)}<span>${escapeHtml(a.authorName || "")}</span></div>
+              <span class="mn-time">${timeAgo(a.createdAt)}</span>
+            </div>
+            <p class="mn-comment-body">${escapeHtml(a.body)}</p>
+            <button class="mn-comment-upvote ${aUpvoted ? "mn-comment-upvoted" : ""}" onclick="upvoteAnswer('${q.id}','${a.id}')">▲ ${a.points || 0} helpful</button>
+          </div>
+        `; }).join("")}</div>`;
+
+  return `
+    <div class="mn-detail">
+      <div class="mn-detail-post">
+        <div class="mn-detail-top">${tagHtml(q.subject)}<span class="mn-time">${timeAgo(q.createdAt)}</span></div>
+        <h1 class="mn-detail-title">${escapeHtml(q.title)}</h1>
+        ${q.body ? `<p class="mn-detail-body">${escapeHtml(q.body)}</p>` : ""}
+        <div class="mn-detail-authorrow">
+          <div class="mn-detail-author">${avatarHtml(q.authorName)}<span>${escapeHtml(q.authorName || "")}</span></div>
+          <div class="mn-detail-actions">
+            <button class="mn-detail-upvote ${upvoted ? "mn-detail-upvote-active" : ""}" onclick="upvoteQuestion('${q.id}')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+              ${q.points || 0}
+            </button>
+            <button class="mn-detail-sharebtn" onclick="openShare('${q.id}','${escapeHtml(q.title).replace(/'/g, "\\'")}')" title="Share">${iconShare()}</button>
+          </div>
+        </div>
+      </div>
+      <div class="mn-answers-head">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+        <span class="mn-answers-count">${q.answersCount || 0} ${(q.answersCount || 0) === 1 ? "Answer" : "Answers"}</span>
+      </div>
+      ${answersHtml}
+    </div>
+  `;
+}
+
+function shareModalHtml() {
+  if (!state.shareModal) return "";
+  const { title } = state.shareModal;
+  return `
+    <div class="mn-sheet-overlay" onclick="if(event.target===this) closeShare()">
+      <div class="mn-sheet">
+        <div class="mn-sheet-handle"></div>
+        <p class="mn-sheet-title">Share this question</p>
+        <p class="mn-sheet-subtitle">${escapeHtml(title)}</p>
+        <div class="mn-sheet-grid">
+          <button class="mn-sheet-item" onclick="shareTo('whatsapp')">
+            <span class="mn-sheet-icon mn-sheet-icon-whatsapp">${iconWhatsapp()}</span>
+            <span class="mn-sheet-label">WhatsApp</span>
+          </button>
+          <button class="mn-sheet-item" onclick="shareTo('telegram')">
+            <span class="mn-sheet-icon mn-sheet-icon-telegram">${iconTelegram()}</span>
+            <span class="mn-sheet-label">Telegram</span>
+          </button>
+          <button class="mn-sheet-item" onclick="shareTo('copy')">
+            <span class="mn-sheet-icon mn-sheet-icon-copy">${iconLink()}</span>
+            <span class="mn-sheet-label">Copy link</span>
+          </button>
+        </div>
+        <button class="mn-sheet-cancel" onclick="closeShare()">Cancel</button>
+      </div>
+    </div>
+  `;
+}
+
+function authModalHtml() {
+  if (!state.authModal) return "";
+  const isSignUp = state.authModal === "signup";
+  return `
+    <div class="mn-overlay" onclick="if(event.target===this) closeAuthModal()">
+      <div class="mn-modal">
+        <div class="mn-tabs" style="margin-bottom:18px;">
+          <button class="mn-tab ${!isSignUp ? "mn-tab-active" : ""}" onclick="setAuthTab('signin')">Sign in</button>
+          <button class="mn-tab ${isSignUp ? "mn-tab-active" : ""}" onclick="setAuthTab('signup')">Sign up</button>
+        </div>
+        <p class="mn-modal-title">${isSignUp ? "Create your account" : "Welcome back"}</p>
+        <p class="mn-modal-sub">${isSignUp ? "Takes less than a minute — it's free." : "Sign in to keep asking and answering."}</p>
+        ${isSignUp ? `
+          <div class="mn-field">
+            <label>Username</label>
+            <input class="mn-input" value="${escapeHtml(state.authForm.username)}" oninput="setAuthField('username', this.value)" />
+          </div>
+        ` : ""}
+        <div class="mn-field">
+          <label>Email</label>
+          <input class="mn-input" type="email" value="${escapeHtml(state.authForm.email)}" oninput="setAuthField('email', this.value)" />
+        </div>
+        <div class="mn-field" style="margin-bottom:0;">
+          <label>Password</label>
+          <input class="mn-input" type="password" value="${escapeHtml(state.authForm.password)}" oninput="setAuthField('password', this.value)" />
+        </div>
+        ${state.authError ? `<div class="mn-modal-error">${iconWarn()}<span>${escapeHtml(state.authError)}</span></div>` : ""}
+        <button class="mn-primary-btn" ${state.authBusy ? "disabled" : ""} onclick="${isSignUp ? "submitSignUp()" : "submitSignIn()"}">
+          ${state.authBusy ? "Please wait..." : isSignUp ? "Sign up" : "Sign in"}
+        </button>
+        <button class="mn-modal-close" onclick="closeAuthModal()">Cancel</button>
+      </div>
+    </div>
+  `;
+}
+
+function logoSvg() {
+  return `<svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+    <circle cx="17" cy="17" r="17" fill="var(--green)" />
+    <path d="M12.5 12.8c0-2.6 2.1-4.3 4.9-4.3 2.7 0 4.7 1.5 4.7 3.9 0 1.9-1.2 2.9-2.5 3.7-1.2.7-1.9 1.3-1.9 2.5v.6" stroke="var(--paper)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    <circle cx="17.2" cy="24.3" r="1.6" fill="var(--yellow)" />
+  </svg>`;
+}
+function iconHome(active) { return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${active ? 2.4 : 2}"><path d="M3 11.5 12 4l9 7.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M5.5 10v9a1 1 0 0 0 1 1H10v-5.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20h3.5a1 1 0 0 0 1-1v-9" stroke-linecap="round" stroke-linejoin="round" /></svg>`; }
+function iconPencil() { return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20l1.2-4.4L15.8 5a1.8 1.8 0 0 1 2.5 0l0.7.7a1.8 1.8 0 0 1 0 2.5L8.4 18.8 4 20z" stroke-linecap="round" stroke-linejoin="round" /><path d="M14 6.8 17.2 10" stroke-linecap="round" /></svg>`; }
+function iconUser(active) { return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${active ? 2.4 : 2}"><circle cx="12" cy="8.5" r="3.5" /><path d="M4.5 20c1.4-3.6 4.3-5.5 7.5-5.5s6.1 1.9 7.5 5.5" stroke-linecap="round" /></svg>`; }
+function iconBack() { return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5 8 12l7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+
+const TITLES = { home: "Home", create: "Ask a question", profile: "Profile" };
+
+function headerHtml() {
+  if (state.screen === "detail") {
+    const q = findQuestionById(state.detailId);
+    return `
+      <div class="mn-detail-header">
+        <button class="mn-iconbtn" onclick="closeDetail()" title="Back">${iconBack()}</button>
+        <span class="mn-detail-header-title">${q ? escapeHtml(q.title) : "Question"}</span>
+      </div>
+      <div class="mn-header-right">
+        <button class="mn-iconbtn" onclick="toggleTheme()" title="Toggle theme">${state.theme === "dark" ? iconSun() : iconMoon()}</button>
+      </div>
+    `;
+  }
+  return `
+    <div class="mn-brand">
+      ${logoSvg()}
+      <div class="mn-brand-text"><span class="mn-wordmark">Menya</span><span class="mn-tagline">Ask · Answer · Learn</span></div>
+    </div>
+    <div class="mn-header-right">
+      <button class="mn-iconbtn" onclick="toggleTheme()" title="Toggle theme">${state.theme === "dark" ? iconSun() : iconMoon()}</button>
+      ${state.user ? "" : `<button class="mn-signin-link" onclick="openAuthModal('signin')">Sign in</button>`}
+    </div>
+  `;
+}
+
+function sidebarHtml() {
+  const user = state.user, profile = state.profile;
+  return `
+    <aside class="mn-sidebar">
+      <div class="mn-sidebar-brand">
+        ${logoSvg()}
+        <div class="mn-brand-text"><span class="mn-wordmark">Menya</span><span class="mn-tagline">Ask · Answer · Learn</span></div>
+      </div>
+      <nav class="mn-sidebar-nav">
+        <button class="mn-sidebar-link ${state.screen === "home" ? "mn-sidebar-link-active" : ""}" onclick="selectScreen('home')">${iconHome(state.screen === "home")}<span>Home</span></button>
+        <button class="mn-sidebar-link mn-sidebar-link-primary" onclick="selectScreen('create')">${iconPencil()}<span>Ask a question</span></button>
+        <button class="mn-sidebar-link ${state.screen === "profile" ? "mn-sidebar-link-active" : ""}" onclick="selectScreen('profile')">${iconUser(state.screen === "profile")}<span>Profile</span></button>
+      </nav>
+      <div class="mn-sidebar-foot">
+        <div class="mn-sidebar-foot-row">
+          <button class="mn-iconbtn" onclick="toggleTheme()" title="Toggle theme">${state.theme === "dark" ? iconSun() : iconMoon()}</button>
+          ${user ? "" : `<button class="mn-signin-link" onclick="openAuthModal('signin')">Sign in</button>`}
+        </div>
+        ${user && profile ? `
+          <div class="mn-sidebar-foot-row">
+            <div class="mn-sidebar-user">${avatarHtml(profile.username)}<span>${escapeHtml(profile.username)}</span></div>
+            <button class="mn-sidebar-signout" onclick="signOutUser()">Sign out</button>
+          </div>
+        ` : ""}
+      </div>
+    </aside>
+  `;
+}
+
+function render() {
+  const screenHtml = state.screen === "home" ? renderHome()
+    : state.screen === "create" ? renderCreate()
+    : state.screen === "profile" ? renderProfile()
+    : renderDetail();
+
+  const composerHtml = state.screen === "detail" && findQuestionById(state.detailId) ? `
+    <div class="mn-composer-bar">
+      <textarea rows="1" placeholder="Write your answer..." oninput="setAnswerDraft(this.value)">${escapeHtml(state.answerDraft)}</textarea>
+      <button class="mn-composer-send" onclick="submitAnswer('${state.detailId}')" ${state.answerDraft.trim() && !state.answerBusy ? "" : "disabled"} title="Reply">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2 11 13" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 2 15 22l-4-9-9-4 20-7z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  ` : "";
+
+  document.getElementById("root").innerHTML = `
+    <div class="mn-shell" data-theme="${state.theme}">
+      ${sidebarHtml()}
+      <div class="mn-app">
+        <div class="mn-punchcol" aria-hidden="true"></div>
+        ${state.toast ? `<div class="mn-toast">${state.toastKind === "error" ? iconWarn() : iconOk()}<span>${escapeHtml(state.toast)}</span></div>` : ""}
+        <header class="mn-header ${state.screen === "detail" ? "mn-header-detail" : ""}">${headerHtml()}</header>
+        <main class="mn-main">${screenHtml}</main>
+        ${composerHtml}
+        <nav class="mn-nav">
+          <button class="mn-navbtn ${state.screen === "home" ? "mn-navbtn-active" : ""}" onclick="selectScreen('home')">${iconHome(state.screen === "home")}<span>Home</span></button>
+          <button class="mn-navbtn mn-navbtn-create" onclick="selectScreen('create')"><span class="mn-fab">${iconPencil()}</span><span>Create</span></button>
+          <button class="mn-navbtn ${state.screen === "profile" ? "mn-navbtn-active" : ""}" onclick="selectScreen('profile')">${iconUser(state.screen === "profile")}<span>Profile</span></button>
+        </nav>
+        ${authModalHtml()}
+        ${shareModalHtml()}
+      </div>
+    </div>
+  `;
+  document.body.setAttribute("data-theme", state.theme);
+}
+// lightweight partial refresh for the search box so it doesn't lose focus while typing
+function renderFeedOnly() {
+  const homeEl = document.querySelector(".mn-home");
+  if (!homeEl || state.screen !== "home") { render(); return; }
+  const feedWrap = homeEl.querySelector(".mn-feed, .mn-empty");
+  const list = filteredQuestions();
+  const newHtml = list.length === 0
+    ? `<div class="mn-empty">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <p class="mn-empty-title">No questions match</p>
+        <p class="mn-empty-sub">Try another subject, or be the first to ask.</p>
+      </div>`
+    : `<div class="mn-feed">${list.map((q) => questionCardHtml(q)).join("")}</div>`;
+  if (feedWrap) feedWrap.outerHTML = newHtml;
+}
+
+window.selectScreen = selectScreen;
+window.selectSubject = selectSubject;
+window.toggleSubscribe = toggleSubscribe;
+window.setSearchTerm = setSearchTerm;
+window.setFormSubject = setFormSubject;
+window.setFormTitle = setFormTitle;
+window.setFormBody = setFormBody;
+window.postQuestion = postQuestion;
+window.openDetail = openDetail;
+window.closeDetail = closeDetail;
+window.upvoteQuestion = upvoteQuestion;
+window.setAnswerDraft = setAnswerDraft;
+window.submitAnswer = submitAnswer;
+window.upvoteAnswer = upvoteAnswer;
+window.openShare = openShare;
+window.closeShare = closeShare;
+window.shareTo = shareTo;
+window.selectProfileTab = selectProfileTab;
+window.toggleProfileEdit = toggleProfileEdit;
+window.setProfileField = setProfileField;
+window.saveProfile = saveProfile;
+window.openAuthModal = openAuthModal;
+window.setAuthTab = setAuthTab;
+window.closeAuthModal = closeAuthModal;
+window.setAuthField = setAuthField;
+window.submitSignUp = submitSignUp;
+window.submitSignIn = submitSignIn;
+window.signOutUser = signOutUser;
+window.toggleTheme = toggleTheme;
+
+render();
+trackEvent("screen_view", { screen_name: "home" });
+</script>
+</body>
+</html>
