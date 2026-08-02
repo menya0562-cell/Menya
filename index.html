@@ -1,0 +1,3284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<title>Menya — Ask questions, get answers from students &amp; teachers in Rwanda</title>
+
+<!-- SEO: description + indexing -->
+<meta name="description" content="Menya is a free Q&A community — ask anything and get answers from other students and teachers. Mainly for students, open to everyone, covering Math, Science, English, Kinyarwanda, French, History, Geography, ICT and more." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://menya.site/" />
+
+<!-- Open Graph (Facebook, WhatsApp, LinkedIn link previews) -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Menya" />
+<meta property="og:title" content="Menya — Ask. Answer. Learn." />
+<meta property="og:description" content="A free Q&A community — ask anything, get answers. Mainly for students, open to everyone." />
+<meta property="og:url" content="https://menya.site/" />
+<!-- 1200x630 recommended. Make sure og-image.png is uploaded in your project root folder -->
+<meta property="og:image" content="https://menya.site/og-image.png" />
+
+<!-- Twitter/X Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Menya — Ask. Answer. Learn." />
+<meta name="twitter:description" content="A free Q&A community for Rwandan students — ask, answer, and learn together." />
+<meta name="twitter:image" content="https://menya.site/og-image.png" />
+
+<meta name="theme-color" content="#1F5C4C" />
+
+<!-- Structured data: helps Google understand what this site is -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Menya",
+  "url": "https://menya.site/",
+  "description": "A free Q&A community — ask anything and get answers. Mainly for students, open to everyone."
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" media="print" onload="this.media='all'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" /></noscript>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #E7E2D6; }
+body[data-theme="dark"] { background: #0E0D0C; }
+
+.mn-shell {
+  /* ---- light theme (default) ---- */
+  --bg-outer: #E7E2D6;
+  --paper: #FBFAF5;
+  --paper-raised: #FFFFFF;
+  --paper-line: rgba(30,28,25,0.055);
+  --border: #E3DFD1;
+  --border-strong: #D3CDBB;
+  --red: #B7402F;      --red-soft: #F4E4E1;
+  --green: #1F5C4C;    --green-soft: #E1EBE6;
+  --blue: #2C6E8E;     --blue-soft: #E2EBEF;
+  --yellow: #C98A12;   --yellow-soft: #FBEECB;  --yellow-ink: #8A6412;
+  --ink: #1E1C19;
+  --ink-soft: #6B675F;
+  --ink-faint: #A39D8D;
+  --shadow-sm: 0 1px 2px rgba(30,26,20,0.05), 0 1px 1px rgba(30,26,20,0.03);
+  --shadow-md: 0 8px 24px rgba(30,26,20,0.10), 0 2px 6px rgba(30,26,20,0.06);
+  --overlay: rgba(20,18,15,0.55);
+  background: var(--bg-outer);
+}
+
+.mn-shell[data-theme="dark"] {
+  --bg-outer: #0E0D0C;
+  --paper: #1A1815;
+  --paper-raised: #221F1B;
+  --paper-line: rgba(255,255,255,0.04);
+  --border: #2E2B25;
+  --border-strong: #3A362E;
+  --red: #E2735F;      --red-soft: rgba(226,115,95,0.15);
+  --green: #57BB99;    --green-soft: rgba(87,187,153,0.14);
+  --blue: #71B8DB;     --blue-soft: rgba(113,184,219,0.14);
+  --yellow: #E8B23D;   --yellow-soft: rgba(232,178,61,0.14); --yellow-ink: #E8B23D;
+  --ink: #ECE8DD;
+  --ink-soft: #A29C8D;
+  --ink-faint: #6C675A;
+  --shadow-sm: 0 1px 0 rgba(255,255,255,0.02);
+  --shadow-md: 0 12px 28px rgba(0,0,0,0.45);
+  --overlay: rgba(0,0,0,0.65);
+}
+
+.mn-shell :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 3px; }
+.mn-shell button, .mn-shell input, .mn-shell textarea { font-family: inherit; }
+
+.mn-app {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background:
+    repeating-linear-gradient(var(--paper) 0 27px, var(--paper-line) 27px 28px),
+    var(--paper);
+  font-family: 'Inter', sans-serif;
+  color: var(--ink);
+  padding-left: 34px;
+  overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.mn-punchcol { position: absolute; top: 0; left: 14px; bottom: 0; width: 2px; background: var(--red); opacity: 0.75; }
+.mn-punchcol::before {
+  content: ""; position: absolute; top: 0; left: -13px; width: 28px; height: 100%;
+  background-image: radial-gradient(circle, var(--paper) 4px, transparent 4.5px);
+  background-size: 28px 34px; background-position: 0 20px;
+}
+
+/* ---------------- header ---------------- */
+.mn-header {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 14px 16px; min-height: 60px;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.mn-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mn-brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.mn-wordmark { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 19px; letter-spacing: -0.02em; }
+.mn-tagline { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--ink-soft); letter-spacing: 0.03em; white-space: nowrap; }
+.mn-header-right { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.mn-iconbtn {
+  display: flex; align-items: center; justify-content: center; width: 34px; height: 34px;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--paper-raised);
+  color: var(--ink-soft); cursor: pointer; padding: 0; transition: background-color .15s, color .15s, border-color .15s;
+}
+.mn-iconbtn:hover { color: var(--ink); border-color: var(--border-strong); }
+.mn-iconbtn:active { transform: scale(0.94); }
+.mn-header-avatar-btn { background: none; border: none; padding: 0; cursor: pointer; flex: 0 0 auto; }
+.mn-signin-link {
+  font-family: 'Inter', sans-serif; font-weight: 600; font-size: 12.5px; color: var(--paper);
+  background: var(--ink); border: none; border-radius: 999px; padding: 8px 14px; cursor: pointer;
+  white-space: nowrap; transition: opacity .15s;
+}
+.mn-shell[data-theme="dark"] .mn-signin-link { color: var(--paper); background: var(--ink); }
+.mn-signin-link:active { opacity: 0.8; }
+
+.mn-detail-header { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.mn-detail-header-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.mn-main { padding: 16px 16px 108px 16px; }
+
+/* ---------------- search + chips ---------------- */
+.mn-search { position: relative; margin-bottom: 12px; }
+.mn-search input {
+  width: 100%; font-size: 13.5px;
+  padding: 11px 12px 11px 36px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--paper-raised); color: var(--ink); box-shadow: var(--shadow-sm);
+}
+.mn-search input::placeholder { color: var(--ink-faint); }
+.mn-search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--ink-soft); pointer-events: none; }
+
+.mn-chiprow { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; margin-bottom: 16px; }
+.mn-chiprow::-webkit-scrollbar { display: none; }
+.mn-chiprow-wrap { flex-wrap: wrap; overflow: visible; }
+.mn-chip {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 2px;
+  font-size: 13px; font-weight: 500;
+  padding: 4px 6px 4px 14px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--paper-raised); color: var(--ink-soft); transition: background-color .15s, color .15s, border-color .15s;
+}
+.mn-chip-label { background: none; border: none; font: inherit; color: inherit; cursor: pointer; padding: 3px 0; }
+.mn-chip-star { background: none; border: none; cursor: pointer; padding: 3px 6px; font-size: 13px; color: var(--ink-faint); line-height: 1; }
+.mn-chip-star-active { color: var(--yellow); }
+.mn-chip-active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.mn-chip-solo { padding: 8px 14px; cursor: pointer; }
+
+/* ---------------- feed cards ---------------- */
+.mn-feed { display: flex; flex-direction: column; gap: 10px; }
+.mn-feed .mn-card, .mn-feed .mn-suggest-card { animation: mn-card-in .3s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes mn-card-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.mn-feed-sentinel { height: 1px; }
+
+/* ---------------- suggested creator card (scroll-injected) ---------------- */
+.mn-suggest-card {
+  position: relative; background: var(--paper); border: 1px dashed var(--border-strong); border-radius: 12px;
+  padding: 12px 14px 13px 14px;
+}
+.mn-suggest-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 8px; }
+.mn-suggest-main { display: flex; align-items: center; gap: 10px; }
+.mn-suggest-info { flex: 1; min-width: 0; }
+.mn-suggest-name { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mn-suggest-sub { font-size: 11.5px; color: var(--ink-soft); margin-top: 1px; }
+.mn-suggest-dismiss {
+  position: absolute; top: 8px; right: 9px; background: none; border: none; color: var(--ink-faint);
+  font-size: 12px; cursor: pointer; padding: 4px; line-height: 1; border-radius: 6px;
+}
+.mn-suggest-dismiss:hover { color: var(--ink-soft); background: var(--paper-line); }
+
+/* ---------------- new-posts pill ---------------- */
+.mn-newposts-pill {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: var(--blue);
+  background: var(--blue-soft); border: none; border-radius: 999px; padding: 9px 14px; margin-bottom: 10px;
+  cursor: pointer; animation: mn-toast-in 0.22s cubic-bezier(.2,.8,.3,1.2);
+}
+.mn-newposts-pill:active { transform: scale(0.98); }
+
+.mn-card {
+  background: var(--paper-raised); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 14px 12px 14px; box-shadow: var(--shadow-sm); cursor: pointer;
+  transition: border-color .15s, transform .12s ease, box-shadow .15s ease;
+}
+.mn-card:active { transform: scale(0.995); }
+@media (hover: hover) and (pointer: fine) {
+  .mn-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+}
+.mn-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.mn-time { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-faint); }
+.mn-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 500; padding: 3px 9px; border-radius: 6px; letter-spacing: 0.02em; }
+.mn-card-title { font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 600; line-height: 1.35; margin: 0 0 8px 0; }
+.mn-card-desc { font-size: 13px; line-height: 1.55; color: var(--ink-soft); margin: -3px 0 10px 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.mn-card-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border); }
+.mn-card-author { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-soft); min-width: 0; }
+.mn-card-author span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mn-card-stats { display: flex; gap: 2px; flex: 0 0 auto; }
+.mn-stat {
+  display: flex; align-items: center; gap: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+  color: var(--ink-soft); background: none; border: none; cursor: pointer; padding: 5px 7px; border-radius: 7px;
+  transition: background-color .15s, color .15s;
+}
+.mn-stat:hover { background: var(--paper-line); }
+.mn-stat-upvote { color: var(--green); }
+.mn-stat-upvoted { color: var(--yellow-ink); }
+.mn-stat-saved { color: var(--blue); }
+.mn-stat-donate { color: var(--red); }
+
+/* ---------------- follow / save / donate ---------------- */
+.mn-card-secondrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.mn-followbtn {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
+  padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border-strong); background: none;
+  color: var(--ink-soft); cursor: pointer; transition: background-color .15s, color .15s, border-color .15s; flex: 0 0 auto;
+}
+.mn-followbtn:hover { border-color: var(--blue); color: var(--blue); }
+.mn-followbtn-active { background: var(--blue); border-color: var(--blue); color: #fff; }
+.mn-detail-followbtn { padding: 7px 13px; border-radius: 999px; }
+
+.mn-menu-wrap { position: relative; }
+.mn-menu-dropdown {
+  position: absolute; top: 40px; right: 0; z-index: 20; min-width: 190px;
+  background: var(--paper-raised); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: var(--shadow-md); padding: 6px; animation: mn-pop-in .15s cubic-bezier(.2,.8,.3,1.1);
+}
+.mn-menu-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 10px; border: none; background: none;
+  border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer; text-align: left;
+}
+.mn-menu-item:hover { background: var(--paper-line); }
+.mn-menu-item svg { flex: 0 0 auto; color: var(--ink-soft); }
+
+.mn-donate-modal { max-width: 320px; text-align: left; }
+.mn-delete-modal { max-width: 320px; text-align: left; }
+.mn-delete-modal-actions { display: flex; gap: 10px; margin-top: 4px; }
+.mn-delete-modal-actions .mn-gate-btn-ghost { flex: 1; padding: 12px; border-radius: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 13.5px; }
+.mn-delete-confirm-btn {
+  flex: 1; padding: 12px; border-radius: 10px; border: none; cursor: pointer;
+  background: var(--red); color: #fff; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13.5px;
+  transition: opacity .15s, transform .1s;
+}
+.mn-delete-confirm-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.mn-delete-confirm-btn:active:not(:disabled) { transform: scale(0.97); }
+.mn-card-delete-btn {
+  display: flex; align-items: center; justify-content: center; width: 26px; height: 26px;
+  border-radius: 999px; border: none; background: transparent; color: var(--ink-faint); cursor: pointer;
+  transition: background-color .15s, color .15s;
+  margin-left: auto;
+}
+.mn-card-delete-btn:hover { background: var(--red-soft); color: var(--red); }
+.mn-detail-sharebtn-danger { color: var(--red) !important; }
+.mn-detail-sharebtn-danger:hover { background: var(--red-soft) !important; }
+.mn-donate-row { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: var(--paper-line); border-radius: 10px; margin-bottom: 10px; }
+.mn-donate-row:last-of-type { margin-bottom: 16px; }
+.mn-donate-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); }
+.mn-donate-value { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: var(--ink); }
+.mn-donate-empty { text-align: center; padding: 10px 4px 6px 4px; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
+
+.mn-avatar {
+  width: 26px; height: 26px; border-radius: 50%; background: var(--green-soft); color: var(--green);
+  display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif;
+  font-size: 11px; font-weight: 700; flex: 0 0 auto;
+}
+
+.mn-empty { text-align: center; padding: 56px 20px; }
+.mn-empty svg { color: var(--ink-faint); margin-bottom: 10px; }
+.mn-empty-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; margin: 0 0 4px 0; }
+.mn-empty-sub { font-size: 13px; color: var(--ink-soft); margin: 0; }
+
+.mn-section-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); margin: 18px 0 8px 0; }
+.mn-section-label:first-child { margin-top: 0; }
+
+/* ---------------- inputs ---------------- */
+.mn-field { margin-bottom: 14px; }
+.mn-field label { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); margin-bottom: 6px; }
+.mn-input, .mn-textarea {
+  width: 100%; font-size: 14.5px; color: var(--ink);
+  background: var(--paper-raised); border: 1px solid var(--border); border-radius: 10px; padding: 12px; resize: none;
+  transition: border-color .15s;
+}
+.mn-input:focus, .mn-textarea:focus { border-color: var(--blue); }
+.mn-input::placeholder, .mn-textarea::placeholder { color: var(--ink-faint); }
+
+.mn-postbtn, .mn-primary-btn {
+  width: 100%; margin-top: 16px; padding: 13px; border: none; border-radius: 10px;
+  background: var(--green); color: var(--paper); font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600; font-size: 15px; cursor: pointer; transition: opacity 0.15s ease, transform .1s;
+}
+.mn-shell[data-theme="dark"] .mn-postbtn, .mn-shell[data-theme="dark"] .mn-primary-btn { color: #0E1512; }
+.mn-postbtn:disabled, .mn-primary-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.mn-postbtn:not(:disabled):active, .mn-primary-btn:not(:disabled):active { transform: scale(0.985); }
+
+.mn-hint-box { display: flex; gap: 10px; align-items: flex-start; background: var(--green-soft); border-radius: 10px; padding: 12px 14px; font-size: 12.5px; color: var(--green); line-height: 1.5; margin-bottom: 4px; }
+.mn-hint-box svg { flex: 0 0 auto; margin-top: 1px; }
+
+/* ---------------- compose: question / MCQ toggle ---------------- */
+.mn-typetabs { display: flex; gap: 6px; background: var(--paper-line); border-radius: 10px; padding: 4px; margin-bottom: 14px; }
+
+/* ---------------- trivia challenge mode ---------------- */
+.mn-trivia-card { cursor: pointer; }
+.mn-trivia-qbuilder { display: flex; flex-direction: column; gap: 14px; }
+.mn-trivia-qblock { background: var(--paper-line); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.mn-trivia-qblock-head { display: flex; align-items: center; justify-content: space-between; }
+.mn-trivia-qnum { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+.mn-trivia-addq {
+  margin-top: 12px; width: 100%; padding: 10px; border-radius: 10px; border: 1px dashed var(--border-strong);
+  background: transparent; color: var(--ink-soft); font-weight: 600; font-size: 13px; cursor: pointer;
+}
+.mn-trivia-addq:hover { color: var(--blue); border-color: var(--blue); }
+.mn-trivia-intro { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.mn-trivia-intro-title { font-family: 'Space Grotesk', sans-serif; font-size: 21px; margin: 4px 0 0 0; }
+.mn-trivia-intro-meta { font-size: 12.5px; color: var(--ink-soft); margin: 0; }
+.mn-trivia-play { display: flex; flex-direction: column; gap: 12px; }
+.mn-trivia-progress-row { display: flex; flex-direction: column; gap: 6px; }
+.mn-trivia-progress-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+.mn-trivia-progress-bar { height: 6px; border-radius: 999px; background: var(--paper-line); overflow: hidden; }
+.mn-trivia-progress-fill { height: 100%; background: var(--green); border-radius: 999px; transition: width .2s ease; }
+.mn-trivia-nav { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.mn-trivia-nav .mn-postbtn { width: auto; flex: 2; margin-top: 0; }
+.mn-trivia-nav .mn-gate-btn-ghost { flex: 1; padding: 13px; border-radius: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 14px; }
+.mn-trivia-nav .mn-gate-btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+.mn-trivia-results { display: flex; flex-direction: column; gap: 4px; }
+.mn-trivia-score-ring {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  width: 132px; height: 132px; margin: 8px auto 4px auto; border-radius: 50%;
+  background: conic-gradient(var(--ring-color, var(--green)) calc(var(--pct, 0) * 1%), var(--paper-line) 0);
+  animation: mn-ring-pop .45s cubic-bezier(.2,.8,.3,1.1);
+}
+.mn-trivia-score-ring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--paper-raised); box-shadow: var(--shadow-sm); }
+.mn-trivia-score-ring > * { position: relative; z-index: 1; }
+@keyframes mn-ring-pop { 0% { transform: scale(0.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.mn-trivia-score-num { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; color: var(--ring-color, var(--green)); }
+.mn-trivia-score-pct { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--ink-soft); }
+.mn-trivia-review-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.mn-trivia-review-row:last-of-type { border-bottom: none; }
+.mn-trivia-review-q { font-size: 13.5px; margin: 0 0 2px 0; }
+.mn-trivia-review-a { font-size: 12px; color: var(--ink-soft); margin: 0; }
+
+/* ---------------- trivia leaderboard ---------------- */
+/* One ranked row per player who has submitted an attempt for this
+   challenge. Top 3 get a medal + tinted background; the viewer's own
+   row (if any) gets a highlighted border so they can find themselves
+   fast in a long list. See ensureLeaderboard() / leaderboardHtml(). */
+.mn-leaderboard { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 8px 0; }
+.mn-leaderboard-list { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--paper-raised); }
+.mn-leaderboard-row {
+  display: grid; grid-template-columns: 28px 30px 1fr auto auto; align-items: center; gap: 10px;
+  padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 13px;
+}
+.mn-leaderboard-row:last-child { border-bottom: none; }
+.mn-leaderboard-row-top { background: var(--yellow-soft); }
+.mn-leaderboard-row-me { box-shadow: inset 3px 0 0 var(--blue); background: var(--blue-soft); }
+.mn-leaderboard-rank { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--ink-soft); text-align: center; font-size: 13px; }
+.mn-leaderboard-row-top .mn-leaderboard-rank { font-size: 16px; }
+.mn-leaderboard-list .mn-avatar { width: 26px; height: 26px; font-size: 10.5px; }
+.mn-leaderboard-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.mn-leaderboard-score { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--green); font-size: 12.5px; white-space: nowrap; }
+.mn-leaderboard-time { font-family: 'IBM Plex Mono', monospace; color: var(--ink-soft); font-size: 11.5px; white-space: nowrap; }
+.mn-leaderboard-mydivider { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); padding: 8px 12px 2px 12px; border-top: 1px dashed var(--border-strong); background: var(--paper); }
+.mn-typetab {
+  flex: 1; border: none; background: none; padding: 9px 10px; border-radius: 8px; cursor: pointer;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 13px; color: var(--ink-soft);
+  transition: background-color .15s, color .15s;
+}
+.mn-typetab-active { background: var(--paper-raised); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+/* ---------------- MCQ compose form ---------------- */
+.mn-mcq-form-options { display: flex; flex-direction: column; gap: 8px; }
+.mn-mcq-form-row { display: flex; align-items: center; gap: 8px; }
+.mn-mcq-form-input { flex: 1; }
+.mn-mcq-correct-toggle {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--border-strong);
+  background: var(--paper-raised); color: var(--green); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; transition: background-color .15s, border-color .15s;
+}
+.mn-mcq-correct-toggle-active { background: var(--green-soft); border-color: var(--green); }
+.mn-mcq-remove-option {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; border: none; background: none;
+  color: var(--ink-faint); cursor: pointer; font-size: 13px;
+}
+.mn-mcq-remove-option:hover { color: var(--red); background: var(--red-soft); }
+.mn-mcq-addoption {
+  align-self: flex-start; margin-top: 10px; border: 1px dashed var(--border-strong); background: none;
+  color: var(--ink-soft); font-size: 12.5px; font-weight: 600; padding: 8px 12px; border-radius: 8px; cursor: pointer;
+}
+.mn-mcq-addoption:hover { color: var(--blue); border-color: var(--blue); }
+
+/* ---------------- MCQ card / detail ---------------- */
+.mn-mcq-badge {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+  color: var(--blue); background: var(--blue-soft); padding: 3px 8px; border-radius: 6px;
+}
+.mn-mcq-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.mn-mcq-option {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  border: 1.5px solid var(--border); background: var(--paper); border-radius: 10px; padding: 10px 12px;
+  cursor: pointer; font-size: 13.5px; color: var(--ink); transition: border-color .15s, background-color .15s;
+}
+.mn-mcq-option:hover:not(.mn-mcq-option-locked) { border-color: var(--blue); background: var(--blue-soft); }
+.mn-mcq-option:active:not(.mn-mcq-option-locked) { transform: scale(0.99); }
+.mn-mcq-option-letter {
+  flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; background: var(--paper-line); color: var(--ink-soft);
+  display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 700;
+}
+.mn-mcq-option-text { flex: 1; line-height: 1.4; }
+.mn-mcq-option-icon { flex: 0 0 auto; display: flex; }
+.mn-mcq-option-locked { cursor: default; }
+.mn-mcq-option-correct { border-color: var(--green); background: var(--green-soft); }
+.mn-mcq-option-correct .mn-mcq-option-letter { background: var(--green); color: var(--paper); }
+.mn-mcq-icon-correct { color: var(--green); }
+.mn-mcq-option-wrong { border-color: var(--red); background: var(--red-soft); }
+.mn-mcq-option-wrong .mn-mcq-option-letter { background: var(--red); color: var(--paper); }
+.mn-mcq-icon-wrong { color: var(--red); }
+.mn-mcq-option-selected { border-color: var(--blue); background: var(--blue-soft); }
+.mn-mcq-option-selected .mn-mcq-option-letter { background: var(--blue); color: var(--paper); }
+.mn-mcq-icon-selected { color: var(--blue); }
+.mn-mcq-banner {
+  display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; border-radius: 9px;
+  padding: 9px 12px; margin-bottom: 10px;
+  animation: mn-banner-in .25s cubic-bezier(.2,.8,.3,1.1);
+}
+@keyframes mn-banner-in { 0% { opacity: 0; transform: translateY(-4px); } 100% { opacity: 1; transform: translateY(0); } }
+.mn-mcq-banner-correct { background: var(--green-soft); color: var(--green); }
+.mn-mcq-banner-wrong { background: var(--red-soft); color: var(--red); }
+.mn-mcq-banner-info { background: var(--paper-line); color: var(--ink-soft); font-weight: 500; }
+
+/* ---------------- gate ---------------- */
+.mn-gate { text-align: center; padding: 64px 24px; }
+.mn-gate-icon {
+  width: 52px; height: 52px; border-radius: 50%; background: var(--paper-line); color: var(--ink-soft);
+  display: flex; align-items: center; justify-content: center; margin: 0 auto 14px auto;
+}
+.mn-gate-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px; margin: 0 0 6px 0; }
+.mn-gate-sub { font-size: 13px; color: var(--ink-soft); margin: 0 0 22px 0; line-height: 1.5; }
+.mn-gate-btns { display: flex; gap: 10px; justify-content: center; }
+.mn-gate-btns button { flex: 1; max-width: 140px; padding: 11px; border-radius: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+.mn-gate-btn-primary { background: var(--green); color: var(--paper); border: none; }
+.mn-shell[data-theme="dark"] .mn-gate-btn-primary { color: #0E1512; }
+.mn-gate-btn-ghost { background: none; color: var(--ink); border: 1px solid var(--border-strong); }
+
+/* ---------------- profile ---------------- */
+.mn-profile-card { background: var(--paper-raised); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow-sm); margin-bottom: 16px; position: relative; }
+.mn-profile-head { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+.mn-profile-head .mn-avatar { width: 56px; height: 56px; font-size: 19px; box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--green-soft); }
+.mn-profile-name { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; margin: 0; }
+.mn-profile-sub { font-size: 13px; color: var(--ink-soft); margin: 2px 0 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mn-profile-editbtn {
+  position: absolute; top: 18px; right: 18px; width: 32px; height: 32px; border-radius: 999px;
+  background: var(--paper-line); border: none; color: var(--ink-soft); display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.mn-profile-meta { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.mn-profile-meta-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-soft); }
+.mn-profile-meta-row svg { flex: 0 0 auto; color: var(--ink-faint); }
+.mn-profile-signout { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); text-align: center; }
+.mn-profile-signout button { background: none; border: none; color: var(--red); font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 4px; }
+
+.mn-stats-row { display: flex; gap: 8px; margin-bottom: 18px; }
+.mn-stat-box { flex: 1; text-align: center; background: var(--paper-raised); border: 1px solid var(--border); border-radius: 12px; padding: 14px 4px; min-width: 0; }
+.mn-stat-num { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: var(--ink); }
+.mn-stat-label { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 9px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-soft); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.mn-chart-card { background: var(--paper-raised); border: 1px solid var(--border); border-radius: 14px; padding: 16px 12px 8px 12px; box-shadow: var(--shadow-sm); margin-bottom: 16px; }
+.mn-subscriber-item { cursor: default; }
+.mn-subscriber-item:active { transform: none; }
+.mn-subscriber-main { display: flex; align-items: center; gap: 10px; flex: 1; }
+
+.mn-tabs { display: flex; gap: 4px; background: var(--paper-line); border-radius: 10px; padding: 3px; margin-bottom: 14px; }
+.mn-tab { flex: 1; border: none; background: none; padding: 8px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); cursor: pointer; transition: background-color .15s, color .15s; }
+.mn-tab-active { background: var(--paper-raised); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+.mn-history-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--paper-raised); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; margin-bottom: 8px; text-align: left; width: 100%; }
+.mn-history-item:active { transform: scale(0.99); }
+.mn-history-main { flex: 1; min-width: 0; }
+.mn-history-title { font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; font-weight: 600; margin: 0 0 4px 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.mn-history-body { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 5px 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+.mn-history-meta { display: flex; align-items: center; gap: 8px; }
+.mn-history-chev { flex: 0 0 auto; color: var(--ink-faint); }
+
+.mn-editform { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 14px; }
+
+/* ---------------- answer / detail view ---------------- */
+.mn-detail-post { background: var(--paper-raised); border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: var(--shadow-sm); }
+.mn-detail-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.mn-detail-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.35; margin: 0 0 10px 0; }
+.mn-detail-body { font-size: 14.5px; line-height: 1.7; color: var(--ink); margin: 0 0 16px 0; white-space: pre-wrap; }
+.mn-detail-authorrow { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--border); }
+.mn-detail-author { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-soft); }
+.mn-detail-actions { display: flex; gap: 8px; }
+.mn-detail-upvote {
+  display: flex; align-items: center; gap: 5px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; font-weight: 500;
+  padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--paper); color: var(--ink-soft); cursor: pointer;
+}
+.mn-detail-upvote-active { color: var(--yellow-ink); border-color: var(--yellow); background: var(--yellow-soft); }
+.mn-detail-sharebtn { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border); background: var(--paper); color: var(--ink-soft); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+
+.mn-answers-head { display: flex; align-items: center; gap: 8px; margin: 22px 0 4px 0; }
+.mn-answers-head svg { color: var(--ink-faint); }
+.mn-answers-count { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 14px; }
+
+.mn-comments { display: flex; flex-direction: column; }
+.mn-comment { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.mn-comment:last-child { border-bottom: none; }
+.mn-comment-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.mn-comment-author { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink); font-weight: 600; }
+.mn-comment-author .mn-avatar { width: 22px; height: 22px; font-size: 9.5px; }
+.mn-comment-body { font-size: 13.5px; line-height: 1.6; color: var(--ink); margin: 0 0 6px 28px; white-space: pre-wrap; }
+.mn-comment-upvote { margin-left: 28px; background: none; border: none; cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px; border-radius: 6px; }
+.mn-comment-upvote:hover { background: var(--paper-line); }
+.mn-comment-upvoted { color: var(--yellow-ink); }
+
+.mn-composer-bar {
+  position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; display: flex; gap: 8px; align-items: flex-end;
+  background: color-mix(in srgb, var(--paper) 95%, transparent); backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)) 16px; z-index: 6;
+}
+.mn-composer-bar textarea {
+  flex: 1; font-size: 13.5px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--paper-raised); color: var(--ink); resize: none; max-height: 80px;
+}
+.mn-composer-send {
+  flex: 0 0 auto; width: 40px; height: 40px; border-radius: 999px; background: var(--green); border: none;
+  color: var(--paper); display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.mn-shell[data-theme="dark"] .mn-composer-send { color: #0E1512; }
+.mn-composer-send:disabled { opacity: 0.35; }
+
+/* ---------------- nav ---------------- */
+.mn-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; display: flex; align-items: flex-end; justify-content: space-around;
+  background: var(--paper); border-top: 1px solid var(--border);
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)) 12px; z-index: 5;
+}
+.mn-navbtn { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--ink-faint); font-family: 'IBM Plex Mono', monospace; font-size: 10px; padding: 4px 14px; border-radius: 10px; transition: color .15s; }
+.mn-navbtn-active { color: var(--green); }
+.mn-navbtn-create { color: var(--ink); margin-top: -20px; }
+.mn-fab { width: 46px; height: 46px; border-radius: 50%; background: var(--yellow); color: #241C05; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-md); }
+
+/* ---------------- toast ---------------- */
+.mn-toast {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px;
+  background: var(--paper-raised); color: var(--ink); font-size: 13px; font-weight: 500;
+  padding: 11px 16px; border-radius: 12px; border: 1px solid var(--border); box-shadow: var(--shadow-md);
+  z-index: 40; animation: mn-toast-in 0.22s cubic-bezier(.2,.8,.3,1.2); max-width: 88%; text-align: left;
+}
+.mn-toast svg { flex: 0 0 auto; color: var(--green); }
+@keyframes mn-toast-in { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---------------- auth modal ---------------- */
+.mn-overlay { position: fixed; inset: 0; background: var(--overlay); display: flex; align-items: center; justify-content: center; z-index: 30; padding: 20px; animation: mn-fade-in .15s ease; }
+@keyframes mn-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.mn-modal { background: var(--paper); border-radius: 16px; padding: 22px; width: 100%; max-width: 340px; box-shadow: var(--shadow-md); animation: mn-pop-in .18s cubic-bezier(.2,.8,.3,1.1); }
+@keyframes mn-pop-in { from { opacity: 0; transform: scale(0.96) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.mn-modal-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; margin: 0 0 4px 0; }
+.mn-modal-sub { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 16px 0; }
+.mn-modal-error { display: flex; gap: 8px; align-items: flex-start; background: var(--red-soft); color: var(--red); font-size: 12px; line-height: 1.5; padding: 10px 12px; border-radius: 8px; margin-top: 4px; margin-bottom: 4px; }
+.mn-modal-error svg { flex: 0 0 auto; margin-top: 1px; }
+.mn-modal-close { display: block; margin: 14px auto 0 auto; background: none; border: none; color: var(--ink-soft); font-size: 12.5px; cursor: pointer; }
+
+/* ---------------- share sheet ---------------- */
+.mn-sheet-overlay { position: fixed; inset: 0; background: var(--overlay); display: flex; align-items: flex-end; justify-content: center; z-index: 35; animation: mn-fade-in .15s ease; }
+.mn-sheet {
+  width: 100%; max-width: 480px; background: var(--paper); border-radius: 20px 20px 0 0;
+  padding: 10px 20px calc(22px + env(safe-area-inset-bottom, 0px)) 20px; box-shadow: var(--shadow-md);
+  animation: mn-sheet-up .22s cubic-bezier(.2,.8,.3,1.05);
+}
+@keyframes mn-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.mn-sheet-handle { width: 36px; height: 4px; border-radius: 999px; background: var(--border-strong); margin: 4px auto 14px auto; }
+.mn-sheet-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; margin: 0 0 4px 0; text-align: center; }
+.mn-sheet-subtitle { font-size: 12px; color: var(--ink-soft); text-align: center; margin: 0 0 18px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mn-sheet-grid { display: flex; justify-content: center; gap: 22px; margin-bottom: 18px; }
+.mn-sheet-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+.mn-sheet-icon { width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; transition: transform .12s; }
+.mn-sheet-item:active .mn-sheet-icon { transform: scale(0.92); }
+.mn-sheet-icon-whatsapp { background: #25D366; }
+.mn-sheet-icon-telegram { background: #29A9EA; }
+.mn-sheet-icon-copy { background: var(--ink); color: var(--paper); }
+.mn-sheet-label { font-size: 11.5px; color: var(--ink-soft); font-weight: 500; }
+.mn-sheet-cancel { width: 100%; padding: 13px; border-radius: 10px; background: var(--paper-line); border: none; color: var(--ink); font-weight: 600; font-size: 14px; cursor: pointer; }
+
+/* ---------------- desktop shell / sidebar ---------------- */
+.mn-sidebar { display: none; }
+
+@media (min-width: 960px) {
+  html, body { background: var(--bg-outer, #E7E2D6); }
+  body[data-theme="dark"] { background: #0E0D0C; }
+
+  .mn-shell {
+    display: flex; align-items: flex-start; justify-content: center;
+    gap: 28px; min-height: 100vh; padding: 28px 24px;
+  }
+
+  .mn-sidebar {
+    display: flex; flex-direction: column; gap: 4px;
+    width: 248px; flex: 0 0 248px; position: sticky; top: 28px;
+    background: var(--paper-raised); border: 1px solid var(--border); border-radius: 18px;
+    padding: 20px 14px; box-shadow: var(--shadow-sm); max-height: calc(100vh - 56px);
+  }
+  .mn-sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 6px 10px 18px 10px; }
+  .mn-sidebar-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .mn-sidebar-link {
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+    padding: 11px 12px; border-radius: 11px; border: none; background: none; cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 14.5px; color: var(--ink-soft);
+    transition: background-color .15s, color .15s;
+  }
+  .mn-sidebar-link:hover { background: var(--paper-line); color: var(--ink); }
+  .mn-sidebar-link-active { color: var(--green); background: var(--green-soft); }
+  .mn-sidebar-link-primary { background: var(--yellow); color: #241C05; margin: 6px 0 10px 0; }
+  .mn-sidebar-link-primary:hover { background: var(--yellow); color: #241C05; opacity: .9; }
+  .mn-sidebar-foot { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .mn-sidebar-foot-row { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+  .mn-sidebar-user { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 6px 8px; border-radius: 11px; }
+  .mn-sidebar-user span { font-size: 12.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mn-sidebar-signout { background: none; border: 1px solid var(--border-strong); color: var(--red); font-size: 11.5px; font-weight: 600; border-radius: 8px; padding: 6px 9px; cursor: pointer; flex: 0 0 auto; }
+
+  /* main content becomes a floating card instead of an edge-to-edge mobile screen */
+  .mn-app {
+    max-width: 640px; width: 640px; margin: 0; min-height: 0;
+    border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .mn-header { border-radius: 18px 18px 0 0; }
+  /* the branded top bar is now in the sidebar — only show the header on desktop for the detail (back button) view */
+  .mn-header:not(.mn-header-detail) { display: none; }
+  .mn-main { padding: 20px 22px 28px 22px; }
+
+  .mn-nav { display: none; } /* replaced by sidebar nav */
+
+  .mn-composer-bar {
+    position: sticky; left: auto; bottom: 0; transform: none; width: 100%; max-width: none;
+    border-radius: 0 0 18px 18px; padding: 12px 22px;
+  }
+
+  .mn-feed { gap: 12px; }
+  .mn-card { padding: 18px 18px 15px 18px; }
+  .mn-card-title { font-size: 16.5px; }
+}
+
+@media (min-width: 1240px) {
+  .mn-app { max-width: 720px; width: 720px; }
+}
+
+/* ---------------- boot skeleton (shown before app JS/data is ready) ---------------- */
+.mn-boot-logo, .mn-boot-line, .mn-boot-card {
+  background: linear-gradient(90deg, var(--paper-line) 25%, var(--border) 37%, var(--paper-line) 63%);
+  background-size: 400% 100%; animation: mn-shimmer 1.4s ease infinite; border-radius: 8px;
+}
+.mn-boot-logo { width: 34px; height: 34px; border-radius: 50%; flex: 0 0 auto; }
+.mn-sidebar .mn-boot-logo { margin-right: 10px; }
+.mn-boot-card { height: 92px; border-radius: 12px; margin-bottom: 10px; }
+@keyframes mn-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+@media (prefers-reduced-motion: reduce) { .mn-app * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="mn-shell">
+    <aside class="mn-sidebar" aria-hidden="true">
+      <div class="mn-sidebar-brand"><div class="mn-boot-logo"></div><div class="mn-boot-line" style="width:70px;height:15px;"></div></div>
+    </aside>
+    <div class="mn-app mn-boot">
+      <div class="mn-punchcol" aria-hidden="true"></div>
+      <header class="mn-header"><div class="mn-boot-line" style="width:120px;height:19px;"></div>
+      <!-- Standard Favicon for Browsers -->
+<link rel="icon" type="image/png" href="/path-to-your-icon.png">
+
+<!-- Apple Touch Icon (for mobile home screen bookmarks) -->
+<link rel="apple-touch-icon" href="/path-to-your-icon.png">
+
+      </header>
+      <main class="mn-main">
+        <div class="mn-boot-line" style="width:100%;height:38px;border-radius:10px;margin-bottom:16px;"></div>
+        <div class="mn-boot-card"></div>
+        <div class="mn-boot-card"></div>
+        <div class="mn-boot-card"></div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  onAuthStateChanged, updateProfile, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, collectionGroup, addDoc,
+  query, orderBy, onSnapshot, serverTimestamp, increment, arrayUnion,
+  where, getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+  getAnalytics, logEvent, isSupported as analyticsIsSupported, setUserId
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+
+/* ============================================================
+   MENYA — Q&A for Rwandan schools, backed by Firebase.
+
+   FIRESTORE SETUP (Firebase console):
+   1. Build > Authentication > Sign-in method > enable Email/Password.
+   2. Build > Firestore Database > Create database (Native mode).
+   3. Firestore > Rules, paste:
+
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /users/{userId} {
+         allow read: if true;
+         allow write: if request.auth != null && request.auth.uid == userId;
+       }
+       match /questions/{questionId} {
+         allow read: if true;
+         allow create: if request.auth != null;
+         allow update: if request.auth != null;
+         allow delete: if request.auth != null && request.auth.uid == resource.data.authorId;
+         match /answers/{answerId} {
+           allow read: if true;
+           allow create: if request.auth != null;
+           allow update: if request.auth != null;
+         }
+         match /mcqResponses/{uid} {
+           allow read: if true;
+           allow create, update: if request.auth != null && request.auth.uid == uid;
+         }
+       }
+       match /challenges/{challengeId} {
+         allow read: if true;
+         allow create: if request.auth != null;
+         allow update: if request.auth != null;
+         allow delete: if request.auth != null && request.auth.uid == resource.data.authorId;
+         match /attempts/{uid} {
+           allow read: if true;
+           allow create, update: if request.auth != null && request.auth.uid == uid;
+         }
+       }
+     }
+   }
+
+   4. "My Answers" on the profile screen, and loading a signed-in viewer's
+      past MCQ answers, each run a collectionGroup query (over the answers
+      and mcqResponses subcollections nested under questions). The first
+      time either runs, Firestore's error message in the console will
+      contain a direct link to auto-create the required index — click it
+      once and the query works from then on. (This is normal for
+      collectionGroup queries and only needs to be done once per query.)
+
+   5. The trivia leaderboard (results screen) reads every doc directly out
+      of a single challenge's attempts subcollection — a plain getDocs(),
+      no orderBy in the query — and ranks them client-side in JS instead:
+      highest score first, completion time as the tiebreaker. That avoids
+      needing a Firestore composite index, and attempts-per-challenge is
+      small enough that client-side sorting is cheap. See
+      ensureLeaderboard() / rankAttempts() near the trivia code.
+
+   Data model:
+     users/{uid}          { username, email, bio, place, phone, phoneName,
+                             totalQuestions, totalAnswers, totalPoints,
+                             subscribedSubjects[], subscribedCreators[], savedQuestions[] }
+     questions/{id}        { type: "question" | "mcq", subject, title, body,
+                              authorId, authorName, createdAt, answersCount,
+                              points, upvoterIds[],
+                              // mcq-only:
+                              options[], correctIndex }
+     questions/{id}/answers/{id} { body, authorId, authorName, createdAt,
+                                    points, upvoterIds[], questionId, questionTitle }
+     questions/{id}/mcqResponses/{uid} { uid, selectedIndex, correct, timestamp }
+     // one MCQ response doc per user per question — the doc id (uid) enforces
+     // "one answer per user"; write access is restricted to that same uid.
+
+     challenges/{id}       { title, subject, authorId, authorName, createdAt,
+                              attemptsCount,
+                              questions: [ { question, options[], correctIndex } ] }
+     challenges/{id}/attempts/{uid} { uid, userName, answers[], score, total,
+                                       completionTimeSeconds, completedAt }
+     // Trivia Challenge mode: a challenge bundles multiple MCQ questions.
+     // Other users join, answer every question in sequence (locally, nothing
+     // is revealed until the end), then submit all answers at once. The doc
+     // id (uid) again enforces one attempt per user per challenge.
+
+   6. Deleting your own post (question/MCQ/trivia challenge) removes the
+      parent doc only — Firestore doesn't cascade-delete subcollections
+      (answers/, mcqResponses/, attempts/) client-side, so those become
+      orphaned but are no longer reachable from the UI once the parent is
+      gone. That's fine for this app's scale; if you ever want a true
+      cleanup, add a Cloud Function trigger on document delete.
+
+   phone / phoneName are optional, creator-supplied donation contact details
+   (set on the Profile screen) — surfaced via the per-post "Donate" button.
+   subscribedCreators[] holds uids the user follows; savedQuestions[] holds
+   bookmarked question ids. Both live under the same users/{uid} doc, so the
+   existing Firestore rule (owner-only write, public read) already covers them.
+
+   Menya is open to anyone with a question, not just school subjects — pick
+   "General" as the category for anything outside the school subject list.
+
+   NOTE: because this uses ES module imports, open it through a local
+   server (e.g. `npx serve`, VS Code Live Server, or Firebase Hosting) —
+   double-clicking the file (file://) will block the Firebase imports.
+   ============================================================ */
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCNIsjSl60AlGmtmtC4H3uy5bQ_WCG2HV0",
+  authDomain: "poats-dd25a.firebaseapp.com",
+  projectId: "poats-dd25a",
+  storageBucket: "poats-dd25a.firebasestorage.app",
+  messagingSenderId: "804924221918",
+  appId: "1:804924221918:web:2aeed317da8773e3fbd54f",
+  // Firebase console > Project settings > General > "Add Analytics" (or the
+  // Analytics dashboard's setup flow) will hand you a measurementId that
+  // looks like "G-XXXXXXXXXX". Paste it here — until you do, analytics
+  // stays silently disabled (see analyticsIsSupported check below).
+  measurementId: "G-8KSBHHXKHQ",
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+
+// ---------------- analytics ----------------
+// getAnalytics() throws in environments without it (ad-blockers, some
+// in-app browsers, SSR-like contexts), so we feature-detect first and
+// keep a single safe trackEvent() wrapper the rest of the app calls —
+// nothing else needs to know whether analytics actually loaded.
+let analytics = null;
+analyticsIsSupported().then((ok) => {
+  if (ok) analytics = getAnalytics(fbApp);
+}).catch(() => { /* analytics unavailable — app works fine without it */ });
+
+function trackEvent(name, params) {
+  if (!analytics) return;
+  try { logEvent(analytics, name, params || {}); } catch (e) { /* ignore */ }
+}
+
+const SUBJECTS = [
+  { key: "math", label: "Math" },
+  { key: "science", label: "Science" },
+  { key: "english", label: "English" },
+  { key: "kinyarwanda", label: "Kinyarwanda" },
+  { key: "french", label: "French" },
+  { key: "history", label: "History" },
+  { key: "geography", label: "Geography" },
+  { key: "ict", label: "ICT" },
+  { key: "general", label: "General" },
+];
+
+const TAG_STYLE = {
+  math: { bg: "var(--green-soft)", fg: "var(--green)" },
+  science: { bg: "var(--blue-soft)", fg: "var(--blue)" },
+  english: { bg: "var(--red-soft)", fg: "var(--red)" },
+  kinyarwanda: { bg: "var(--yellow-soft)", fg: "var(--yellow-ink)" },
+  french: { bg: "var(--blue-soft)", fg: "var(--blue)" },
+  history: { bg: "var(--red-soft)", fg: "var(--red)" },
+  geography: { bg: "var(--green-soft)", fg: "var(--green)" },
+  ict: { bg: "var(--yellow-soft)", fg: "var(--yellow-ink)" },
+  general: { bg: "var(--paper-line)", fg: "var(--ink-soft)" },
+};
+
+function loadStoredTheme() {
+  try {
+    const saved = localStorage.getItem("menya-theme");
+    if (saved === "light" || saved === "dark") return saved;
+    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
+  } catch (e) { /* ignore */ }
+  return "light";
+}
+
+let state = {
+  theme: loadStoredTheme(),
+  screen: "home",
+  activeSubject: "all",
+  searchTerm: "",
+  form: { subject: "math", title: "", body: "", type: "question", mcqOptions: ["", ""], mcqCorrect: 0, triviaQuestions: [{ text: "", options: ["", ""], correct: 0 }] },
+  toast: null,
+  toastKind: "success",
+  user: null,          // { uid, email }
+  profile: null,       // firestore users/{uid} doc data
+  authModal: null,     // 'signin' | 'signup' | null
+  authForm: { username: "", email: "", password: "" },
+  authError: null,
+  authBusy: false,
+  pendingScreen: null,  // where to go after a successful sign-in that was gated
+  questions: [],        // live home feed
+  answersByQuestion: {},
+  myMcqAnswers: {},     // mcq questionId -> { selectedIndex, correct } for the signed-in viewer
+
+  // ---- trivia challenge mode ----
+  challenges: [],            // all published trivia challenges
+  challengesLoaded: false,
+  myChallengeAttempts: {},   // challengeId -> { answers[], score, total, completionTimeSeconds } for the signed-in viewer
+  activeChallengeId: null,
+  triviaSubScreen: "list",   // 'list' | 'intro' | 'play' | 'results'
+  challengeAttempt: null,    // { index, answers[], startedAt } — in-progress attempt, local until submitted
+  leaderboards: {},          // challengeId -> { loading, rows[], error? } — ranked attempts, see ensureLeaderboard()
+  answerDraft: "",
+  answerBusy: false,
+  detailId: null,
+  detailFrom: "home",
+  shareModal: null,     // { id, title } | null
+  deleteModal: null,    // { kind: 'question' | 'challenge', id, title } | null
+  deleteBusy: false,
+  profileEdit: false,
+  profileForm: { bio: "", place: "", phone: "", phoneName: "" },
+  profileTab: "questions",
+  myQuestions: [],
+  myQuestionsLoaded: false,
+  myAnswers: [],
+  myAnswersLoaded: false,
+  mySubscribers: [],
+  mySubscribersLoaded: false,
+  menuOpen: false,           // top-right "Subscribed / Saved" dropdown
+  donateModal: null,         // { creatorId, creatorName, phone, phoneName } | null
+  donateLoading: false,
+  creatorsCache: {},         // uid -> { phone, phoneName, username, subscriberCount, loading? }
+
+  // ---- feed ranking / infinite scroll / recommendations ----
+  creatorAffinity: {},       // uid -> score, how often the viewer engages with that creator (local, per-account)
+  feedVisibleCount: 8,       // how many ranked posts are currently painted into the home feed
+  dismissedRecommendations: [], // creator uids the viewer swiped away this session
+  pendingNewPosts: [],       // posts from other users that arrived while browsing, queued behind the "new posts" pill
+};
+let toastTimer = null;
+
+function setState(patch) { state = { ...state, ...patch }; render(); }
+
+// ---------------- helpers ----------------
+function escapeHtml(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function subjectLabel(key) { const s = SUBJECTS.find((s) => s.key === key); return s ? s.label : key; }
+function initialsOf(name) {
+  if (!name) return "?";
+  const parts = name.trim().split(/\s+/);
+  return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || name[0].toUpperCase();
+}
+function timeAgo(ts) {
+  if (!ts) return "just now";
+  const date = ts.toDate ? ts.toDate() : new Date(ts);
+  const mins = Math.floor((Date.now() - date.getTime()) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return mins + "m";
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return hrs + "h";
+  const days = Math.floor(hrs / 24);
+  if (days < 7) return days + "d";
+  return date.toLocaleDateString();
+}
+function sortByCreatedDesc(list) {
+  return [...list].sort((a, b) => {
+    const av = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+    const bv = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+    return bv - av;
+  });
+}
+function findQuestionById(id) {
+  return state.questions.find((q) => q.id === id) || state.myQuestions.find((q) => q.id === id) || null;
+}
+
+// ============================================================
+// FEED RANKING ENGINE (Facebook-like)
+// Every post gets one score built from four signals:
+//   • recency      — exponential decay, newer posts start ahead
+//   • engagement    — upvotes + answers, log-dampened so one viral
+//                      post can't permanently bury everything else
+//   • subscription  — a real boost if the viewer follows the author
+//   • affinity      — how often the viewer has engaged with that
+//                      author before (view/upvote/save/answer/subscribe),
+//                      tracked locally per-account so "frequently
+//                      interacted creators" get prioritized even before
+//                      the viewer formally subscribes to them
+// Weights are tunable constants below, not magic numbers buried in
+// the formula, so the balance is easy to retune later.
+// ============================================================
+const RANK = { recency: 2.2, engagement: 1, subscription: 1.8, affinity: 1.2, affinityCap: 12 };
+
+function affinityStorageKey(uid) { return `menya-affinity-${uid}`; }
+function loadAffinityFor(uid) {
+  try { return JSON.parse(localStorage.getItem(affinityStorageKey(uid)) || "{}"); } catch (e) { return {}; }
+}
+function saveAffinity() {
+  if (!state.user) return;
+  try { localStorage.setItem(affinityStorageKey(state.user.uid), JSON.stringify(state.creatorAffinity || {})); } catch (e) { /* storage unavailable — ranking just falls back to recency/engagement */ }
+}
+// Call this anywhere the viewer signals interest in a creator (view, upvote,
+// save, answer, subscribe). Small, frequent nudges beat one big one-time score.
+function bumpAffinity(authorId, weight) {
+  if (!state.user || !authorId || authorId === state.user.uid) return;
+  const a = state.creatorAffinity || (state.creatorAffinity = {});
+  a[authorId] = (a[authorId] || 0) + weight;
+  saveAffinity();
+  rankDirty = true;
+}
+
+function postMillis(createdAt) {
+  if (createdAt && typeof createdAt.toMillis === "function") return createdAt.toMillis();
+  return createdAt ? new Date(createdAt).getTime() : Date.now();
+}
+function recencyScore(createdAt) {
+  const hours = Math.max(0, (Date.now() - postMillis(createdAt)) / 36e5);
+  return Math.pow(0.5, hours / 30); // ~30h half-life: still fresh for a day, fading by day two
+}
+function engagementScore(q) {
+  const raw = (q.points || 0) + (q.answersCount || 0) * 1.6;
+  return Math.log10(raw + 1);
+}
+function affinityScore(authorId) {
+  const raw = (state.creatorAffinity && state.creatorAffinity[authorId]) || 0;
+  return Math.min(1, raw / RANK.affinityCap);
+}
+function rankScore(q) {
+  return RANK.recency * recencyScore(q.createdAt)
+       + RANK.engagement * engagementScore(q)
+       + RANK.subscription * (isFollowingCreator(q.authorId) ? 1 : 0)
+       + RANK.affinity * affinityScore(q.authorId);
+}
+
+// Sorting is only redone when something that could change the order
+// actually changed (new/edited posts, a new subscription, a new affinity
+// bump) — not on every render — so an unrelated re-render (opening a
+// modal, a toast, a theme toggle) never reshuffles cards the viewer is
+// mid-scroll through.
+let rankDirty = true;
+let rankCache = [];
+function rankedFeed(list) {
+  if (rankDirty || rankCache.length !== list.length) {
+    rankCache = [...list].sort((a, b) => rankScore(b) - rankScore(a) || postMillis(b.createdAt) - postMillis(a.createdAt));
+    rankDirty = false;
+  }
+  return rankCache;
+}
+
+// ---------------- creator recommendations (scroll-injected) ----------------
+// Candidates are simply authors present in the current feed that the viewer
+// doesn't already follow — ranked by subscriber count, falling back to
+// aggregate engagement across their posts. No separate "creators" collection
+// needed since every question already carries its author's id/name/subject.
+function candidateCreators() {
+  const subscribed = new Set((state.profile && state.profile.subscribedCreators) || []);
+  const dismissed = new Set(state.dismissedRecommendations || []);
+  const myUid = state.user && state.user.uid;
+  const byAuthor = {};
+  for (const q of state.questions) {
+    if (!q.authorId || q.authorId === myUid || subscribed.has(q.authorId) || dismissed.has(q.authorId)) continue;
+    const c = byAuthor[q.authorId] || (byAuthor[q.authorId] = { authorId: q.authorId, authorName: q.authorName, subject: q.subject, engagement: 0 });
+    c.engagement += (q.points || 0) + (q.answersCount || 0) * 1.5;
+  }
+  return Object.values(byAuthor).sort((a, b) => {
+    const sa = creatorSubscriberCount(a.authorId), sb = creatorSubscriberCount(b.authorId);
+    return (sb ?? 0) - (sa ?? 0) || b.engagement - a.engagement;
+  });
+}
+function iconOk() { return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+function iconWarn() { return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5" stroke-linecap="round"/><circle cx="12" cy="16" r="0.6" fill="currentColor" stroke="none"/></svg>`; }
+function iconTrash(size) { const s = size || 14; return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18" stroke-linecap="round"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 11v6M14 11v6" stroke-linecap="round"/></svg>`; }
+function showToast(msg, kind) {
+  state.toast = msg; state.toastKind = kind || "success";
+  renderToastOnly();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { state.toast = null; renderToastOnly(); }, 2600);
+}
+// toasts fire after almost every interaction (save/subscribe/answer/etc) —
+// patching just this node keeps those interactions from reloading the feed
+function renderToastOnly() {
+  const appEl = document.querySelector(".mn-app");
+  if (!appEl) { render(); return; } // app shell not mounted yet — nothing to patch onto
+  const existing = appEl.querySelector(".mn-toast");
+  if (!state.toast) { if (existing) existing.remove(); return; }
+  const html = `<div class="mn-toast">${state.toastKind === "error" ? iconWarn() : iconOk()}<span>${escapeHtml(state.toast)}</span></div>`;
+  if (existing) { existing.outerHTML = html; return; }
+  const punch = appEl.querySelector(".mn-punchcol");
+  if (punch) punch.insertAdjacentHTML("afterend", html); else appEl.insertAdjacentHTML("afterbegin", html);
+}
+
+// ---------------- theme ----------------
+function toggleTheme() {
+  const next = state.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("menya-theme", next); } catch (e) { /* ignore */ }
+  setState({ theme: next });
+}
+
+// ---------------- auth ----------------
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    let profileSnap = await getDoc(doc(db, "users", user.uid));
+    let profile;
+    if (!profileSnap.exists()) {
+      profile = {
+        username: user.displayName || user.email.split("@")[0],
+        email: user.email, bio: "", place: "", phone: "", phoneName: "",
+        totalQuestions: 0, totalAnswers: 0, totalPoints: 0, subscriberCount: 0, subscribedSubjects: [],
+        subscribedCreators: [], savedQuestions: [],
+      };
+      await setDoc(doc(db, "users", user.uid), profile);
+    } else {
+      profile = profileSnap.data();
+    }
+    state.user = { uid: user.uid, email: user.email };
+    state.profile = profile;
+    state.profileForm = { bio: profile.bio || "", place: profile.place || "", phone: profile.phone || "", phoneName: profile.phoneName || "" };
+    state.creatorAffinity = loadAffinityFor(user.uid);
+    rankDirty = true;
+    if (analytics) setUserId(analytics, user.uid);
+    if (state.screen === "profile") loadMyQuestions();
+    loadMyMcqAnswers();
+    loadMyChallengeAttempts();
+  } else {
+    state.user = null;
+    state.profile = null;
+    state.creatorAffinity = {};
+    rankDirty = true;
+    state.myQuestionsLoaded = false;
+    state.myAnswersLoaded = false;
+    state.myQuestions = [];
+    state.myAnswers = [];
+    state.mySubscribersLoaded = false;
+    state.mySubscribers = [];
+    state.creatorsCache = {};
+    state.myMcqAnswers = {};
+    state.myChallengeAttempts = {};
+    if (analytics) setUserId(analytics, null);
+  }
+  render();
+});
+
+// Loads every MCQ response the signed-in viewer has ever submitted, via a
+// collectionGroup query over all questions/*/mcqResponses subcollections,
+// filtered to their own uid. Populates state.myMcqAnswers so already-answered
+// MCQ cards render their result (and stay locked) as soon as the feed loads,
+// not just after the viewer taps an option this session.
+async function loadMyMcqAnswers() {
+  if (!state.user) return;
+  try {
+    const snap = await getDocs(query(collectionGroup(db, "mcqResponses"), where("uid", "==", state.user.uid)));
+    const map = {};
+    snap.docs.forEach((d) => {
+      const qid = d.ref.parent.parent.id;
+      const data = d.data();
+      map[qid] = { selectedIndex: data.selectedIndex, correct: data.correct };
+    });
+    state.myMcqAnswers = map;
+    render();
+  } catch (e) {
+    console.error(e); // most likely a missing composite index the first time — see setup notes above
+  }
+}
+
+// Loads every trivia attempt the signed-in viewer has ever submitted, via a
+// collectionGroup query over all challenges/*/attempts subcollections,
+// filtered to their own uid. Mirrors loadMyMcqAnswers() above.
+async function loadMyChallengeAttempts() {
+  if (!state.user) return;
+  try {
+    const snap = await getDocs(query(collectionGroup(db, "attempts"), where("uid", "==", state.user.uid)));
+    const map = {};
+    snap.docs.forEach((d) => {
+      const cid = d.ref.parent.parent.id;
+      map[cid] = d.data();
+    });
+    state.myChallengeAttempts = map;
+    render();
+  } catch (e) {
+    console.error(e); // most likely a missing composite index the first time — see setup notes above
+  }
+}
+
+// Lazily starts a live listener on the challenges collection the first time
+// the Trivia screen is opened — same shape as the always-on questions
+// listener, just deferred since not every visitor plays trivia.
+function loadChallenges() {
+  if (state.challengesLoaded) return;
+  state.challengesLoaded = true;
+  const chRef = query(collection(db, "challenges"), orderBy("createdAt", "desc"));
+  onSnapshot(chRef, (snap) => {
+    state.challenges = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    if (state.screen === "trivia") render();
+    maybeOpenSharedChallenge();
+  }, (err) => { console.error(err); });
+}
+function findChallengeById(id) { return state.challenges.find((c) => c.id === id) || null; }
+
+function openAuthModal(mode) { setState({ authModal: mode, authError: null, authForm: { username: "", email: "", password: "" } }); }
+function setAuthTab(mode) { setState({ authModal: mode, authError: null }); }
+function closeAuthModal() { setState({ authModal: null, authError: null, authBusy: false, pendingScreen: null }); }
+function setAuthField(field, value) { state.authForm[field] = value; }
+
+async function afterAuthSuccess() {
+  closeAuthModal();
+  if (state.pendingScreen) {
+    const dest = state.pendingScreen;
+    state.pendingScreen = null;
+    state.screen = dest;
+    if (dest === "profile") loadMyQuestions();
+    render();
+  }
+}
+
+async function submitSignUp() {
+  const { username, email, password } = state.authForm;
+  if (!username.trim() || !email.trim() || password.length < 6) {
+    setState({ authError: "Fill in a username, email, and a password of at least 6 characters." });
+    return;
+  }
+  setState({ authBusy: true, authError: null });
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    await updateProfile(cred.user, { displayName: username.trim() });
+    await setDoc(doc(db, "users", cred.user.uid), {
+      username: username.trim(), email: email.trim(), bio: "", place: "", phone: "", phoneName: "",
+      totalQuestions: 0, totalAnswers: 0, totalPoints: 0, subscriberCount: 0, subscribedSubjects: [],
+      subscribedCreators: [], savedQuestions: [],
+    });
+    await afterAuthSuccess();
+    trackEvent("sign_up", { method: "email" });
+    showToast("Welcome to Menya, " + username.trim() + "!");
+  } catch (err) {
+    setState({ authBusy: false, authError: friendlyAuthError(err) });
+  }
+}
+async function submitSignIn() {
+  const { email, password } = state.authForm;
+  if (!email.trim() || !password) { setState({ authError: "Enter your email and password." }); return; }
+  setState({ authBusy: true, authError: null });
+  try {
+    await signInWithEmailAndPassword(auth, email.trim(), password);
+    await afterAuthSuccess();
+    trackEvent("login", { method: "email" });
+    showToast("Signed in!");
+  } catch (err) {
+    setState({ authBusy: false, authError: friendlyAuthError(err) });
+  }
+}
+function friendlyAuthError(err) {
+  const code = err && err.code;
+  if (code === "auth/email-already-in-use") return "This email is already registered.";
+  if (code === "auth/invalid-email") return "That email doesn't look right.";
+  if (code === "auth/weak-password") return "Password should be at least 6 characters.";
+  if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") return "Incorrect email or password.";
+  return "Something went wrong. Please try again.";
+}
+async function signOutUser() {
+  await signOut(auth);
+  trackEvent("logout");
+  setState({ screen: "home", profileTab: "questions" });
+  showToast("Signed out.");
+}
+
+// ---------------- feed ----------------
+// ownPendingPostIds: ids of posts we just created ourselves, so their
+// "added" snapshot event can merge in immediately instead of going through
+// the "N new posts" pill meant for other people's posts arriving live.
+const ownPendingPostIds = new Set();
+let feedFirstSnapshot = true;
+const qRef = query(collection(db, "questions"), orderBy("createdAt", "desc"));
+onSnapshot(qRef, (snap) => {
+  if (feedFirstSnapshot) {
+    // initial load — nothing to diff against yet, just populate directly
+    state.questions = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    feedFirstSnapshot = false;
+    rankDirty = true;
+    render();
+    maybeOpenSharedQuestion();
+    maybeOpenSharedChallenge();
+    return;
+  }
+  let needsFullRender = false;
+  let newPostsQueued = false;
+  snap.docChanges().forEach((change) => {
+    const data = { id: change.doc.id, ...change.doc.data() };
+    if (change.type === "added") {
+      if (state.questions.some((q) => q.id === data.id)) return;
+      if (ownPendingPostIds.has(data.id)) {
+        ownPendingPostIds.delete(data.id);
+        state.questions.unshift(data);
+        rankDirty = true;
+        needsFullRender = true; // the author is expecting to see their own post land
+      } else {
+        state.pendingNewPosts = [...(state.pendingNewPosts || []), data];
+        newPostsQueued = true;
+      }
+    } else if (change.type === "modified") {
+      const idx = state.questions.findIndex((q) => q.id === data.id);
+      if (idx !== -1) {
+        state.questions[idx] = data;
+        rankDirty = true;
+        patchPostUI(data.id); // surgical single-card update — no feed reload
+      }
+    } else if (change.type === "removed") {
+      state.questions = state.questions.filter((q) => q.id !== data.id);
+      rankDirty = true;
+      needsFullRender = true;
+    }
+  });
+  if (needsFullRender) render();
+  else if (newPostsQueued) renderNewPostsPillOnly();
+  maybeOpenSharedQuestion();
+}, (err) => { console.error(err); });
+
+let sharedOpened = false;
+function maybeOpenSharedQuestion() {
+  if (sharedOpened) return;
+  const params = new URLSearchParams(location.search);
+  const qid = params.get("q");
+  if (qid && state.questions.find((q) => q.id === qid)) {
+    sharedOpened = true;
+    openDetail(qid, "home");
+  }
+}
+let sharedChallengeOpened = false;
+// Mirrors maybeOpenSharedQuestion() for trivia challenges shared via ?c=.
+// Challenges load lazily (only once the Trivia screen is visited), so on
+// boot we force that load and jump straight to the Trivia screen; this
+// then gets called again from the challenges listener once data arrives.
+function maybeOpenSharedChallenge() {
+  if (sharedChallengeOpened) return;
+  const params = new URLSearchParams(location.search);
+  const cid = params.get("c");
+  if (!cid) return;
+  if (state.challenges.find((c) => c.id === cid)) {
+    sharedChallengeOpened = true;
+    openChallenge(cid);
+  } else if (!state.challengesLoaded) {
+    loadChallenges();
+  }
+}
+
+function selectScreen(screen) {
+  if ((screen === "profile" || screen === "create" || screen === "subscribed" || screen === "saved") && !state.user) {
+    setState({ pendingScreen: screen, authModal: "signin", authError: null });
+    return;
+  }
+  if (screen === "profile" && state.user && !state.myQuestionsLoaded) loadMyQuestions();
+  trackEvent("screen_view", { screen_name: screen });
+  setState({ screen });
+}
+function selectSubject(key) { trackEvent("select_content", { content_type: "subject_filter", item_id: key }); state.feedVisibleCount = FEED_PAGE_SIZE; setState({ activeSubject: key }); }
+
+// ---------------- trivia challenge mode ----------------
+function goTrivia() {
+  loadChallenges();
+  trackEvent("screen_view", { screen_name: "trivia" });
+  setState({ menuOpen: false, screen: "trivia", triviaSubScreen: "list", activeChallengeId: null, challengeAttempt: null });
+}
+function backToTriviaList() {
+  setState({ triviaSubScreen: "list", activeChallengeId: null, challengeAttempt: null });
+}
+function openChallenge(id) {
+  trackEvent("select_content", { content_type: "trivia_challenge", item_id: id });
+  setState({
+    activeChallengeId: id,
+    challengeAttempt: null,
+    triviaSubScreen: state.myChallengeAttempts[id] ? "results" : "intro",
+    screen: "trivia",
+  });
+}
+function startChallengeAttempt() {
+  const c = findChallengeById(state.activeChallengeId);
+  if (!c) return;
+  if (!state.user) { setState({ pendingScreen: "trivia", authModal: "signin" }); return; }
+  if (c.authorId === state.user.uid) { showToast("You can't take your own trivia challenge.", "error"); return; }
+  if (state.myChallengeAttempts[c.id]) { setState({ triviaSubScreen: "results" }); return; }
+  trackEvent("trivia_started", { challenge_id: c.id, question_count: (c.questions || []).length });
+  setState({
+    challengeAttempt: { index: 0, answers: new Array((c.questions || []).length).fill(null), startedAt: Date.now() },
+    triviaSubScreen: "play",
+  });
+}
+function selectChallengeAnswer(optionIndex) {
+  if (!state.challengeAttempt) return;
+  state.challengeAttempt.answers[state.challengeAttempt.index] = optionIndex;
+  render();
+}
+function nextChallengeQuestion() {
+  const c = findChallengeById(state.activeChallengeId);
+  if (!c || !state.challengeAttempt) return;
+  if (state.challengeAttempt.index < (c.questions || []).length - 1) {
+    state.challengeAttempt.index += 1;
+    render();
+  }
+}
+function prevChallengeQuestion() {
+  if (!state.challengeAttempt) return;
+  if (state.challengeAttempt.index > 0) {
+    state.challengeAttempt.index -= 1;
+    render();
+  }
+}
+// Grades every answer at once (nothing is revealed mid-attempt), records how
+// long the run took, and writes one attempt doc — one per user per challenge,
+// same "doc id = uid" pattern the MCQ responses already use.
+async function submitChallengeAttempt() {
+  const c = findChallengeById(state.activeChallengeId);
+  if (!c || !state.challengeAttempt || !state.user) return;
+  const answers = state.challengeAttempt.answers;
+  if (answers.some((a) => a === null)) { showToast("Answer every question before submitting.", "error"); return; }
+  let score = 0;
+  (c.questions || []).forEach((q, i) => { if (answers[i] === q.correctIndex) score += 1; });
+  const completionTimeSeconds = Math.round((Date.now() - state.challengeAttempt.startedAt) / 1000);
+  const attempt = {
+    uid: state.user.uid,
+    userName: state.profile.username,
+    answers,
+    score,
+    total: (c.questions || []).length,
+    completionTimeSeconds,
+    completedAt: serverTimestamp(),
+  };
+  try {
+    await setDoc(doc(db, "challenges", c.id, "attempts", state.user.uid), attempt);
+    await updateDoc(doc(db, "challenges", c.id), { attemptsCount: increment(1) });
+  } catch (e) {
+    console.error(e);
+    showToast("Couldn't submit your attempt. Please try again.", "error");
+    return;
+  }
+  state.myChallengeAttempts[c.id] = attempt;
+  state.triviaSubScreen = "results";
+  state.challengeAttempt = null;
+  ensureLeaderboard(c.id, true); // force: this attempt just changed the rankings
+  render();
+  trackEvent("trivia_completed", { challenge_id: c.id, score, total: attempt.total, completion_time: completionTimeSeconds });
+  showToast(`Challenge complete — ${score}/${attempt.total}!`);
+}
+function formatDuration(totalSeconds) {
+  const s = Math.max(0, totalSeconds || 0);
+  const m = Math.floor(s / 60), r = s % 60;
+  return m > 0 ? `${m}m ${r}s` : `${r}s`;
+}
+
+// ---------------- trivia leaderboard ----------------
+// Ranking rule for the FEATURE spec: more correct answers wins; a tie is
+// broken by whoever finished faster. Attempts with no completion time
+// (shouldn't normally happen, but data can be messy) sort to the back of
+// their score group rather than crashing the sort.
+function rankAttempts(rows) {
+  return [...rows].sort((a, b) => {
+    if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+    const at = a.completionTimeSeconds == null ? Infinity : a.completionTimeSeconds;
+    const bt = b.completionTimeSeconds == null ? Infinity : b.completionTimeSeconds;
+    return at - bt;
+  });
+}
+// Lazily fetches + ranks every attempt for one challenge, the same
+// "set a loading placeholder, fetch, then render()" pattern ensureCreatorInfo()
+// uses above — cached in state.leaderboards so re-opening the same
+// challenge's results doesn't refetch. Pass force:true to refresh after a
+// new attempt was just submitted.
+function ensureLeaderboard(challengeId, force) {
+  if (!challengeId) return;
+  if (!force && state.leaderboards[challengeId]) return;
+  state.leaderboards[challengeId] = { loading: true, rows: [] };
+  getDocs(collection(db, "challenges", challengeId, "attempts"))
+    .then((snap) => {
+      const rows = rankAttempts(snap.docs.map((d) => d.data()));
+      state.leaderboards[challengeId] = { loading: false, rows };
+      render();
+    })
+    .catch((e) => {
+      console.error(e);
+      state.leaderboards[challengeId] = { loading: false, rows: [], error: true };
+      render();
+    });
+}
+async function toggleSubscribe(key, ev) {
+  ev.stopPropagation();
+  if (!state.user) { setState({ pendingScreen: "home", authModal: "signin" }); return; }
+  const current = state.profile.subscribedSubjects || [];
+  const isSub = current.includes(key);
+  const next = isSub ? current.filter((k) => k !== key) : [...current, key];
+  state.profile.subscribedSubjects = next;
+  await updateDoc(doc(db, "users", state.user.uid), { subscribedSubjects: next });
+  render();
+  trackEvent(isSub ? "unfollow_subject" : "follow_subject", { subject: key });
+  showToast(isSub ? "You unfollowed " + subjectLabel(key) + "." : "You're now following " + subjectLabel(key) + ".");
+}
+
+// ---------------- creator info cache (subscriber count, donate details) ----------------
+// Shared by the follow button (subscriber count) and the donate modal (phone/name),
+// so a creator's profile is only fetched once per session no matter where it's needed.
+async function fetchCreatorInfoRaw(uid) {
+  const snap = await getDoc(doc(db, "users", uid));
+  const data = snap.exists() ? snap.data() : {};
+  return {
+    phone: data.phone || "", phoneName: data.phoneName || "",
+    username: data.username || "", subscriberCount: data.subscriberCount || 0,
+  };
+}
+function ensureCreatorInfo(uid) {
+  if (!uid || state.creatorsCache[uid]) return;
+  state.creatorsCache[uid] = { loading: true };
+  fetchCreatorInfoRaw(uid)
+    .then((info) => { state.creatorsCache[uid] = info; render(); })
+    .catch(() => { state.creatorsCache[uid] = { phone: "", phoneName: "", username: "", subscriberCount: 0 }; });
+}
+function creatorSubscriberCount(uid) {
+  const info = uid && state.creatorsCache[uid];
+  return info && !info.loading ? (info.subscriberCount || 0) : null;
+}
+
+// ---------------- follow creator ----------------
+function isFollowingCreator(uid) {
+  return !!(state.profile && (state.profile.subscribedCreators || []).includes(uid));
+}
+async function toggleFollowCreator(authorId, authorName, ev) {
+  if (ev) ev.stopPropagation();
+  if (!authorId) return;
+  if (!state.user) { setState({ pendingScreen: state.screen, authModal: "signin" }); return; }
+  if (authorId === state.user.uid) { showToast("You can't subscribe to yourself.", "error"); return; }
+  const current = state.profile.subscribedCreators || [];
+  const isSub = current.includes(authorId);
+  const next = isSub ? current.filter((id) => id !== authorId) : [...current, authorId];
+  state.profile.subscribedCreators = next;
+  if (!isSub) bumpAffinity(authorId, 6); // subscribing is the strongest relevance signal there is
+  rankDirty = true; // subscription state feeds the ranking score — force a resort next time the feed is read
+  // reflect the count change immediately in the UI, then persist both sides in Firestore
+  const cached = state.creatorsCache[authorId];
+  if (cached && !cached.loading) cached.subscriberCount = Math.max(0, (cached.subscriberCount || 0) + (isSub ? -1 : 1));
+  // patch every card for this creator in place (feed + any suggestion card),
+  // and only fall back to a full render for the single-post detail screen
+  document.querySelectorAll('.mn-card[id^="q-"]').forEach((card) => {
+    const cq = findQuestionById(card.id.slice(2));
+    if (cq && cq.authorId === authorId) card.outerHTML = renderQuestionCard(cq);
+  });
+  document.querySelectorAll(`.mn-suggest-card[data-suggest="${authorId}"]`).forEach((el) => el.remove());
+  if (state.screen === "detail") render();
+  await Promise.all([
+    updateDoc(doc(db, "users", state.user.uid), { subscribedCreators: next }),
+    updateDoc(doc(db, "users", authorId), { subscriberCount: increment(isSub ? -1 : 1) }),
+  ]);
+  trackEvent(isSub ? "unfollow_creator" : "follow_creator", { creator_id: authorId });
+  showToast(isSub ? "Unsubscribed from " + (authorName || "this creator") + "." : "Subscribed to " + (authorName || "this creator") + ".");
+}
+
+// ---------------- save / bookmark ----------------
+function isQuestionSaved(id) {
+  return !!(state.profile && (state.profile.savedQuestions || []).includes(id));
+}
+async function toggleSaveQuestion(id, ev) {
+  if (ev) ev.stopPropagation();
+  if (!state.user) { setState({ pendingScreen: state.screen, authModal: "signin" }); return; }
+  const current = state.profile.savedQuestions || [];
+  const isSaved = current.includes(id);
+  const next = isSaved ? current.filter((qid) => qid !== id) : [...current, id];
+  state.profile.savedQuestions = next;
+  const q = findQuestionById(id);
+  if (q && !isSaved) bumpAffinity(q.authorId, 4); // saving is a stronger interest signal than a view
+  if (state.screen === "saved") render(); else patchPostUI(id);
+  await updateDoc(doc(db, "users", state.user.uid), { savedQuestions: next });
+  trackEvent(isSaved ? "unsave_question" : "save_question", { item_id: id });
+  showToast(isSaved ? "Removed from saved." : "Saved to read later.");
+}
+
+// ---------------- donate ----------------
+async function openDonate(authorId, authorName, ev) {
+  if (ev) ev.stopPropagation();
+  if (!authorId) return;
+  setState({ donateModal: { creatorId: authorId, creatorName: authorName || "" }, donateLoading: true });
+  let info = state.creatorsCache[authorId];
+  if (!info || info.loading) {
+    try {
+      info = await fetchCreatorInfoRaw(authorId);
+      state.creatorsCache[authorId] = info;
+    } catch (err) {
+      console.error("openDonate failed:", err);
+      info = { phone: "", phoneName: "", username: "", subscriberCount: 0 };
+    }
+  }
+  if (!state.donateModal || state.donateModal.creatorId !== authorId) return; // modal closed/changed meanwhile
+  setState({ donateModal: { creatorId: authorId, creatorName: authorName || "", phone: info.phone, phoneName: info.phoneName }, donateLoading: false });
+  trackEvent("donate_open", { creator_id: authorId });
+}
+function closeDonate() { setState({ donateModal: null, donateLoading: false }); }
+
+// ---------------- top-right menu ----------------
+function toggleMenu(ev) { if (ev) ev.stopPropagation(); setState({ menuOpen: !state.menuOpen }); }
+function closeMenu() { if (state.menuOpen) setState({ menuOpen: false }); }
+function goSubscribed() { setState({ menuOpen: false }); selectScreen("subscribed"); }
+function goSaved() { setState({ menuOpen: false }); selectScreen("saved"); }
+
+let searchTrackTimer = null;
+function setSearchTerm(v) {
+  state.searchTerm = v;
+  state.feedVisibleCount = FEED_PAGE_SIZE;
+  renderFeedOnly();
+  clearTimeout(searchTrackTimer);
+  // debounced so we log once the user pauses typing, not on every keystroke
+  searchTrackTimer = setTimeout(() => { if (v.trim()) trackEvent("search", { search_term: v.trim() }); }, 600);
+}
+
+function setFormSubject(key) { setState({ form: { ...state.form, subject: key } }); }
+function setFormTitle(v) { state.form.title = v; refreshPostBtn(); }
+function setFormBody(v) { state.form.body = v; }
+
+// Compose mode: "question" (regular Q&A) or "mcq" (multiple choice). Switching
+// modes re-renders the whole create screen since the fields shown differ.
+function setFormType(type) { setState({ form: { ...state.form, type } }); }
+
+function setMcqOptionText(i, v) { state.form.mcqOptions[i] = v; refreshPostBtn(); }
+function addMcqOption() {
+  if (state.form.mcqOptions.length >= 6) return;
+  state.form.mcqOptions.push("");
+  render();
+}
+function removeMcqOption(i) {
+  if (state.form.mcqOptions.length <= 2) return;
+  state.form.mcqOptions.splice(i, 1);
+  if (state.form.mcqCorrect === i) state.form.mcqCorrect = 0;
+  else if (state.form.mcqCorrect > i) state.form.mcqCorrect -= 1;
+  render();
+}
+function setMcqCorrect(i) { setState({ form: { ...state.form, mcqCorrect: i } }); }
+
+function emptyTriviaQuestion() { return { text: "", options: ["", ""], correct: 0 }; }
+function setTriviaQuestionText(qi, v) { state.form.triviaQuestions[qi].text = v; refreshPostBtn(); }
+function setTriviaOptionText(qi, oi, v) { state.form.triviaQuestions[qi].options[oi] = v; refreshPostBtn(); }
+function setTriviaCorrect(qi, oi) {
+  state.form.triviaQuestions[qi].correct = oi;
+  render();
+}
+function addTriviaOption(qi) {
+  const q = state.form.triviaQuestions[qi];
+  if (q.options.length >= 6) return;
+  q.options.push("");
+  render();
+}
+function removeTriviaOption(qi, oi) {
+  const q = state.form.triviaQuestions[qi];
+  if (q.options.length <= 2) return;
+  q.options.splice(oi, 1);
+  if (q.correct === oi) q.correct = 0;
+  else if (q.correct > oi) q.correct -= 1;
+  render();
+}
+function addTriviaQuestion() {
+  if (state.form.triviaQuestions.length >= 20) return;
+  state.form.triviaQuestions.push(emptyTriviaQuestion());
+  render();
+}
+function removeTriviaQuestion(qi) {
+  if (state.form.triviaQuestions.length <= 1) return;
+  state.form.triviaQuestions.splice(qi, 1);
+  render();
+}
+function triviaFormIsValid() {
+  if (!state.form.title.trim()) return false;
+  const qs = state.form.triviaQuestions;
+  if (!qs.length) return false;
+  return qs.every((q) => {
+    if (!(q.text || "").trim()) return false;
+    const filled = q.options.map((o) => o.trim()).filter((o) => o);
+    if (filled.length < 2) return false;
+    return !!(q.options[q.correct] || "").trim();
+  });
+}
+
+function mcqFormIsValid() {
+  const title = state.form.title.trim();
+  const filled = state.form.mcqOptions.map((o) => o.trim()).filter((o) => o);
+  const correctText = (state.form.mcqOptions[state.form.mcqCorrect] || "").trim();
+  return !!title && filled.length >= 2 && !!correctText;
+}
+// keeps the disabled state of the post button in sync without a full re-render
+// on every keystroke, matching the pattern setFormTitle already used.
+function refreshPostBtn() {
+  const btn = document.querySelector(".mn-postbtn");
+  if (!btn) return;
+  btn.disabled = state.form.type === "mcq" ? !mcqFormIsValid()
+    : state.form.type === "trivia" ? !triviaFormIsValid()
+    : !state.form.title.trim();
+}
+
+async function postQuestion() {
+  if (!state.user) { setState({ pendingScreen: "create", authModal: "signin" }); return; }
+  if (state.form.type === "mcq") { await postMcqQuestion(); return; }
+  if (state.form.type === "trivia") { await postTriviaChallenge(); return; }
+  if (!state.form.title.trim()) return;
+  const payload = {
+    type: "question",
+    subject: state.form.subject,
+    title: state.form.title.trim(),
+    body: state.form.body.trim(),
+    authorId: state.user.uid,
+    authorName: state.profile.username,
+    createdAt: serverTimestamp(),
+    answersCount: 0,
+    points: 0,
+    upvoterIds: [],
+  };
+  const docRef = await addDoc(collection(db, "questions"), payload);
+  ownPendingPostIds.add(docRef.id);
+  await updateDoc(doc(db, "users", state.user.uid), { totalQuestions: increment(1) });
+  state.profile.totalQuestions = (state.profile.totalQuestions || 0) + 1;
+  state.form = { subject: state.form.subject, title: "", body: "", type: "question", mcqOptions: ["", ""], mcqCorrect: 0, triviaQuestions: [emptyTriviaQuestion()] };
+  state.screen = "home";
+  state.myQuestionsLoaded = false;
+  render();
+  trackEvent("question_posted", { subject: payload.subject });
+  showToast("Your question has been posted!");
+}
+
+async function postMcqQuestion() {
+  if (!mcqFormIsValid()) return;
+  const options = state.form.mcqOptions.map((o) => o.trim()).filter((o) => o);
+  // mcqCorrect indexes into the raw (possibly-sparse) mcqOptions array;
+  // re-derive it against the trimmed/filtered options actually being saved.
+  const correctText = state.form.mcqOptions[state.form.mcqCorrect].trim();
+  const correctIndex = options.indexOf(correctText);
+  const payload = {
+    type: "mcq",
+    subject: state.form.subject,
+    title: state.form.title.trim(),
+    options,
+    correctIndex: correctIndex === -1 ? 0 : correctIndex,
+    authorId: state.user.uid,
+    authorName: state.profile.username,
+    createdAt: serverTimestamp(),
+    answersCount: 0,
+    points: 0,
+    upvoterIds: [],
+  };
+  const docRef = await addDoc(collection(db, "questions"), payload);
+  ownPendingPostIds.add(docRef.id);
+  await updateDoc(doc(db, "users", state.user.uid), { totalQuestions: increment(1) });
+  state.profile.totalQuestions = (state.profile.totalQuestions || 0) + 1;
+  state.form = { subject: state.form.subject, title: "", body: "", type: "question", mcqOptions: ["", ""], mcqCorrect: 0, triviaQuestions: [emptyTriviaQuestion()] };
+  state.screen = "home";
+  state.myQuestionsLoaded = false;
+  render();
+  trackEvent("mcq_posted", { subject: payload.subject });
+  showToast("Your MCQ has been posted!");
+}
+
+async function postTriviaChallenge() {
+  if (!triviaFormIsValid()) return;
+  const questions = state.form.triviaQuestions.map((q) => {
+    const options = q.options.map((o) => o.trim()).filter((o) => o);
+    const correctText = q.options[q.correct].trim();
+    const correctIndex = options.indexOf(correctText);
+    return { question: q.text.trim(), options, correctIndex: correctIndex === -1 ? 0 : correctIndex };
+  });
+  const payload = {
+    title: state.form.title.trim(),
+    subject: state.form.subject,
+    questions,
+    authorId: state.user.uid,
+    authorName: state.profile.username,
+    createdAt: serverTimestamp(),
+    attemptsCount: 0,
+  };
+  await addDoc(collection(db, "challenges"), payload);
+  state.form = { subject: state.form.subject, title: "", body: "", type: "question", mcqOptions: ["", ""], mcqCorrect: 0, triviaQuestions: [emptyTriviaQuestion()] };
+  state.screen = "trivia";
+  state.triviaSubScreen = "list";
+  loadChallenges();
+  render();
+  trackEvent("trivia_posted", { subject: payload.subject, question_count: questions.length });
+  showToast("Your trivia challenge has been posted!");
+}
+
+// ---------------- detail / answers ----------------
+function openDetail(id, from) {
+  state.detailId = id;
+  state.detailFrom = from || state.screen;
+  state.screen = "detail";
+  state.answerDraft = "";
+  render();
+  loadAnswers(id);
+  const q = findQuestionById(id);
+  if (q) bumpAffinity(q.authorId, 1); // a view is a weak but real interest signal
+  trackEvent("select_content", { content_type: "question", item_id: id });
+}
+
+// Patches a single post's card in place wherever it's currently on screen,
+// instead of re-rendering the whole app/feed. This is the piece that keeps
+// scroll position, the infinite-scroll window, and other cards untouched
+// when the viewer upvotes/saves/subscribes.
+function patchPostUI(id) {
+  const q = findQuestionById(id);
+  if (!q) return;
+  const card = document.getElementById(`q-${id}`);
+  if (card) { card.outerHTML = renderQuestionCard(q); return; }
+  if (state.screen === "detail" && state.detailId === id) render();
+}
+function closeDetail() {
+  state.screen = state.detailFrom || "home";
+  state.detailId = null;
+  render();
+}
+async function loadAnswers(id) {
+  const snap = await getDocs(query(collection(db, "questions", id, "answers"), orderBy("createdAt", "asc")));
+  state.answersByQuestion[id] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  render();
+}
+
+async function upvoteQuestion(id, ev) {
+  if (ev) ev.stopPropagation();
+  if (!state.user) { setState({ pendingScreen: state.screen, authModal: "signin" }); return; }
+  const q = findQuestionById(id);
+  if (!q || (q.upvoterIds || []).includes(state.user.uid)) return;
+  // optimistic local update — the tap feels instant, and the realtime
+  // listener below just reconciles this one card when the server confirms
+  q.points = (q.points || 0) + 1;
+  q.upvoterIds = [...(q.upvoterIds || []), state.user.uid];
+  rankDirty = true;
+  patchPostUI(id);
+  bumpAffinity(q.authorId, 3);
+  await updateDoc(doc(db, "questions", id), { points: increment(1), upvoterIds: arrayUnion(state.user.uid) });
+  if (q.authorId) await updateDoc(doc(db, "users", q.authorId), { totalPoints: increment(1) }).catch(() => {});
+  trackEvent("upvote", { content_type: "question", item_id: id });
+}
+
+function setAnswerDraft(v) {
+  state.answerDraft = v;
+  const btn = document.querySelector(".mn-composer-send");
+  if (btn) btn.disabled = !(v.trim() && !state.answerBusy);
+}
+async function submitAnswer(qid) {
+  if (!state.user) { setState({ pendingScreen: "detail", authModal: "signin" }); return; }
+  if (!state.answerDraft.trim()) return;
+  setState({ answerBusy: true });
+  const q = findQuestionById(qid);
+  await addDoc(collection(db, "questions", qid, "answers"), {
+    body: state.answerDraft.trim(),
+    authorId: state.user.uid,
+    authorName: state.profile.username,
+    createdAt: serverTimestamp(),
+    points: 0,
+    upvoterIds: [],
+    questionId: qid,
+    questionTitle: q ? q.title : "",
+  });
+  await updateDoc(doc(db, "questions", qid), { answersCount: increment(1) });
+  await updateDoc(doc(db, "users", state.user.uid), { totalAnswers: increment(1) });
+  state.profile.totalAnswers = (state.profile.totalAnswers || 0) + 1;
+  state.answerDraft = "";
+  state.answerBusy = false;
+  state.myAnswersLoaded = false;
+  if (q) bumpAffinity(q.authorId, 5);
+  await loadAnswers(qid);
+  trackEvent("answer_posted", { question_id: qid });
+  showToast("Your answer has been posted!");
+}
+async function upvoteAnswer(qid, aid) {
+  if (!state.user) { setState({ pendingScreen: "detail", authModal: "signin" }); return; }
+  const answers = state.answersByQuestion[qid] || [];
+  const a = answers.find((a) => a.id === aid);
+  if (!a || (a.upvoterIds || []).includes(state.user.uid)) return;
+  await updateDoc(doc(db, "questions", qid, "answers", aid), { points: increment(1), upvoterIds: arrayUnion(state.user.uid) });
+  if (a.authorId) await updateDoc(doc(db, "users", a.authorId), { totalPoints: increment(1) }).catch(() => {});
+  await loadAnswers(qid);
+  trackEvent("upvote", { content_type: "answer", item_id: aid });
+}
+
+// ---------------- MCQ ----------------
+// Records the viewer's choice for an MCQ post. One answer per user: once
+// state.myMcqAnswers has an entry for this question, the option buttons stop
+// rendering an onclick at all, so this never fires twice for the same post.
+async function answerMcq(qid, optionIndex, ev) {
+  if (ev) ev.stopPropagation();
+  if (!state.user) { setState({ pendingScreen: state.screen, authModal: "signin" }); return; }
+  const q = findQuestionById(qid);
+  if (!q || q.type !== "mcq") return;
+  if (state.myMcqAnswers[qid]) return; // already answered
+  if (q.authorId === state.user.uid) { showToast("You can't answer your own MCQ.", "error"); return; }
+  const correct = optionIndex === q.correctIndex;
+  // optimistic — the result shows instantly, the write confirms in the background
+  state.myMcqAnswers[qid] = { selectedIndex: optionIndex, correct };
+  patchPostUI(qid);
+  bumpAffinity(q.authorId, correct ? 4 : 2);
+  trackEvent("mcq_answered", { question_id: qid, correct });
+  try {
+    await setDoc(doc(db, "questions", qid, "mcqResponses", state.user.uid), {
+      uid: state.user.uid,
+      selectedIndex: optionIndex,
+      correct,
+      timestamp: serverTimestamp(),
+    });
+  } catch (e) {
+    console.error(e);
+    showToast("Couldn't save your answer — check your connection.", "error");
+  }
+}
+
+// ---------------- delete own post ----------------
+// Works for both regular/MCQ posts (questions/{id}) and trivia challenges
+// (challenges/{id}). Always confirms first via deleteModal — nothing is
+// removed on a single tap. Ownership is double-checked here (not just by
+// hiding the button) so this can never fire for someone else's post.
+function requestDelete(kind, id, title, ev) {
+  if (ev) ev.stopPropagation();
+  setState({ deleteModal: { kind, id, title: title || "" } });
+}
+function closeDeleteModal() {
+  if (state.deleteBusy) return;
+  setState({ deleteModal: null });
+}
+async function confirmDelete() {
+  const modal = state.deleteModal;
+  if (!modal || state.deleteBusy) return;
+  const { kind, id } = modal;
+  if (kind === "question") {
+    const q = findQuestionById(id);
+    if (!q || !state.user || q.authorId !== state.user.uid) { closeDeleteModal(); return; }
+    setState({ deleteBusy: true });
+    try {
+      await deleteDoc(doc(db, "questions", id));
+      state.questions = state.questions.filter((x) => x.id !== id);
+      state.myQuestions = state.myQuestions.filter((x) => x.id !== id);
+      delete state.myMcqAnswers[id];
+      rankDirty = true;
+      state.deleteModal = null;
+      state.deleteBusy = false;
+      if (state.screen === "detail" && state.detailId === id) selectScreen("home");
+      else render();
+      trackEvent("post_deleted", { content_type: q.type === "mcq" ? "mcq" : "question", item_id: id });
+      showToast("Your post has been deleted.");
+    } catch (e) {
+      console.error(e);
+      state.deleteBusy = false;
+      render();
+      showToast("Couldn't delete — check your connection and try again.", "error");
+    }
+  } else if (kind === "challenge") {
+    const c = findChallengeById(id);
+    if (!c || !state.user || c.authorId !== state.user.uid) { closeDeleteModal(); return; }
+    setState({ deleteBusy: true });
+    try {
+      await deleteDoc(doc(db, "challenges", id));
+      state.challenges = state.challenges.filter((x) => x.id !== id);
+      delete state.myChallengeAttempts[id];
+      delete state.leaderboards[id];
+      state.deleteBusy = false;
+      state.deleteModal = null;
+      backToTriviaList();
+      trackEvent("post_deleted", { content_type: "trivia_challenge", item_id: id });
+      showToast("Your trivia challenge has been deleted.");
+    } catch (e) {
+      console.error(e);
+      state.deleteBusy = false;
+      render();
+      showToast("Couldn't delete — check your connection and try again.", "error");
+    }
+  }
+}
+
+// ---------------- share sheet ----------------
+function openShare(id, title, ev, kind) {
+  if (ev) ev.stopPropagation();
+  setState({ shareModal: { id, title, kind: kind || "question" } });
+}
+function closeShare() { setState({ shareModal: null }); }
+// A short, catchy invite message that travels with every shared link — the
+// "hook" that pulls the recipient onto Menya rather than just handing them
+// a bare URL. Kept under ~2 lines so it reads well inside WhatsApp/Telegram
+// previews and doesn't get truncated.
+function shareHookMessage(title, url, kind) {
+  const invite = kind === "challenge"
+    ? `Think you can beat me on this trivia challenge? Join Menya and find out:`
+    : `Join me and thousands of students learning together: ask questions, answer trivia, and climb the leaderboard.`;
+  return `🎓 "${title}" — on Menya\n${invite}\n${url}`;
+}
+function shareTo(platform) {
+  if (!state.shareModal) return;
+  const { id, title, kind } = state.shareModal;
+  const url = location.origin + location.pathname + "?" + (kind === "challenge" ? "c" : "q") + "=" + id;
+  const message = shareHookMessage(title, url, kind);
+  trackEvent("share", { method: platform, content_type: kind === "challenge" ? "trivia_challenge" : "question", item_id: id });
+  if (platform === "whatsapp") window.open("https://wa.me/?text=" + encodeURIComponent(message), "_blank");
+  else if (platform === "telegram") window.open("https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(message.replace(url, "").trim()), "_blank");
+  else if (platform === "copy") {
+    navigator.clipboard.writeText(message).then(
+      () => showToast("Copied! Paste it anywhere to invite friends."),
+      () => showToast("Couldn't copy — try again.", "error")
+    );
+  } else if (platform === "native" && navigator.share) {
+    navigator.share({ title: "Menya", text: message.replace(url, "").trim(), url }).catch(() => {});
+  }
+  closeShare();
+}
+
+// ---------------- profile / history ----------------
+async function loadMyQuestions() {
+  if (!state.user) return;
+  try {
+    // NOTE: filtering only (no orderBy) avoids needing a composite Firestore
+    // index — we sort client-side instead, so this always works out of the box.
+    const snap = await getDocs(query(collection(db, "questions"), where("authorId", "==", state.user.uid)));
+    state.myQuestions = sortByCreatedDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    state.myQuestionsLoaded = true;
+    render();
+  } catch (err) {
+    console.error("loadMyQuestions failed:", err);
+    state.myQuestionsLoaded = true;
+    render();
+  }
+}
+async function loadMyAnswers() {
+  if (!state.user) return;
+  try {
+    const snap = await getDocs(query(collectionGroup(db, "answers"), where("authorId", "==", state.user.uid)));
+    state.myAnswers = sortByCreatedDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    state.myAnswersLoaded = true;
+    render();
+  } catch (err) {
+    console.error("loadMyAnswers failed:", err);
+    state.myAnswersLoaded = true;
+    render();
+  }
+}
+async function loadSubscribers() {
+  if (!state.user) return;
+  try {
+    // filtering only (no orderBy) — same reasoning as loadMyQuestions, avoids a composite index
+    const snap = await getDocs(query(collection(db, "users"), where("subscribedCreators", "array-contains", state.user.uid)));
+    state.mySubscribers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    state.mySubscribersLoaded = true;
+    render();
+  } catch (err) {
+    console.error("loadSubscribers failed:", err);
+    state.mySubscribersLoaded = true;
+    render();
+  }
+}
+function selectProfileTab(tab) {
+  state.profileTab = tab;
+  if (tab === "answers" && !state.myAnswersLoaded) loadMyAnswers();
+  if (tab === "subscribers" && !state.mySubscribersLoaded) loadSubscribers();
+  render();
+}
+
+function toggleProfileEdit() { setState({ profileEdit: !state.profileEdit }); }
+function setProfileField(field, v) { state.profileForm[field] = v; }
+async function saveProfile() {
+  await updateDoc(doc(db, "users", state.user.uid), {
+    bio: state.profileForm.bio, place: state.profileForm.place,
+    phone: state.profileForm.phone, phoneName: state.profileForm.phoneName,
+  });
+  state.profile.bio = state.profileForm.bio;
+  state.profile.place = state.profileForm.place;
+  state.profile.phone = state.profileForm.phone;
+  state.profile.phoneName = state.profileForm.phoneName;
+  // this user's own posts share the same authorId, so any cached donate info for them should refresh
+  delete state.creatorsCache[state.user.uid];
+  setState({ profileEdit: false });
+  showToast("Your profile has been updated.");
+}
+
+// ---------------- render: small pieces ----------------
+function tagHtml(subjectKey) {
+  const style = TAG_STYLE[subjectKey] || TAG_STYLE.math;
+  return `<span class="mn-tag" style="background:${style.bg};color:${style.fg}">${subjectLabel(subjectKey)}</span>`;
+}
+function avatarHtml(name) { return `<div class="mn-avatar">${escapeHtml(initialsOf(name))}</div>`; }
+function iconShare() { return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5 15.4 6.5M8.6 13.5l6.8 4" stroke-linecap="round"/></svg>`; }
+function iconChevRight() { return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+function iconLock() { return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg>`; }
+function iconLink() { return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1.5 1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 12a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1.5-1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+function iconWhatsapp() { return `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.9-2-1-.3-.1-.5-.1-.6.1-.2.3-.7 1-.9 1.1-.2.2-.3.2-.6 0-.3-.1-1.2-.5-2.3-1.5-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.2-.4.1-.2 0-.4 0-.5s-.6-1.4-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.3s1 2.7 1.2 2.9c.1.2 2 3 4.8 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.7-.7 2-1.4.2-.6.2-1.1.2-1.3-.1-.1-.3-.2-.6-.3z"/><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3a8.2 8.2 0 1 1 7.1 3.8z"/></svg>`; }
+function iconTelegram() { return `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 3.5 2.7 10.9c-1 .4-1 1.7.1 2l4.6 1.5 1.8 5.6c.2.7 1 .9 1.6.4l2.5-2.2 4.7 3.4c.7.5 1.7.1 1.9-.7l3.2-15.5c.2-1-.7-1.7-1.6-1.9zM9.1 15.1l-1-3.5 9.6-6-7.9 7.4-.7 2.1z"/></svg>`; }
+function iconMoon() { return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+function iconSun() { return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" stroke-linecap="round"/></svg>`; }
+
+function questionCardHtml(q) {
+  const upvoted = state.user && (q.upvoterIds || []).includes(state.user.uid);
+  const saved = isQuestionSaved(q.id);
+  const following = isFollowingCreator(q.authorId);
+  const isOwnPost = state.user && q.authorId === state.user.uid;
+  const from = state.screen === "profile" ? "profile" : state.screen === "subscribed" ? "subscribed" : state.screen === "saved" ? "saved" : "home";
+  ensureCreatorInfo(q.authorId);
+  const subCount = creatorSubscriberCount(q.authorId);
+  const subCountLabel = subCount === null ? "" : ` · ${subCount}`;
+  return `
+    <article class="mn-card" id="q-${q.id}" onclick="openDetail('${q.id}','${from}')">
+      <div class="mn-card-top">
+        ${tagHtml(q.subject)}
+        <span class="mn-time">${timeAgo(q.createdAt)}</span>
+      </div>
+      <h3 class="mn-card-title">${escapeHtml(q.title)}</h3>
+      ${q.body ? `<p class="mn-card-desc">${escapeHtml(q.body)}</p>` : ""}
+      <div class="mn-card-foot">
+        <div class="mn-card-author">${avatarHtml(q.authorName)}<span>${escapeHtml(q.authorName || "")}</span></div>
+        <div class="mn-card-stats">
+          <button class="mn-stat" onclick="openDetail('${q.id}','${from}'); event.stopPropagation();" title="Answers">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+            ${q.answersCount || 0}
+          </button>
+          <button class="mn-stat ${upvoted ? "mn-stat-upvoted" : "mn-stat-upvote"}" onclick="upvoteQuestion('${q.id}', event)" title="Upvote">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+            ${q.points || 0}
+          </button>
+          <button class="mn-stat ${saved ? "mn-stat-saved" : ""}" onclick="toggleSaveQuestion('${q.id}', event)" title="${saved ? "Saved" : "Save for later"}">
+            ${iconBookmark(saved)}
+          </button>
+          <button class="mn-stat" onclick="openShare('${q.id}','${escapeHtml(q.title).replace(/'/g, "\\'")}', event)" title="Share">
+            ${iconShare()}
+          </button>
+          ${isOwnPost ? `<button class="mn-card-delete-btn" onclick="requestDelete('question','${q.id}','${escapeHtml(q.title).replace(/'/g, "\\'")}', event)" title="Delete this post">${iconTrash()}</button>` : ""}
+        </div>
+      </div>
+      <div class="mn-card-secondrow">
+        ${isOwnPost
+          ? `<span class="mn-followbtn" style="cursor:default;" title="Your subscribers">${iconBell(11)} ${state.profile.subscriberCount || 0} subscribers</span>`
+          : `<button class="mn-followbtn ${following ? "mn-followbtn-active" : ""}" onclick="toggleFollowCreator('${q.authorId}','${escapeHtml(q.authorName || "").replace(/'/g, "\\'")}', event)">${following ? "✓ Subscribed" : "+ Subscribe"}${subCountLabel}</button>`}
+        <button class="mn-stat mn-stat-donate" onclick="openDonate('${q.authorId}','${escapeHtml(q.authorName || "").replace(/'/g, "\\'")}', event)" title="Donate to this creator (optional)">
+          ${iconGift(14)}<span>Donate</span>
+        </button>
+      </div>
+    </article>
+  `;
+}
+
+// Dispatches to the right card renderer by post type. Every place that used
+// to call questionCardHtml() directly for feed/list items now goes through
+// this instead, so MCQ posts render their option UI wherever a card appears.
+function renderQuestionCard(q) {
+  return q.type === "mcq" ? mcqCardHtml(q) : questionCardHtml(q);
+}
+
+// Builds the options list + result banner for an MCQ post — shared by the
+// feed/list card and the detail view so both stay in sync automatically.
+function mcqOptionsBlockHtml(q) {
+  const uid = state.user && state.user.uid;
+  const isOwnPost = !!uid && q.authorId === uid;
+  const myAnswer = state.myMcqAnswers[q.id];
+  const revealed = isOwnPost || !!myAnswer; // own posts always show the correct answer, no tap needed
+  const selectedIndex = myAnswer ? myAnswer.selectedIndex : null;
+
+  const optionsHtml = (q.options || []).map((opt, i) => {
+    let cls = "mn-mcq-option";
+    if (revealed) {
+      cls += " mn-mcq-option-locked";
+      if (i === q.correctIndex) cls += " mn-mcq-option-correct";
+      else if (i === selectedIndex) cls += " mn-mcq-option-wrong";
+    }
+    const tapAttr = revealed ? "" : `onclick="answerMcq('${q.id}', ${i}, event)"`;
+    return `
+      <button type="button" class="${cls}" ${tapAttr}>
+        <span class="mn-mcq-option-letter">${String.fromCharCode(65 + i)}</span>
+        <span class="mn-mcq-option-text">${escapeHtml(opt)}</span>
+        ${revealed && i === q.correctIndex ? `<span class="mn-mcq-option-icon mn-mcq-icon-correct">${iconOk()}</span>` : ""}
+        ${revealed && i === selectedIndex && i !== q.correctIndex ? `<span class="mn-mcq-option-icon mn-mcq-icon-wrong">${iconWarn()}</span>` : ""}
+      </button>
+    `;
+  }).join("");
+
+  let bannerHtml = "";
+  if (isOwnPost) {
+    bannerHtml = `<div class="mn-mcq-banner mn-mcq-banner-info">This is your MCQ — the correct answer is shown above.</div>`;
+  } else if (myAnswer) {
+    bannerHtml = myAnswer.correct
+      ? `<div class="mn-mcq-banner mn-mcq-banner-correct">${iconOk()}<span>Correct!</span></div>`
+      : `<div class="mn-mcq-banner mn-mcq-banner-wrong">${iconWarn()}<span>Not quite — the correct answer is highlighted above.</span></div>`;
+  }
+
+  return `<div class="mn-mcq-options">${optionsHtml}</div>${bannerHtml}`;
+}
+
+function mcqCardHtml(q) {
+  const saved = isQuestionSaved(q.id);
+  const following = isFollowingCreator(q.authorId);
+  const upvoted = state.user && (q.upvoterIds || []).includes(state.user.uid);
+  const isOwnPost = state.user && q.authorId === state.user.uid;
+  ensureCreatorInfo(q.authorId);
+  const subCount = creatorSubscriberCount(q.authorId);
+  const subCountLabel = subCount === null ? "" : ` · ${subCount}`;
+  return `
+    <article class="mn-card mn-mcq-card" id="q-${q.id}">
+      <div class="mn-card-top">
+        ${tagHtml(q.subject)}
+        <span class="mn-mcq-badge">MCQ</span>
+        <span class="mn-time">${timeAgo(q.createdAt)}</span>
+      </div>
+      <h3 class="mn-card-title">${escapeHtml(q.title)}</h3>
+      ${mcqOptionsBlockHtml(q)}
+      <div class="mn-card-foot">
+        <div class="mn-card-author">${avatarHtml(q.authorName)}<span>${escapeHtml(q.authorName || "")}</span></div>
+        <div class="mn-card-stats">
+          <button class="mn-stat ${upvoted ? "mn-stat-upvoted" : "mn-stat-upvote"}" onclick="upvoteQuestion('${q.id}', event)" title="Upvote">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+            ${q.points || 0}
+          </button>
+          <button class="mn-stat ${saved ? "mn-stat-saved" : ""}" onclick="toggleSaveQuestion('${q.id}', event)" title="${saved ? "Saved" : "Save for later"}">
+            ${iconBookmark(saved)}
+          </button>
+          <button class="mn-stat" onclick="openShare('${q.id}','${escapeHtml(q.title).replace(/'/g, "\\'")}', event)" title="Share">
+            ${iconShare()}
+          </button>
+          ${isOwnPost ? `<button class="mn-card-delete-btn" onclick="requestDelete('question','${q.id}','${escapeHtml(q.title).replace(/'/g, "\\'")}', event)" title="Delete this post">${iconTrash()}</button>` : ""}
+        </div>
+      </div>
+      <div class="mn-card-secondrow">
+        ${isOwnPost
+          ? `<span class="mn-followbtn" style="cursor:default;" title="Your subscribers">${iconBell(11)} ${state.profile.subscriberCount || 0} subscribers</span>`
+          : `<button class="mn-followbtn ${following ? "mn-followbtn-active" : ""}" onclick="toggleFollowCreator('${q.authorId}','${escapeHtml(q.authorName || "").replace(/'/g, "\\'")}', event)">${following ? "✓ Subscribed" : "+ Subscribe"}${subCountLabel}</button>`}
+        <button class="mn-stat mn-stat-donate" onclick="openDonate('${q.authorId}','${escapeHtml(q.authorName || "").replace(/'/g, "\\'")}', event)" title="Donate to this creator (optional)">
+          ${iconGift(14)}<span>Donate</span>
+        </button>
+      </div>
+    </article>
+  `;
+}
+
+function challengeCardHtml(c) {
+  const attempt = state.myChallengeAttempts[c.id];
+  const qCount = (c.questions || []).length;
+  const isOwnChallenge = state.user && c.authorId === state.user.uid;
+  return `
+    <article class="mn-card mn-trivia-card" onclick="openChallenge('${c.id}')">
+      <div class="mn-card-top">
+        ${tagHtml(c.subject)}
+        <span class="mn-mcq-badge">${iconTrophy(12)} Trivia · ${qCount} Q${qCount === 1 ? "" : "s"}</span>
+        <span class="mn-time">${timeAgo(c.createdAt)}</span>
+        ${isOwnChallenge ? `<button class="mn-card-delete-btn" onclick="requestDelete('challenge','${c.id}','${escapeHtml(c.title).replace(/'/g, "\\'")}', event)" title="Delete this challenge">${iconTrash()}</button>` : ""}
+      </div>
+      <h3 class="mn-card-title">${escapeHtml(c.title)}</h3>
+      <div class="mn-card-foot">
+        <div class="mn-card-author">${avatarHtml(c.authorName)}<span>${escapeHtml(c.authorName || "")}</span></div>
+        <span class="mn-time">${c.attemptsCount || 0} attempt${(c.attemptsCount || 0) === 1 ? "" : "s"}</span>
+      </div>
+      ${attempt ? `<div class="mn-mcq-banner mn-mcq-banner-correct">${iconOk()}<span>You scored ${attempt.score}/${attempt.total}${attempt.completionTimeSeconds != null ? " in " + formatDuration(attempt.completionTimeSeconds) : ""}</span></div>` : ""}
+    </article>
+  `;
+}
+
+function historyQuestionItem(q) {
+  return `
+    <div class="mn-history-item" role="button" tabindex="0" onclick="openDetail('${q.id}','profile')" onkeydown="if(event.key==='Enter')openDetail('${q.id}','profile')">
+      <div class="mn-history-main">
+        <p class="mn-history-title">${escapeHtml(q.title)}</p>
+        <div class="mn-history-meta">${tagHtml(q.subject)}${q.type === "mcq" ? `<span class="mn-mcq-badge">MCQ</span>` : ""}<span class="mn-time">${timeAgo(q.createdAt)}</span></div>
+      </div>
+      <button class="mn-card-delete-btn" onclick="requestDelete('question','${q.id}','${escapeHtml(q.title).replace(/'/g, "\\'")}', event)" title="Delete this post">${iconTrash()}</button>
+      <span class="mn-history-chev">${iconChevRight()}</span>
+    </div>
+  `;
+}
+function historyAnswerItem(a) {
+  return `
+    <button class="mn-history-item" onclick="openDetail('${a.questionId}','profile')">
+      <div class="mn-history-main">
+        <p class="mn-history-title">${escapeHtml(a.questionTitle || "Untitled question")}</p>
+        <p class="mn-history-body">${escapeHtml(a.body)}</p>
+        <div class="mn-history-meta"><span class="mn-time">${timeAgo(a.createdAt)}</span></div>
+      </div>
+      <span class="mn-history-chev">${iconChevRight()}</span>
+    </button>
+  `;
+}
+
+function subscriberItemHtml(u) {
+  return `
+    <div class="mn-history-item mn-subscriber-item">
+      <div class="mn-history-main mn-subscriber-main">
+        ${avatarHtml(u.username)}
+        <div class="mn-history-main" style="min-width:0;">
+          <p class="mn-history-title" style="margin:0;">${escapeHtml(u.username || "Student")}</p>
+          ${u.place ? `<p class="mn-history-body" style="margin:2px 0 0 0;-webkit-line-clamp:1;">${escapeHtml(u.place)}</p>` : ""}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// simple hand-rolled bar chart — no charting library needed for a handful of stat bars
+function statsChartSvg(stats) {
+  const max = Math.max(1, ...stats.map((s) => s.value));
+  const barW = 52, gap = 20, chartH = 96, baseY = 116, topPad = 22;
+  const width = stats.length * (barW + gap) + gap;
+  const height = baseY + 24;
+  const bars = stats.map((s, i) => {
+    const h = Math.max(3, Math.round((s.value / max) * chartH));
+    const x = gap + i * (barW + gap);
+    const y = baseY - h;
+    return `
+      <text x="${x + barW / 2}" y="${Math.max(topPad, y - 8)}" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="13" fill="var(--ink)">${s.value}</text>
+      <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="7" fill="${s.color}" />
+      <text x="${x + barW / 2}" y="${baseY + 18}" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" fill="var(--ink-soft)">${escapeHtml(s.label)}</text>
+    `;
+  }).join("");
+  return `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Your activity stats">${bars}</svg>`;
+}
+
+function filteredQuestions() {
+  let list = state.activeSubject === "all" ? state.questions : state.questions.filter((q) => q.subject === state.activeSubject);
+  const term = state.searchTerm.trim().toLowerCase();
+  if (term) list = list.filter((q) => (q.title || "").toLowerCase().includes(term) || (q.body || "").toLowerCase().includes(term));
+  return list;
+}
+
+// ---------------- home feed: ranking, pagination, recommendations ----------------
+const FEED_PAGE_SIZE = 8;     // posts revealed per infinite-scroll batch
+const SUGGESTION_INTERVAL = 5; // one "suggested creator" card every N real posts
+
+function suggestedCreatorCardHtml(c) {
+  ensureCreatorInfo(c.authorId);
+  const subCount = creatorSubscriberCount(c.authorId);
+  return `
+    <div class="mn-suggest-card" data-suggest="${c.authorId}">
+      <button class="mn-suggest-dismiss" onclick="dismissSuggestion('${c.authorId}', event)" title="Not interested">✕</button>
+      <div class="mn-suggest-label">Suggested for you</div>
+      <div class="mn-suggest-main">
+        ${avatarHtml(c.authorName)}
+        <div class="mn-suggest-info">
+          <div class="mn-suggest-name">${escapeHtml(c.authorName || "Someone on Menya")}</div>
+          <div class="mn-suggest-sub">${subCount !== null ? subCount + " subscriber" + (subCount === 1 ? "" : "s") + " · " : ""}${subjectLabel(c.subject)}</div>
+        </div>
+        <button class="mn-followbtn" onclick="toggleFollowCreator('${c.authorId}','${escapeHtml(c.authorName || "").replace(/'/g, "\\'")}', event)">+ Subscribe</button>
+      </div>
+    </div>
+  `;
+}
+function dismissSuggestion(authorId, ev) {
+  if (ev) ev.stopPropagation();
+  state.dismissedRecommendations = [...(state.dismissedRecommendations || []), authorId];
+  const el = document.querySelector(`[data-suggest="${authorId}"]`);
+  if (el) el.remove(); // instant — no re-render needed for a dismiss
+}
+window.dismissSuggestion = dismissSuggestion;
+
+// Builds the feed markup: ranked posts, paginated to the current visible
+// window, with a subscribe-suggestion card woven in every few posts (never
+// as the very first item, so a first-time visitor sees content before asks).
+function buildFeedHtml() {
+  const ranked = rankedFeed(filteredQuestions());
+  if (ranked.length === 0) {
+    return { html: `<div class="mn-empty">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <p class="mn-empty-title">No questions match</p>
+        <p class="mn-empty-sub">Try another subject, or be the first to ask.</p>
+      </div>`, hasMore: false };
+  }
+  const visibleCount = Math.min(state.feedVisibleCount || FEED_PAGE_SIZE, ranked.length);
+  const visible = ranked.slice(0, visibleCount);
+  const candidates = state.user ? candidateCreators() : [];
+  let ci = 0;
+  const cards = visible.map((q, i) => {
+    let html = renderQuestionCard(q);
+    if ((i + 1) % SUGGESTION_INTERVAL === 0 && ci < candidates.length) {
+      html += suggestedCreatorCardHtml(candidates[ci]);
+      ci++;
+    }
+    return html;
+  }).join("");
+  const hasMore = visibleCount < ranked.length;
+  const sentinel = hasMore ? `<div id="mn-feed-sentinel" class="mn-feed-sentinel"></div>` : "";
+  return { html: `<div class="mn-feed">${cards}${sentinel}</div>`, hasMore };
+}
+
+// Grows the visible window by one page; called by the IntersectionObserver
+// when the sentinel scrolls into view. Only the feed re-renders (via
+// renderFeedOnly), never the whole app shell.
+function growFeed() {
+  const total = rankedFeed(filteredQuestions()).length;
+  const current = state.feedVisibleCount || FEED_PAGE_SIZE;
+  if (current >= total) return;
+  state.feedVisibleCount = current + FEED_PAGE_SIZE;
+  renderFeedOnly();
+}
+let feedObserver = null;
+function setupFeedInfiniteScroll() {
+  if (feedObserver) { feedObserver.disconnect(); feedObserver = null; }
+  const sentinel = document.getElementById("mn-feed-sentinel");
+  if (!sentinel) return;
+  feedObserver = new IntersectionObserver((entries) => {
+    if (entries[0] && entries[0].isIntersecting) growFeed();
+  }, { rootMargin: "600px 0px" }); // start loading well before the user hits bottom, so it never feels like a stall
+  feedObserver.observe(sentinel);
+}
+
+// ---------------- render: screens ----------------
+function renderHome() {
+  const subscribed = (state.profile && state.profile.subscribedSubjects) || [];
+  const chips = SUBJECTS.map((s) => `
+    <div class="mn-chip ${state.activeSubject === s.key ? "mn-chip-active" : ""}">
+      <button class="mn-chip-label" onclick="selectSubject('${s.key}')">${s.label}</button>
+      <button class="mn-chip-star ${subscribed.includes(s.key) ? "mn-chip-star-active" : ""}" onclick="toggleSubscribe('${s.key}', event)" title="Follow">★</button>
+    </div>
+  `).join("");
+
+  const { html: feed } = buildFeedHtml();
+  const newPostsPill = (state.pendingNewPosts || []).length > 0
+    ? `<button id="mn-newposts-pill" class="mn-newposts-pill" onclick="mergeNewPosts()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        ${state.pendingNewPosts.length} new post${state.pendingNewPosts.length === 1 ? "" : "s"}
+      </button>`
+    : "";
+
+  return `
+    <div class="mn-home">
+      <div class="mn-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="mn-search-input" placeholder="Search questions or subjects..." value="${escapeHtml(state.searchTerm)}" oninput="setSearchTerm(this.value)" />
+      </div>
+      <div class="mn-chiprow">
+        <button class="mn-chip mn-chip-solo ${state.activeSubject === "all" ? "mn-chip-active" : ""}" onclick="selectSubject('all')">All</button>
+        ${chips}
+      </div>
+      ${newPostsPill}
+      ${feed}
+    </div>
+  `;
+}
+
+function renderCreate() {
+  if (!state.user) return gateHtml("Sign in to ask a question", "You need an account to post a question and get answers from the community.");
+  const chips = SUBJECTS.map((s) => `<button class="mn-chip mn-chip-solo ${state.form.subject === s.key ? "mn-chip-active" : ""}" onclick="setFormSubject('${s.key}')">${s.label}</button>`).join("");
+  const typeTabs = `
+    <div class="mn-typetabs">
+      <button class="mn-typetab ${state.form.type === "question" ? "mn-typetab-active" : ""}" onclick="setFormType('question')">Question</button>
+      <button class="mn-typetab ${state.form.type === "mcq" ? "mn-typetab-active" : ""}" onclick="setFormType('mcq')">Multiple choice</button>
+      <button class="mn-typetab ${state.form.type === "trivia" ? "mn-typetab-active" : ""}" onclick="setFormType('trivia')">Trivia challenge</button>
+    </div>
+  `;
+  if (state.form.type === "trivia") {
+    return `
+      <div class="mn-create">
+        ${typeTabs}
+        <div class="mn-hint-box">
+          ${iconTrophy(16)}
+          <span>Build a multi-question quiz. Others join, answer every question in sequence, then submit all at once for a score and completion time.</span>
+        </div>
+        <p class="mn-section-label">Subject</p>
+        <div class="mn-chiprow mn-chiprow-wrap">${chips}</div>
+        <p class="mn-section-label">Challenge title</p>
+        <input class="mn-input" placeholder="e.g. Algebra Basics Quiz" maxlength="140" value="${escapeHtml(state.form.title)}" oninput="setFormTitle(this.value)" />
+        <p class="mn-section-label">Questions</p>
+        <div class="mn-trivia-qbuilder">
+          ${state.form.triviaQuestions.map((q, qi) => `
+            <div class="mn-trivia-qblock">
+              <div class="mn-trivia-qblock-head">
+                <span class="mn-trivia-qnum">Q${qi + 1}</span>
+                ${state.form.triviaQuestions.length > 1 ? `<button type="button" class="mn-mcq-remove-option" onclick="removeTriviaQuestion(${qi})" title="Remove question">✕</button>` : ""}
+              </div>
+              <input class="mn-input" placeholder="Question text" maxlength="140" value="${escapeHtml(q.text)}" oninput="setTriviaQuestionText(${qi}, this.value)" />
+              <div class="mn-mcq-form-options">
+                ${q.options.map((opt, oi) => `
+                  <div class="mn-mcq-form-row">
+                    <button type="button" class="mn-mcq-correct-toggle ${q.correct === oi ? "mn-mcq-correct-toggle-active" : ""}" onclick="setTriviaCorrect(${qi}, ${oi})" title="Mark as the correct answer">
+                      ${q.correct === oi ? iconOk() : ""}
+                    </button>
+                    <input class="mn-input mn-mcq-form-input" placeholder="Option ${String.fromCharCode(65 + oi)}" maxlength="120" value="${escapeHtml(opt)}" oninput="setTriviaOptionText(${qi}, ${oi}, this.value)" />
+                    ${q.options.length > 2 ? `<button type="button" class="mn-mcq-remove-option" onclick="removeTriviaOption(${qi}, ${oi})" title="Remove option">✕</button>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+              ${q.options.length < 6 ? `<button type="button" class="mn-mcq-addoption" onclick="addTriviaOption(${qi})">+ Add option</button>` : ""}
+            </div>
+          `).join("")}
+        </div>
+        ${state.form.triviaQuestions.length < 20 ? `<button type="button" class="mn-trivia-addq" onclick="addTriviaQuestion()">+ Add question</button>` : ""}
+        <button class="mn-postbtn" onclick="postQuestion()" ${triviaFormIsValid() ? "" : "disabled"}>Publish challenge</button>
+      </div>
+    `;
+  }
+  if (state.form.type === "mcq") {
+    return `
+      <div class="mn-create">
+        ${typeTabs}
+        <div class="mn-hint-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01" stroke-linecap="round"/></svg>
+          <span>Write a question, add at least 2 options, then tap the circle next to the correct one.</span>
+        </div>
+        <p class="mn-section-label">Subject</p>
+        <div class="mn-chiprow mn-chiprow-wrap">${chips}</div>
+        <p class="mn-section-label">Question</p>
+        <input class="mn-input" placeholder="Type your MCQ question..." maxlength="140" value="${escapeHtml(state.form.title)}" oninput="setFormTitle(this.value)" />
+        <p class="mn-section-label">Options — tap ✓ to mark the correct one</p>
+        <div class="mn-mcq-form-options">
+          ${state.form.mcqOptions.map((opt, i) => `
+            <div class="mn-mcq-form-row">
+              <button type="button" class="mn-mcq-correct-toggle ${state.form.mcqCorrect === i ? "mn-mcq-correct-toggle-active" : ""}" onclick="setMcqCorrect(${i})" title="Mark as the correct answer">
+                ${state.form.mcqCorrect === i ? iconOk() : ""}
+              </button>
+              <input class="mn-input mn-mcq-form-input" placeholder="Option ${String.fromCharCode(65 + i)}" maxlength="120" value="${escapeHtml(opt)}" oninput="setMcqOptionText(${i}, this.value)" />
+              ${state.form.mcqOptions.length > 2 ? `<button type="button" class="mn-mcq-remove-option" onclick="removeMcqOption(${i})" title="Remove option">✕</button>` : ""}
+            </div>
+          `).join("")}
+        </div>
+        ${state.form.mcqOptions.length < 6 ? `<button type="button" class="mn-mcq-addoption" onclick="addMcqOption()">+ Add option</button>` : ""}
+        <button class="mn-postbtn" onclick="postQuestion()" ${mcqFormIsValid() ? "" : "disabled"}>Post MCQ</button>
+      </div>
+    `;
+  }
+  return `
+    <div class="mn-create">
+      ${typeTabs}
+      <div class="mn-hint-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01" stroke-linecap="round"/></svg>
+        <span>Ask about anything — school subjects or otherwise. Pick "General" if it doesn't fit a subject. Be clear and specific so others can help faster.</span>
+      </div>
+      <p class="mn-section-label">Subject</p>
+      <div class="mn-chiprow mn-chiprow-wrap">${chips}</div>
+      <p class="mn-section-label">Your question</p>
+      <input class="mn-input" placeholder="Type your question in a few words..." maxlength="140" value="${escapeHtml(state.form.title)}" oninput="setFormTitle(this.value)" />
+      <p class="mn-section-label">Details (optional)</p>
+      <textarea class="mn-textarea" rows="5" placeholder="Add more context..." oninput="setFormBody(this.value)">${escapeHtml(state.form.body)}</textarea>
+      <button class="mn-postbtn" onclick="postQuestion()" ${state.form.title.trim() ? "" : "disabled"}>Post question</button>
+    </div>
+  `;
+}
+
+function gateHtml(title, sub) {
+  return `
+    <div class="mn-gate">
+      <div class="mn-gate-icon">${iconLock()}</div>
+      <p class="mn-gate-title">${title}</p>
+      <p class="mn-gate-sub">${sub}</p>
+      <div class="mn-gate-btns">
+        <button class="mn-gate-btn-primary" onclick="openAuthModal('signin')">Sign in</button>
+        <button class="mn-gate-btn-ghost" onclick="openAuthModal('signup')">Sign up</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderProfile() {
+  if (!state.user) return gateHtml("Sign in to view your profile", "Create an account to track your questions, answers, and points.");
+  const p = state.profile;
+
+  const editForm = state.profileEdit ? `
+    <div class="mn-editform">
+      <div class="mn-field">
+        <label>Bio</label>
+        <textarea class="mn-textarea" rows="3" placeholder="Tell others a bit about you..." oninput="setProfileField('bio', this.value)">${escapeHtml(state.profileForm.bio)}</textarea>
+      </div>
+      <div class="mn-field">
+        <label>Location</label>
+        <input class="mn-input" placeholder="School or district" value="${escapeHtml(state.profileForm.place)}" oninput="setProfileField('place', this.value)" />
+      </div>
+      <p class="mn-section-label">Donations (optional)</p>
+      <div class="mn-field">
+        <label>Phone number</label>
+        <input class="mn-input" type="tel" placeholder="e.g. 07XX XXX XXX" value="${escapeHtml(state.profileForm.phone)}" oninput="setProfileField('phone', this.value)" />
+      </div>
+      <div class="mn-field">
+        <label>Registered name on that phone</label>
+        <input class="mn-input" placeholder="Name registered on mobile money" value="${escapeHtml(state.profileForm.phoneName)}" oninput="setProfileField('phoneName', this.value)" />
+      </div>
+      <button class="mn-primary-btn" style="margin-top:0;" onclick="saveProfile()">Save changes</button>
+    </div>
+  ` : "";
+
+  const metaRows = (!state.profileEdit && (p.bio || p.place)) ? `
+    <div class="mn-profile-meta">
+      ${p.bio ? `<div class="mn-profile-meta-row"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>${escapeHtml(p.bio)}</span></div>` : ""}
+      ${p.place ? `<div class="mn-profile-meta-row"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.3"/></svg><span>${escapeHtml(p.place)}</span></div>` : ""}
+      ${p.phone ? `<div class="mn-profile-meta-row">${iconGift(14)}<span>Donations enabled — ${escapeHtml(p.phoneName || "no name set")}</span></div>` : ""}
+    </div>
+  ` : "";
+
+  const tabIsQuestions = state.profileTab === "questions";
+  const tabIsAnswers = state.profileTab === "answers";
+  const tabIsSubscribers = state.profileTab === "subscribers";
+  let historyBody;
+  if (tabIsQuestions) {
+    historyBody = !state.myQuestionsLoaded
+      ? `<p class="mn-empty-sub" style="text-align:center;padding:24px 0;">Loading...</p>`
+      : state.myQuestions.length === 0
+        ? `<div class="mn-empty"><p class="mn-empty-title">You haven't asked anything yet</p><p class="mn-empty-sub">Tap the + button below to ask your first question.</p></div>`
+        : state.myQuestions.map(historyQuestionItem).join("");
+  } else if (tabIsAnswers) {
+    historyBody = !state.myAnswersLoaded
+      ? `<p class="mn-empty-sub" style="text-align:center;padding:24px 0;">Loading...</p>`
+      : state.myAnswers.length === 0
+        ? `<div class="mn-empty"><p class="mn-empty-title">You haven't answered anything yet</p><p class="mn-empty-sub">Browse the feed and help someone out.</p></div>`
+        : state.myAnswers.map(historyAnswerItem).join("");
+  } else {
+    historyBody = !state.mySubscribersLoaded
+      ? `<p class="mn-empty-sub" style="text-align:center;padding:24px 0;">Loading...</p>`
+      : state.mySubscribers.length === 0
+        ? `<div class="mn-empty"><p class="mn-empty-title">No subscribers yet</p><p class="mn-empty-sub">When someone subscribes to you, they'll show up here.</p></div>`
+        : state.mySubscribers.map(subscriberItemHtml).join("");
+  }
+
+  return `
+    <div class="mn-profile">
+      <div class="mn-profile-card">
+        <button class="mn-profile-editbtn" onclick="toggleProfileEdit()" title="${state.profileEdit ? "Close" : "Edit profile"}">
+          ${state.profileEdit
+            ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg>`
+            : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1.2-4.4L15.8 5a1.8 1.8 0 0 1 2.5 0l.7.7a1.8 1.8 0 0 1 0 2.5L8.4 18.8 4 20z" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+        </button>
+        <div class="mn-profile-head">
+          ${avatarHtml(p.username)}
+          <div><h2 class="mn-profile-name">${escapeHtml(p.username)}</h2><p class="mn-profile-sub">${escapeHtml(p.email)}</p></div>
+        </div>
+        ${metaRows}
+        ${editForm}
+        <div class="mn-profile-signout"><button onclick="signOutUser()">Sign out</button></div>
+      </div>
+      <div class="mn-stats-row">
+        <div class="mn-stat-box"><span class="mn-stat-num">${p.totalQuestions || 0}</span><span class="mn-stat-label">Questions</span></div>
+        <div class="mn-stat-box"><span class="mn-stat-num">${p.totalAnswers || 0}</span><span class="mn-stat-label">Answers</span></div>
+        <div class="mn-stat-box"><span class="mn-stat-num">${p.totalPoints || 0}</span><span class="mn-stat-label">Points</span></div>
+        <div class="mn-stat-box"><span class="mn-stat-num">${p.subscriberCount || 0}</span><span class="mn-stat-label">Subscribers</span></div>
+      </div>
+      <div class="mn-chart-card">
+        <p class="mn-section-label" style="margin-top:0;">Your activity</p>
+        ${statsChartSvg([
+          { label: "Questions", value: p.totalQuestions || 0, color: "var(--green)" },
+          { label: "Answers", value: p.totalAnswers || 0, color: "var(--blue)" },
+          { label: "Points", value: p.totalPoints || 0, color: "var(--yellow-ink)" },
+          { label: "Subscribers", value: p.subscriberCount || 0, color: "var(--red)" },
+        ])}
+      </div>
+      <div class="mn-tabs">
+        <button class="mn-tab ${tabIsQuestions ? "mn-tab-active" : ""}" onclick="selectProfileTab('questions')">Questions</button>
+        <button class="mn-tab ${tabIsAnswers ? "mn-tab-active" : ""}" onclick="selectProfileTab('answers')">Answers</button>
+        <button class="mn-tab ${tabIsSubscribers ? "mn-tab-active" : ""}" onclick="selectProfileTab('subscribers')">Subscribers</button>
+      </div>
+      ${historyBody}
+    </div>
+  `;
+}
+
+function renderSubscribed() {
+  if (!state.user) return gateHtml("Sign in to see subscriptions", "Follow creators to see their new posts here.");
+  const ids = (state.profile.subscribedCreators || []);
+  const list = sortByCreatedDesc(state.questions.filter((q) => ids.includes(q.authorId)));
+  if (list.length === 0) {
+    return `<div class="mn-empty">
+      ${iconBell(34)}
+      <p class="mn-empty-title">No subscriptions yet</p>
+      <p class="mn-empty-sub">Tap "Subscribe" on a post to follow its creator and see their new posts here.</p>
+    </div>`;
+  }
+  return `<div class="mn-feed">${list.map((q) => renderQuestionCard(q)).join("")}</div>`;
+}
+
+function renderSaved() {
+  if (!state.user) return gateHtml("Sign in to see saved posts", "Bookmark posts to read them later, right here.");
+  const ids = (state.profile.savedQuestions || []);
+  const list = sortByCreatedDesc(state.questions.filter((q) => ids.includes(q.id)));
+  if (list.length === 0) {
+    return `<div class="mn-empty">
+      ${iconBookmark(false, 34)}
+      <p class="mn-empty-title">Nothing saved yet</p>
+      <p class="mn-empty-sub">Tap the bookmark icon on any post to save it for later.</p>
+    </div>`;
+  }
+  return `<div class="mn-feed">${list.map((q) => renderQuestionCard(q)).join("")}</div>`;
+}
+
+// ---------------- trivia challenge mode ----------------
+function renderTrivia() {
+  loadChallenges();
+  const c = state.activeChallengeId ? findChallengeById(state.activeChallengeId) : null;
+  if (!c || state.triviaSubScreen === "list") return triviaListHtml();
+  if (state.triviaSubScreen === "play" && state.challengeAttempt) return triviaPlayHtml(c);
+  // Both the results screen and a creator peeking at their own not-yet-played
+  // challenge want the standings, so fetch it here rather than in each branch.
+  ensureLeaderboard(c.id);
+  if (state.triviaSubScreen === "results") return triviaResultsHtml(c);
+  return triviaIntroHtml(c);
+}
+
+// Renders the ranked list of everyone who has submitted an attempt for a
+// challenge: rank, avatar, username, score, time. Top 3 get a medal +
+// highlighted row; the signed-in viewer's own row (if present) is picked
+// out with a blue accent so they don't have to hunt for it.
+function leaderboardHtml(c) {
+  const lb = state.leaderboards[c.id];
+  if (!lb || lb.loading) {
+    return `<p class="mn-empty-sub" style="text-align:center;padding:10px 0;">Loading leaderboard...</p>`;
+  }
+  if (lb.error) {
+    return `<p class="mn-empty-sub" style="text-align:center;padding:10px 0;">Couldn't load the leaderboard. Pull to refresh and try again.</p>`;
+  }
+  if (!lb.rows.length) {
+    return `<p class="mn-empty-sub" style="text-align:center;padding:10px 0;">No attempts yet — be the first to set a score.</p>`;
+  }
+  const myUid = state.user ? state.user.uid : null;
+  const medals = ["🥇", "🥈", "🥉"];
+  const LB_LIMIT = 50;
+  const topRows = lb.rows.slice(0, LB_LIMIT);
+  const rowHtml = (r, rank) => {
+    const isMe = myUid && r.uid === myUid;
+    const isTop3 = rank <= 3;
+    return `
+      <div class="mn-leaderboard-row ${isTop3 ? "mn-leaderboard-row-top" : ""} ${isMe ? "mn-leaderboard-row-me" : ""}">
+        <span class="mn-leaderboard-rank">${isTop3 ? medals[rank - 1] : rank}</span>
+        ${avatarHtml(r.userName)}
+        <span class="mn-leaderboard-name">${escapeHtml(r.userName || "Someone")}${isMe ? " (you)" : ""}</span>
+        <span class="mn-leaderboard-score">${r.score}/${r.total}</span>
+        <span class="mn-leaderboard-time">${r.completionTimeSeconds != null ? formatDuration(r.completionTimeSeconds) : ""}</span>
+      </div>
+    `;
+  };
+  const rowsHtml = topRows.map((r, i) => rowHtml(r, i + 1)).join("");
+  const myRank = myUid ? lb.rows.findIndex((r) => r.uid === myUid) + 1 : 0;
+  // If the viewer placed outside the top 50, pin their own row below the
+  // list (with a divider) so they can still see where they stand.
+  const myPinnedRowHtml = (myRank > LB_LIMIT)
+    ? `<div class="mn-leaderboard-mydivider">Your rank</div>${rowHtml(lb.rows[myRank - 1], myRank)}`
+    : "";
+  const totalLabel = lb.rows.length > LB_LIMIT
+    ? `Top ${LB_LIMIT} of ${lb.rows.length}${myRank ? ` · you're #${myRank}` : ""}`
+    : `Leaderboard${myRank ? ` · you're #${myRank} of ${lb.rows.length}` : ""}`;
+  return `
+    <div class="mn-leaderboard">
+      <p class="mn-section-label">${totalLabel}</p>
+      <div class="mn-leaderboard-list">${rowsHtml}${myPinnedRowHtml}</div>
+    </div>
+  `;
+}
+
+function triviaListHtml() {
+  const list = sortByCreatedDesc(state.challenges);
+  const intro = `
+    <div class="mn-hint-box">
+      ${iconTrophy(16)}
+      <span>Join a trivia challenge, answer every question, then submit for a score and completion time.</span>
+    </div>
+  `;
+  if (list.length === 0) {
+    return `${intro}<div class="mn-empty">
+      ${iconTrophy(34)}
+      <p class="mn-empty-title">No trivia challenges yet</p>
+      <p class="mn-empty-sub">Tap "Ask a question" and switch to "Trivia challenge" to build the first one.</p>
+    </div>`;
+  }
+  return `${intro}<div class="mn-feed">${list.map(challengeCardHtml).join("")}</div>`;
+}
+
+function triviaIntroHtml(c) {
+  const qCount = (c.questions || []).length;
+  const isOwnChallenge = state.user && c.authorId === state.user.uid;
+  return `
+    <div class="mn-trivia-intro">
+      ${tagHtml(c.subject)}
+      <h2 class="mn-trivia-intro-title">${escapeHtml(c.title)}</h2>
+      <p class="mn-trivia-intro-meta">By ${escapeHtml(c.authorName || "someone")} · ${qCount} question${qCount === 1 ? "" : "s"} · ${c.attemptsCount || 0} attempt${(c.attemptsCount || 0) === 1 ? "" : "s"}</p>
+      <div class="mn-hint-box">
+        ${iconTrophy(16)}
+        <span>You'll answer one question at a time. Nothing is graded until you submit at the end, so you can change your mind as you go.</span>
+      </div>
+      ${isOwnChallenge
+        ? `<p class="mn-empty-sub" style="text-align:center;">This is your own challenge — you can't take it yourself.</p>${leaderboardHtml(c)}
+           <div class="mn-trivia-nav">
+             <button class="mn-gate-btn-ghost" onclick="openShare('${c.id}','${escapeHtml(c.title).replace(/'/g, "\\'")}', event, 'challenge')">${iconShare()} Share</button>
+             <button class="mn-delete-confirm-btn" style="flex:1;" onclick="requestDelete('challenge','${c.id}','${escapeHtml(c.title).replace(/'/g, "\\'")}')">${iconTrash()} Delete</button>
+           </div>`
+        : `<button class="mn-postbtn" onclick="startChallengeAttempt()">Start challenge</button>
+           <button class="mn-gate-btn-ghost" style="width:100%;padding:13px;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;" onclick="openShare('${c.id}','${escapeHtml(c.title).replace(/'/g, "\\'")}', event, 'challenge')">${iconShare()} Invite a friend</button>`}
+    </div>
+  `;
+}
+
+function triviaPlayHtml(c) {
+  const attempt = state.challengeAttempt;
+  const total = (c.questions || []).length;
+  const i = attempt.index;
+  const q = c.questions[i];
+  const selected = attempt.answers[i];
+  const isLast = i === total - 1;
+  const pct = Math.round(((i + 1) / total) * 100);
+  const optionsHtml = (q.options || []).map((opt, oi) => `
+    <button type="button" class="mn-mcq-option ${selected === oi ? "mn-mcq-option-selected" : ""}" onclick="selectChallengeAnswer(${oi})">
+      <span class="mn-mcq-option-letter">${String.fromCharCode(65 + oi)}</span>
+      <span class="mn-mcq-option-text">${escapeHtml(opt)}</span>
+      ${selected === oi ? `<span class="mn-mcq-option-icon mn-mcq-icon-selected">${iconOk()}</span>` : ""}
+    </button>
+  `).join("");
+  return `
+    <div class="mn-trivia-play">
+      <div class="mn-trivia-progress-row">
+        <span class="mn-trivia-progress-label">Question ${i + 1} of ${total}</span>
+        <div class="mn-trivia-progress-bar"><div class="mn-trivia-progress-fill" style="width:${pct}%;"></div></div>
+      </div>
+      <h3 class="mn-card-title">${escapeHtml(q.question)}</h3>
+      <div class="mn-mcq-options">${optionsHtml}</div>
+      <div class="mn-trivia-nav">
+        <button class="mn-gate-btn-ghost" onclick="prevChallengeQuestion()" ${i === 0 ? "disabled" : ""}>Back</button>
+        ${isLast
+          ? `<button class="mn-postbtn" style="margin:0;" onclick="submitChallengeAttempt()" ${selected == null ? "disabled" : ""}>Submit all answers</button>`
+          : `<button class="mn-postbtn" style="margin:0;" onclick="nextChallengeQuestion()" ${selected == null ? "disabled" : ""}>Next</button>`}
+      </div>
+    </div>
+  `;
+}
+
+function triviaResultsHtml(c) {
+  const attempt = state.myChallengeAttempts[c.id];
+  if (!attempt) return triviaIntroHtml(c);
+  const pct = attempt.total ? Math.round((attempt.score / attempt.total) * 100) : 0;
+  const breakdown = (c.questions || []).map((q, i) => {
+    const mine = attempt.answers ? attempt.answers[i] : null;
+    const correct = mine === q.correctIndex;
+    return `
+      <div class="mn-trivia-review-row">
+        <span class="mn-mcq-option-icon ${correct ? "mn-mcq-icon-correct" : "mn-mcq-icon-wrong"}">${correct ? iconOk() : iconWarn()}</span>
+        <div>
+          <p class="mn-trivia-review-q">${escapeHtml(q.question)}</p>
+          <p class="mn-trivia-review-a">Correct answer: ${escapeHtml((q.options || [])[q.correctIndex] || "")}</p>
+        </div>
+      </div>
+    `;
+  }).join("");
+  const ringColor = pct >= 70 ? "var(--green)" : pct >= 40 ? "var(--yellow)" : "var(--red)";
+  return `
+    <div class="mn-trivia-results">
+      <div class="mn-trivia-score-ring" style="--pct:${pct};--ring-color:${ringColor};">
+        <span class="mn-trivia-score-num">${attempt.score}/${attempt.total}</span>
+        <span class="mn-trivia-score-pct">${pct}%</span>
+      </div>
+      ${attempt.completionTimeSeconds != null ? `<p class="mn-trivia-intro-meta" style="text-align:center;">Completed in ${formatDuration(attempt.completionTimeSeconds)}</p>` : ""}
+      ${leaderboardHtml(c)}
+      <p class="mn-section-label">Review</p>
+      ${breakdown}
+      <button class="mn-postbtn" onclick="backToTriviaList()">Back to trivia</button>
+    </div>
+  `;
+}
+
+function renderDetail() {
+  const q = findQuestionById(state.detailId);
+  if (!q) return `<div class="mn-empty"><p class="mn-empty-title">This question isn't available</p><p class="mn-empty-sub">It may have been removed.</p></div>`;
+  const upvoted = state.user && (q.upvoterIds || []).includes(state.user.uid);
+  const answers = state.answersByQuestion[q.id] || [];
+  const answersLoaded = Object.prototype.hasOwnProperty.call(state.answersByQuestion, q.id);
+  ensureCreatorInfo(q.authorId);
+  const detailSubCount = creatorSubscriberCount(q.authorId);
+
+  const answersHtml = !answersLoaded
+    ? `<p class="mn-empty-sub" style="text-align:center;padding:20px 0;">Loading answers...</p>`
+    : answers.length === 0
+      ? `<p class="mn-empty-sub" style="text-align:center;padding:20px 0;">No answers yet. Be the first to help!</p>`
+      : `<div class="mn-comments">${answers.map((a) => {
+          const aUpvoted = state.user && (a.upvoterIds || []).includes(state.user.uid);
+          return `
+          <div class="mn-comment">
+            <div class="mn-comment-head">
+              <div class="mn-comment-author">${avatarHtml(a.authorName)}<span>${escapeHtml(a.authorName || "")}</span></div>
+              <span class="mn-time">${timeAgo(a.createdAt)}</span>
+            </div>
+            <p class="mn-comment-body">${escapeHtml(a.body)}</p>
+            <button class="mn-comment-upvote ${aUpvoted ? "mn-comment-upvoted" : ""}" onclick="upvoteAnswer('${q.id}','${a.id}')">▲ ${a.points || 0} helpful</button>
+          </div>
+        `; }).join("")}</div>`;
+
+  return `
+    <div class="mn-detail">
+      <div class="mn-detail-post">
+        <div class="mn-detail-top">${tagHtml(q.subject)}<span class="mn-time">${timeAgo(q.createdAt)}</span></div>
+        <h1 class="mn-detail-title">${escapeHtml(q.title)}</h1>
+        ${q.type === "mcq" ? mcqOptionsBlockHtml(q) : (q.body ? `<p class="mn-detail-body">${escapeHtml(q.body)}</p>` : "")}
+        <div class="mn-detail-authorrow">
+          <div class="mn-detail-author">${avatarHtml(q.authorName)}<span>${escapeHtml(q.authorName || "")}</span></div>
+          <div class="mn-detail-actions">
+            <button class="mn-detail-upvote ${upvoted ? "mn-detail-upvote-active" : ""}" onclick="upvoteQuestion('${q.id}')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+              ${q.points || 0}
+            </button>
+            <button class="mn-detail-sharebtn ${isQuestionSaved(q.id) ? "mn-stat-saved" : ""}" onclick="toggleSaveQuestion('${q.id}')" title="${isQuestionSaved(q.id) ? "Saved" : "Save for later"}">${iconBookmark(isQuestionSaved(q.id))}</button>
+            <button class="mn-detail-sharebtn mn-stat-donate" onclick="openDonate('${q.authorId}','${escapeHtml(q.authorName || "").replace(/'/g, "\\'")}')" title="Donate to this creator (optional)">${iconGift(15)}</button>
+            <button class="mn-detail-sharebtn" onclick="openShare('${q.id}','${escapeHtml(q.title).replace(/'/g, "\\'")}')" title="Share">${iconShare()}</button>
+            ${state.user && q.authorId === state.user.uid ? `<button class="mn-detail-sharebtn mn-detail-sharebtn-danger" onclick="requestDelete('question','${q.id}','${escapeHtml(q.title).replace(/'/g, "\\'")}')" title="Delete this post">${iconTrash(15)}</button>` : ""}
+          </div>
+        </div>
+        ${q.authorId && (!state.user || q.authorId !== state.user.uid) ? `
+          <button class="mn-followbtn mn-detail-followbtn ${isFollowingCreator(q.authorId) ? "mn-followbtn-active" : ""}" style="margin-top:12px;" onclick="toggleFollowCreator('${q.authorId}','${escapeHtml(q.authorName || "").replace(/'/g, "\\'")}')">
+            ${isFollowingCreator(q.authorId) ? "✓ Subscribed to " + escapeHtml(q.authorName || "creator") : "+ Subscribe to " + escapeHtml(q.authorName || "creator")}${detailSubCount === null ? "" : ` · ${detailSubCount} subscriber${detailSubCount === 1 ? "" : "s"}`}
+          </button>
+        ` : q.authorId && state.user && q.authorId === state.user.uid ? `
+          <span class="mn-followbtn" style="margin-top:12px;display:inline-block;cursor:default;">${iconBell(11)} ${state.profile.subscriberCount || 0} subscriber${(state.profile.subscriberCount || 0) === 1 ? "" : "s"}</span>
+        ` : ""}
+      </div>
+      ${q.type === "mcq" ? "" : `
+      <div class="mn-answers-head">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+        <span class="mn-answers-count">${q.answersCount || 0} ${(q.answersCount || 0) === 1 ? "Answer" : "Answers"}</span>
+      </div>
+      ${answersHtml}`}
+    </div>
+  `;
+}
+
+function shareModalHtml() {
+  if (!state.shareModal) return "";
+  const { title, kind } = state.shareModal;
+  return `
+    <div class="mn-sheet-overlay" onclick="if(event.target===this) closeShare()">
+      <div class="mn-sheet">
+        <div class="mn-sheet-handle"></div>
+        <p class="mn-sheet-title">${kind === "challenge" ? "Share this trivia challenge" : "Share this question"}</p>
+        <p class="mn-sheet-subtitle">${escapeHtml(title)}</p>
+        <div class="mn-sheet-grid">
+          <button class="mn-sheet-item" onclick="shareTo('whatsapp')">
+            <span class="mn-sheet-icon mn-sheet-icon-whatsapp">${iconWhatsapp()}</span>
+            <span class="mn-sheet-label">WhatsApp</span>
+          </button>
+          <button class="mn-sheet-item" onclick="shareTo('telegram')">
+            <span class="mn-sheet-icon mn-sheet-icon-telegram">${iconTelegram()}</span>
+            <span class="mn-sheet-label">Telegram</span>
+          </button>
+          <button class="mn-sheet-item" onclick="shareTo('copy')">
+            <span class="mn-sheet-icon mn-sheet-icon-copy">${iconLink()}</span>
+            <span class="mn-sheet-label">Copy message</span>
+          </button>
+          ${typeof navigator !== "undefined" && navigator.share ? `
+          <button class="mn-sheet-item" onclick="shareTo('native')">
+            <span class="mn-sheet-icon mn-sheet-icon-copy">${iconShare()}</span>
+            <span class="mn-sheet-label">More...</span>
+          </button>` : ""}
+        </div>
+        <button class="mn-sheet-cancel" onclick="closeShare()">Cancel</button>
+      </div>
+    </div>
+  `;
+}
+
+function deleteModalHtml() {
+  if (!state.deleteModal) return "";
+  const { kind, title } = state.deleteModal;
+  const noun = kind === "challenge" ? "trivia challenge" : "post";
+  return `
+    <div class="mn-overlay" onclick="if(event.target===this) closeDeleteModal()">
+      <div class="mn-modal mn-delete-modal">
+        <p class="mn-modal-title">${iconWarn(17)} Delete this ${noun}?</p>
+        <p class="mn-modal-sub">${title ? `"${escapeHtml(title)}" ` : ""}will be removed for everyone. This can't be undone${kind === "challenge" ? " and its leaderboard will be lost." : "."}</p>
+        <div class="mn-delete-modal-actions">
+          <button class="mn-gate-btn-ghost" onclick="closeDeleteModal()" ${state.deleteBusy ? "disabled" : ""}>Cancel</button>
+          <button class="mn-delete-confirm-btn" onclick="confirmDelete()" ${state.deleteBusy ? "disabled" : ""}>${state.deleteBusy ? "Deleting..." : "Delete"}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function donateModalHtml() {
+  if (!state.donateModal) return "";
+  const { creatorName, phone, phoneName } = state.donateModal;
+  return `
+    <div class="mn-overlay" onclick="if(event.target===this) closeDonate()">
+      <div class="mn-modal mn-donate-modal">
+        <p class="mn-modal-title">${iconGift(17)} Support ${escapeHtml(creatorName || "this creator")}</p>
+        <p class="mn-modal-sub">Donating is completely optional. Reach out directly using the details below.</p>
+        ${state.donateLoading
+          ? `<p class="mn-empty-sub" style="text-align:center;padding:18px 0;">Loading...</p>`
+          : (phone
+            ? `
+              <div class="mn-donate-row">
+                <span class="mn-donate-label">Registered name</span>
+                <span class="mn-donate-value">${escapeHtml(phoneName || "Not provided")}</span>
+              </div>
+              <div class="mn-donate-row">
+                <span class="mn-donate-label">Phone number</span>
+                <span class="mn-donate-value">${escapeHtml(phone)}</span>
+              </div>
+            `
+            : `<div class="mn-donate-empty">${escapeHtml(creatorName || "This creator")} hasn't added donation details to their profile yet.</div>`)
+        }
+        <button class="mn-modal-close" onclick="closeDonate()">Close</button>
+      </div>
+    </div>
+  `;
+}
+
+function authModalHtml() {
+  if (!state.authModal) return "";
+  const isSignUp = state.authModal === "signup";
+  return `
+    <div class="mn-overlay" onclick="if(event.target===this) closeAuthModal()">
+      <div class="mn-modal">
+        <div class="mn-tabs" style="margin-bottom:18px;">
+          <button class="mn-tab ${!isSignUp ? "mn-tab-active" : ""}" onclick="setAuthTab('signin')">Sign in</button>
+          <button class="mn-tab ${isSignUp ? "mn-tab-active" : ""}" onclick="setAuthTab('signup')">Sign up</button>
+        </div>
+        <p class="mn-modal-title">${isSignUp ? "Create your account" : "Welcome back"}</p>
+        <p class="mn-modal-sub">${isSignUp ? "Takes less than a minute — it's free." : "Sign in to keep asking and answering."}</p>
+        ${isSignUp ? `
+          <div class="mn-field">
+            <label>Username</label>
+            <input class="mn-input" value="${escapeHtml(state.authForm.username)}" oninput="setAuthField('username', this.value)" />
+          </div>
+        ` : ""}
+        <div class="mn-field">
+          <label>Email</label>
+          <input class="mn-input" type="email" value="${escapeHtml(state.authForm.email)}" oninput="setAuthField('email', this.value)" />
+        </div>
+        <div class="mn-field" style="margin-bottom:0;">
+          <label>Password</label>
+          <input class="mn-input" type="password" value="${escapeHtml(state.authForm.password)}" oninput="setAuthField('password', this.value)" />
+        </div>
+        ${state.authError ? `<div class="mn-modal-error">${iconWarn()}<span>${escapeHtml(state.authError)}</span></div>` : ""}
+        <button class="mn-primary-btn" ${state.authBusy ? "disabled" : ""} onclick="${isSignUp ? "submitSignUp()" : "submitSignIn()"}">
+          ${state.authBusy ? "Please wait..." : isSignUp ? "Sign up" : "Sign in"}
+        </button>
+        <button class="mn-modal-close" onclick="closeAuthModal()">Cancel</button>
+      </div>
+    </div>
+  `;
+}
+
+function logoSvg() {
+  return `<svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+    <circle cx="17" cy="17" r="17" fill="var(--green)" />
+    <path d="M12.5 12.8c0-2.6 2.1-4.3 4.9-4.3 2.7 0 4.7 1.5 4.7 3.9 0 1.9-1.2 2.9-2.5 3.7-1.2.7-1.9 1.3-1.9 2.5v.6" stroke="var(--paper)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    <circle cx="17.2" cy="24.3" r="1.6" fill="var(--yellow)" />
+  </svg>`;
+}
+function iconHome(active) { return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${active ? 2.4 : 2}"><path d="M3 11.5 12 4l9 7.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M5.5 10v9a1 1 0 0 0 1 1H10v-5.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20h3.5a1 1 0 0 0 1-1v-9" stroke-linecap="round" stroke-linejoin="round" /></svg>`; }
+function iconPencil() { return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20l1.2-4.4L15.8 5a1.8 1.8 0 0 1 2.5 0l0.7.7a1.8 1.8 0 0 1 0 2.5L8.4 18.8 4 20z" stroke-linecap="round" stroke-linejoin="round" /><path d="M14 6.8 17.2 10" stroke-linecap="round" /></svg>`; }
+function iconUser(active) { return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${active ? 2.4 : 2}"><circle cx="12" cy="8.5" r="3.5" /><path d="M4.5 20c1.4-3.6 4.3-5.5 7.5-5.5s6.1 1.9 7.5 5.5" stroke-linecap="round" /></svg>`; }
+function iconBack() { return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5 8 12l7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+function iconMenuDots() { return `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>`; }
+function iconBookmark(active, size) { const s = size || 16; return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${active ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.2L5 21V4.5a1 1 0 0 1 1-1z" stroke-linejoin="round"/></svg>`; }
+function iconTrophy(size) { const s = size || 16; return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 5H5a3 3 0 0 0 3 4M16 5h3a3 3 0 0 1-3 4" stroke-linecap="round"/><path d="M12 13v3M9 20h6M10 20v-2h4v2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+function iconBell(size) { const s = size || 16; return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.7 21a2 2 0 0 1-3.4 0" stroke-linecap="round"/></svg>`; }
+function iconGift(size) { const s = size || 16; return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6" stroke-linecap="round"/><path d="M12 8c-1.5 0-4-1-4-3a2.2 2.2 0 0 1 4-1.2A2.2 2.2 0 0 1 16 5c0 2-2.5 3-4 3z" stroke-linejoin="round"/></svg>`; }
+function iconUsers() { return `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c1-3.4 3.4-5.3 6.2-5.3s5.2 1.9 6.2 5.3"/><circle cx="17.2" cy="7.6" r="2.6"/><path d="M15.5 9.6c1.9.3 3.5 1.9 4.3 4.6"/></svg>`; }
+
+const TITLES = { home: "Home", create: "Ask a question", profile: "Profile", subscribed: "Subscribed", saved: "Saved", trivia: "Trivia" };
+
+function menuDropdownHtml() {
+  if (!state.menuOpen) return "";
+  return `
+    <div class="mn-menu-dropdown" onclick="event.stopPropagation()">
+      <button class="mn-menu-item" onclick="goTrivia()">${iconTrophy()}<span>Trivia — join a multi-question challenge</span></button>
+      <button class="mn-menu-item" onclick="goSubscribed()">${iconBell()}<span>Subscribed — posts from creators you follow</span></button>
+      <button class="mn-menu-item" onclick="goSaved()">${iconBookmark(false)}<span>Saved — posts you bookmarked</span></button>
+    </div>
+  `;
+}
+function menuButtonHtml() {
+  return `
+    <div class="mn-menu-wrap">
+      <button class="mn-iconbtn" onclick="toggleMenu(event)" title="Subscribed & Saved">${iconMenuDots()}</button>
+      ${menuDropdownHtml()}
+    </div>
+  `;
+}
+
+function headerHtml() {
+  if (state.screen === "detail" || state.screen === "subscribed" || state.screen === "saved" || state.screen === "trivia") {
+    const q = state.screen === "detail" ? findQuestionById(state.detailId) : null;
+    const activeChallenge = state.screen === "trivia" ? findChallengeById(state.activeChallengeId) : null;
+    const title = state.screen === "detail" ? (q ? q.title : "Question")
+      : state.screen === "trivia" ? (activeChallenge && state.triviaSubScreen !== "list" ? activeChallenge.title : "Trivia")
+      : TITLES[state.screen];
+    const backFn = state.screen === "detail" ? "closeDetail()"
+      : state.screen === "trivia" ? (state.triviaSubScreen === "list" ? "selectScreen('home')" : "backToTriviaList()")
+      : "selectScreen('home')";
+    return `
+      <div class="mn-detail-header">
+        <button class="mn-iconbtn" onclick="${backFn}" title="Back">${iconBack()}</button>
+        <span class="mn-detail-header-title">${escapeHtml(title)}</span>
+      </div>
+      <div class="mn-header-right">
+        <button class="mn-iconbtn" onclick="toggleTheme()" title="Toggle theme">${state.theme === "dark" ? iconSun() : iconMoon()}</button>
+      </div>
+    `;
+  }
+  return `
+    <div class="mn-brand">
+      ${logoSvg()}
+      <div class="mn-brand-text"><span class="mn-wordmark">Menya</span><span class="mn-tagline">Ask · Answer · Learn</span></div>
+    </div>
+    <div class="mn-header-right">
+      ${menuButtonHtml()}
+      <button class="mn-iconbtn" onclick="toggleTheme()" title="Toggle theme">${state.theme === "dark" ? iconSun() : iconMoon()}</button>
+      ${state.user ? "" : `<button class="mn-signin-link" onclick="openAuthModal('signin')">Sign in</button>`}
+    </div>
+  `;
+}
+
+function sidebarHtml() {
+  const user = state.user, profile = state.profile;
+  return `
+    <aside class="mn-sidebar">
+      <div class="mn-sidebar-brand">
+        ${logoSvg()}
+        <div class="mn-brand-text"><span class="mn-wordmark">Menya</span><span class="mn-tagline">Ask · Answer · Learn</span></div>
+      </div>
+      <nav class="mn-sidebar-nav">
+        <button class="mn-sidebar-link ${state.screen === "home" ? "mn-sidebar-link-active" : ""}" onclick="selectScreen('home')">${iconHome(state.screen === "home")}<span>Home</span></button>
+        <button class="mn-sidebar-link mn-sidebar-link-primary" onclick="selectScreen('create')">${iconPencil()}<span>Ask a question</span></button>
+        <button class="mn-sidebar-link ${state.screen === "trivia" ? "mn-sidebar-link-active" : ""}" onclick="goTrivia()">${iconTrophy(22)}<span>Trivia</span></button>
+        <button class="mn-sidebar-link ${state.screen === "subscribed" ? "mn-sidebar-link-active" : ""}" onclick="selectScreen('subscribed')">${iconBell(22)}<span>Subscribed</span></button>
+        <button class="mn-sidebar-link ${state.screen === "saved" ? "mn-sidebar-link-active" : ""}" onclick="selectScreen('saved')">${iconBookmark(state.screen === "saved", 22)}<span>Saved</span></button>
+        <button class="mn-sidebar-link ${state.screen === "profile" ? "mn-sidebar-link-active" : ""}" onclick="selectScreen('profile')">${iconUser(state.screen === "profile")}<span>Profile</span></button>
+      </nav>
+      <div class="mn-sidebar-foot">
+        <div class="mn-sidebar-foot-row">
+          <button class="mn-iconbtn" onclick="toggleTheme()" title="Toggle theme">${state.theme === "dark" ? iconSun() : iconMoon()}</button>
+          ${user ? "" : `<button class="mn-signin-link" onclick="openAuthModal('signin')">Sign in</button>`}
+        </div>
+        ${user && profile ? `
+          <div class="mn-sidebar-foot-row">
+            <div class="mn-sidebar-user">${avatarHtml(profile.username)}<span>${escapeHtml(profile.username)}</span></div>
+            <button class="mn-sidebar-signout" onclick="signOutUser()">Sign out</button>
+          </div>
+        ` : ""}
+      </div>
+    </aside>
+  `;
+}
+
+function render() {
+  const screenHtml = state.screen === "home" ? renderHome()
+    : state.screen === "create" ? renderCreate()
+    : state.screen === "profile" ? renderProfile()
+    : state.screen === "subscribed" ? renderSubscribed()
+    : state.screen === "saved" ? renderSaved()
+    : state.screen === "trivia" ? renderTrivia()
+    : renderDetail();
+
+  const detailQ = state.screen === "detail" ? findQuestionById(state.detailId) : null;
+  const composerHtml = detailQ && detailQ.type !== "mcq" ? `
+    <div class="mn-composer-bar">
+      <textarea rows="1" placeholder="Write your answer..." oninput="setAnswerDraft(this.value)">${escapeHtml(state.answerDraft)}</textarea>
+      <button class="mn-composer-send" onclick="submitAnswer('${state.detailId}')" ${state.answerDraft.trim() && !state.answerBusy ? "" : "disabled"} title="Reply">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2 11 13" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 2 15 22l-4-9-9-4 20-7z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  ` : "";
+
+  document.getElementById("root").innerHTML = `
+    <div class="mn-shell" data-theme="${state.theme}" onclick="closeMenu()">
+      ${sidebarHtml()}
+      <div class="mn-app">
+        <div class="mn-punchcol" aria-hidden="true"></div>
+        ${state.toast ? `<div class="mn-toast">${state.toastKind === "error" ? iconWarn() : iconOk()}<span>${escapeHtml(state.toast)}</span></div>` : ""}
+        <header class="mn-header ${state.screen === "detail" ? "mn-header-detail" : ""}">${headerHtml()}</header>
+        <main class="mn-main">${screenHtml}</main>
+        ${composerHtml}
+        <nav class="mn-nav">
+          <button class="mn-navbtn ${state.screen === "home" ? "mn-navbtn-active" : ""}" onclick="selectScreen('home')">${iconHome(state.screen === "home")}<span>Home</span></button>
+          <button class="mn-navbtn mn-navbtn-create" onclick="selectScreen('create')"><span class="mn-fab">${iconPencil()}</span><span>Create</span></button>
+          <button class="mn-navbtn ${state.screen === "profile" ? "mn-navbtn-active" : ""}" onclick="selectScreen('profile')">${iconUser(state.screen === "profile")}<span>Profile</span></button>
+        </nav>
+        ${authModalHtml()}
+        ${shareModalHtml()}
+        ${donateModalHtml()}
+        ${deleteModalHtml()}
+      </div>
+    </div>
+  `;
+  document.body.setAttribute("data-theme", state.theme);
+  if (state.screen === "home") setupFeedInfiniteScroll();
+}
+// lightweight partial refresh for the search box so it doesn't lose focus while typing,
+// and reused by infinite scroll / realtime patches so those never reload the whole app
+function renderFeedOnly() {
+  const homeEl = document.querySelector(".mn-home");
+  if (!homeEl || state.screen !== "home") { render(); return; }
+  const feedWrap = homeEl.querySelector(".mn-feed, .mn-empty");
+  const { html: newHtml } = buildFeedHtml();
+  if (feedWrap) feedWrap.outerHTML = newHtml;
+  setupFeedInfiniteScroll();
+}
+// patches just the "N new posts" pill above the feed, without touching the
+// feed itself — used when other users' posts arrive in the background
+function renderNewPostsPillOnly() {
+  if (state.screen !== "home") return;
+  const homeEl = document.querySelector(".mn-home");
+  if (!homeEl) return;
+  const count = (state.pendingNewPosts || []).length;
+  let pill = document.getElementById("mn-newposts-pill");
+  if (!count) { if (pill) pill.remove(); return; }
+  const html = `<button id="mn-newposts-pill" class="mn-newposts-pill" onclick="mergeNewPosts()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ${count} new post${count === 1 ? "" : "s"}
+    </button>`;
+  if (pill) { pill.outerHTML = html; return; }
+  const chiprow = homeEl.querySelector(".mn-chiprow");
+  if (chiprow) chiprow.insertAdjacentHTML("afterend", html);
+}
+// merges queued posts from other users into the feed — only happens on an
+// explicit tap, so the feed never reshuffles itself under the viewer mid-scroll
+function mergeNewPosts() {
+  const fresh = state.pendingNewPosts || [];
+  if (!fresh.length) return;
+  const freshIds = new Set(fresh.map((p) => p.id));
+  state.questions = [...fresh, ...state.questions.filter((q) => !freshIds.has(q.id))];
+  state.pendingNewPosts = [];
+  state.feedVisibleCount = Math.max(state.feedVisibleCount || FEED_PAGE_SIZE, FEED_PAGE_SIZE);
+  rankDirty = true;
+  render();
+  const mainEl = document.querySelector(".mn-main");
+  if (mainEl) mainEl.scrollTo({ top: 0, behavior: "smooth" });
+}
+window.mergeNewPosts = mergeNewPosts;
+
+window.selectScreen = selectScreen;
+window.selectSubject = selectSubject;
+window.toggleSubscribe = toggleSubscribe;
+window.setSearchTerm = setSearchTerm;
+window.setFormSubject = setFormSubject;
+window.setFormTitle = setFormTitle;
+window.setFormBody = setFormBody;
+window.setFormType = setFormType;
+window.setMcqOptionText = setMcqOptionText;
+window.addMcqOption = addMcqOption;
+window.removeMcqOption = removeMcqOption;
+window.setMcqCorrect = setMcqCorrect;
+window.answerMcq = answerMcq;
+window.postQuestion = postQuestion;
+window.openDetail = openDetail;
+window.closeDetail = closeDetail;
+window.upvoteQuestion = upvoteQuestion;
+window.setAnswerDraft = setAnswerDraft;
+window.submitAnswer = submitAnswer;
+window.upvoteAnswer = upvoteAnswer;
+window.openShare = openShare;
+window.closeShare = closeShare;
+window.shareTo = shareTo;
+window.selectProfileTab = selectProfileTab;
+window.toggleProfileEdit = toggleProfileEdit;
+window.setProfileField = setProfileField;
+window.saveProfile = saveProfile;
+window.openAuthModal = openAuthModal;
+window.setAuthTab = setAuthTab;
+window.closeAuthModal = closeAuthModal;
+window.setAuthField = setAuthField;
+window.submitSignUp = submitSignUp;
+window.submitSignIn = submitSignIn;
+window.signOutUser = signOutUser;
+window.toggleTheme = toggleTheme;
+window.toggleFollowCreator = toggleFollowCreator;
+window.toggleSaveQuestion = toggleSaveQuestion;
+window.openDonate = openDonate;
+window.closeDonate = closeDonate;
+window.requestDelete = requestDelete;
+window.closeDeleteModal = closeDeleteModal;
+window.confirmDelete = confirmDelete;
+window.toggleMenu = toggleMenu;
+window.closeMenu = closeMenu;
+window.goSubscribed = goSubscribed;
+window.goSaved = goSaved;
+window.goTrivia = goTrivia;
+window.backToTriviaList = backToTriviaList;
+window.openChallenge = openChallenge;
+window.startChallengeAttempt = startChallengeAttempt;
+window.selectChallengeAnswer = selectChallengeAnswer;
+window.nextChallengeQuestion = nextChallengeQuestion;
+window.prevChallengeQuestion = prevChallengeQuestion;
+window.submitChallengeAttempt = submitChallengeAttempt;
+window.setTriviaQuestionText = setTriviaQuestionText;
+window.setTriviaOptionText = setTriviaOptionText;
+window.setTriviaCorrect = setTriviaCorrect;
+window.addTriviaOption = addTriviaOption;
+window.removeTriviaOption = removeTriviaOption;
+window.addTriviaQuestion = addTriviaQuestion;
+window.removeTriviaQuestion = removeTriviaQuestion;
+
+render();
+trackEvent("screen_view", { screen_name: "home" });
+</script>
+</body>
+</html>
