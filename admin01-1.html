@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>MENYA Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #EEF0F2; }
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #14201C;
+  -webkit-font-smoothing: antialiased;
+}
+.mn-a-shell {
+  --teal: #1F5C4C;
+  --teal-dark: #163F34;
+  --teal-soft: #E7F1EE;
+  --gold: #C9962E;
+  --danger: #B3413A;
+  --paper: #F6F7F8;
+  --paper-raised: #FFFFFF;
+  --line: #E1E4E6;
+  --text: #14201C;
+  --text-dim: #5B6663;
+  min-height: 100vh;
+}
+
+/* ---------- login screen ---------- */
+.mn-a-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(160deg, #16281F 0%, #1F5C4C 55%, #24705C 100%);
+}
+.mn-a-login-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--paper-raised);
+  border-radius: 18px;
+  padding: 32px 26px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+}
+.mn-a-login-mark {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  background: var(--teal);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 18px;
+  margin-bottom: 16px;
+}
+.mn-a-login-card h1 {
+  font-size: 19px;
+  font-weight: 800;
+  margin: 0 0 4px;
+  letter-spacing: -0.01em;
+}
+.mn-a-login-card p {
+  font-size: 13.5px;
+  color: var(--text-dim);
+  margin: 0 0 22px;
+}
+.mn-a-field { margin-bottom: 14px; }
+.mn-a-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+.mn-a-field input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  font-size: 15px;
+  font-family: inherit;
+  background: var(--paper);
+  outline: none;
+  transition: border-color .15s ease;
+}
+.mn-a-field input:focus { border-color: var(--teal); }
+.mn-a-btn {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: none;
+  background: var(--teal);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .15s ease, transform .1s ease;
+}
+.mn-a-btn:hover { background: var(--teal-dark); }
+.mn-a-btn:active { transform: scale(0.98); }
+.mn-a-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.mn-a-error {
+  background: #FBEAE9;
+  color: var(--danger);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  display: none;
+}
+.mn-a-error.mn-a-show { display: block; }
+
+/* ---------- dashboard shell ---------- */
+.mn-a-app { display: none; min-height: 100vh; }
+.mn-a-app.mn-a-show { display: block; }
+.mn-a-topbar {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--teal);
+  color: #fff;
+  padding: 14px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.mn-a-topbar-title { display: flex; align-items: center; gap: 10px; }
+.mn-a-topbar-title strong { font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; }
+.mn-a-topbar-title span { font-size: 11px; opacity: 0.75; display: block; }
+.mn-a-logout {
+  background: rgba(255,255,255,0.14);
+  border: none;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.mn-a-logout:hover { background: rgba(255,255,255,0.22); }
+
+.mn-a-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 10px 14px 0;
+  background: var(--paper-raised);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+.mn-a-tab {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-dim);
+  padding: 10px 14px;
+  cursor: pointer;
+  border-bottom: 2.5px solid transparent;
+  white-space: nowrap;
+}
+.mn-a-tab.mn-a-active { color: var(--teal-dark); border-bottom-color: var(--teal); }
+
+.mn-a-main { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
+.mn-a-panel { display: none; }
+.mn-a-panel.mn-a-active { display: block; }
+
+/* stat tiles */
+.mn-a-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.mn-a-stat {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+}
+.mn-a-stat-num { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.mn-a-stat-label { font-size: 12px; color: var(--text-dim); font-weight: 600; margin-top: 2px; }
+.mn-a-stat.mn-a-loading .mn-a-stat-num::after {
+  content: "…"; opacity: 0.4;
+}
+
+.mn-a-section-title {
+  font-size: 13px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--text-dim);
+  margin: 24px 0 10px;
+}
+.mn-a-section-title:first-child { margin-top: 0; }
+
+.mn-a-region-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.mn-a-region-row:last-child { border-bottom: none; }
+.mn-a-region-bar {
+  height: 6px; border-radius: 4px; background: var(--teal-soft);
+  margin-top: 6px; overflow: hidden;
+}
+.mn-a-region-bar-fill { height: 100%; background: var(--teal); border-radius: 4px; }
+.mn-a-region-name { font-weight: 700; }
+.mn-a-region-count { color: var(--text-dim); font-weight: 600; font-size: 13px; }
+
+/* broadcast composer */
+.mn-a-card {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+}
+.mn-a-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  font-size: 14.5px;
+  font-family: inherit;
+  background: var(--paper);
+  outline: none;
+  resize: vertical;
+  min-height: 90px;
+  transition: border-color .15s ease;
+}
+.mn-a-field textarea:focus { border-color: var(--teal); }
+.mn-a-char-count { text-align: right; font-size: 11.5px; color: var(--text-dim); margin-top: 4px; }
+.mn-a-preview {
+  border: 1.5px dashed var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  background: var(--teal-soft);
+}
+.mn-a-preview-label {
+  font-size: 11px; font-weight: 800; text-transform: uppercase;
+  color: var(--teal-dark); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.mn-a-preview-title { font-weight: 800; font-size: 14.5px; margin-bottom: 2px; }
+.mn-a-preview-body { font-size: 13.5px; color: var(--text); opacity: 0.85; }
+.mn-a-toast {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(10px);
+  background: var(--teal-dark); color: #fff;
+  padding: 12px 18px; border-radius: 10px;
+  font-size: 13.5px; font-weight: 700;
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+  z-index: 50;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+.mn-a-toast.mn-a-show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+.mn-a-toast.mn-a-err { background: var(--danger); }
+
+/* history */
+.mn-a-bcast {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.mn-a-bcast-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.mn-a-bcast-title { font-weight: 800; font-size: 14.5px; }
+.mn-a-bcast-body { font-size: 13.5px; color: var(--text-dim); margin-top: 3px; line-height: 1.4; }
+.mn-a-bcast-time { font-size: 11.5px; color: var(--text-dim); margin-top: 8px; }
+.mn-a-bcast-del {
+  border: none; background: transparent; color: var(--danger);
+  font-size: 12px; font-weight: 700; cursor: pointer; padding: 4px 6px;
+  flex-shrink: 0;
+}
+.mn-a-empty {
+  text-align: center; padding: 40px 20px; color: var(--text-dim); font-size: 13.5px;
+}
+.mn-a-spinner-row { text-align: center; padding: 24px; color: var(--text-dim); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="mn-a-shell">
+
+  <!-- ================= LOGIN ================= -->
+  <div class="mn-a-login" id="mnALogin">
+    <div class="mn-a-login-card">
+      <div class="mn-a-login-mark">M</div>
+      <h1>MENYA Admin</h1>
+      <p>Restricted area. Enter the admin password to continue.</p>
+      <div class="mn-a-error" id="mnALoginError">Incorrect password. Try again.</div>
+      <form id="mnALoginForm">
+        <div class="mn-a-field">
+          <label for="mnAPassword">Password</label>
+          <input type="password" id="mnAPassword" autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <button type="submit" class="mn-a-btn">Unlock dashboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= DASHBOARD ================= -->
+  <div class="mn-a-app" id="mnAApp">
+    <div class="mn-a-topbar">
+      <div class="mn-a-topbar-title">
+        <strong>MENYA Admin</strong>
+        <span>Broadcast &amp; stats console</span>
+      </div>
+      <button class="mn-a-logout" id="mnALogout">Log out</button>
+    </div>
+
+    <div class="mn-a-tabs">
+      <button class="mn-a-tab mn-a-active" data-tab="overview">Overview</button>
+      <button class="mn-a-tab" data-tab="broadcast">Send message</button>
+      <button class="mn-a-tab" data-tab="history">History</button>
+    </div>
+
+    <div class="mn-a-main">
+
+      <!-- ---- Overview ---- -->
+      <div class="mn-a-panel mn-a-active" id="mnAPanelOverview">
+        <div class="mn-a-section-title">Community</div>
+        <div class="mn-a-stats-grid">
+          <div class="mn-a-stat mn-a-loading" id="statUsers">
+            <div class="mn-a-stat-num">–</div>
+            <div class="mn-a-stat-label">Total users</div>
+          </div>
+          <div class="mn-a-stat mn-a-loading" id="statQuestions">
+            <div class="mn-a-stat-num">–</div>
+            <div class="mn-a-stat-label">Posts / questions</div>
+          </div>
+          <div class="mn-a-stat mn-a-loading" id="statAnswers">
+            <div class="mn-a-stat-num">–</div>
+            <div class="mn-a-stat-label">Answers</div>
+          </div>
+          <div class="mn-a-stat mn-a-loading" id="statBroadcasts">
+            <div class="mn-a-stat-num">–</div>
+            <div class="mn-a-stat-label">Broadcasts sent</div>
+          </div>
+        </div>
+
+        <div class="mn-a-section-title">Users by region</div>
+        <div class="mn-a-card" id="regionBreakdown">
+          <div class="mn-a-spinner-row">Loading…</div>
+        </div>
+      </div>
+
+      <!-- ---- Broadcast composer ---- -->
+      <div class="mn-a-panel" id="mnAPanelBroadcast">
+        <div class="mn-a-section-title">New broadcast</div>
+        <div class="mn-a-card">
+          <div class="mn-a-field">
+            <label for="bcTitle">Title</label>
+            <input type="text" id="bcTitle" maxlength="60" placeholder="e.g. MENYA is now on WhatsApp" />
+          </div>
+          <div class="mn-a-field">
+            <label for="bcBody">Message</label>
+            <textarea id="bcBody" maxlength="280" placeholder="Write what every user will see in their notifications…"></textarea>
+            <div class="mn-a-char-count"><span id="bcBodyCount">0</span>/280</div>
+          </div>
+          <div class="mn-a-field">
+            <label for="bcLink">Link (optional)</label>
+            <input type="text" id="bcLink" placeholder="https://…" />
+          </div>
+
+          <div class="mn-a-preview" id="bcPreview" style="display:none;">
+            <div class="mn-a-preview-label">Preview — how it appears in Notifications</div>
+            <div class="mn-a-preview-title" id="bcPreviewTitle"></div>
+            <div class="mn-a-preview-body" id="bcPreviewBody"></div>
+          </div>
+
+          <button class="mn-a-btn" id="bcSend">Send to all users</button>
+        </div>
+      </div>
+
+      <!-- ---- History ---- -->
+      <div class="mn-a-panel" id="mnAPanelHistory">
+        <div class="mn-a-section-title">Sent broadcasts</div>
+        <div id="historyList">
+          <div class="mn-a-spinner-row">Loading…</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="mn-a-toast" id="mnAToast"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, collection, addDoc, deleteDoc, doc, getDocs,
+  query, orderBy, limit, serverTimestamp, getCountFromServer, collectionGroup
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* Same Firebase project as MENYA (Hj.html) — this page only ever talks to
+   the "broadcasts" collection (which the main app already listens to live)
+   plus read-only counts on "users" / "questions" / answers for the stats
+   panel. It does NOT use Firebase Auth: access here is gated purely by the
+   password screen below and by keeping this file's URL unlisted. */
+const firebaseConfig = {
+  apiKey: "AIzaSyCNIsjSl60AlGmtmtC4H3uy5bQ_WCG2HV0",
+  authDomain: "poats-dd25a.firebaseapp.com",
+  projectId: "poats-dd25a",
+  storageBucket: "poats-dd25a.firebasestorage.app",
+  messagingSenderId: "804924221918",
+  appId: "1:804924221918:web:2aeed317da8773e3fbd54f",
+};
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+
+/* ---------------- auth gate (password only, no Firebase Auth) ---------------- */
+const ADMIN_PASSWORD = "adminmenya01";
+const SESSION_KEY = "mn_admin_session";
+
+const loginScreen = document.getElementById("mnALogin");
+const appScreen = document.getElementById("mnAApp");
+const loginForm = document.getElementById("mnALoginForm");
+const loginError = document.getElementById("mnALoginError");
+const passwordInput = document.getElementById("mnAPassword");
+const logoutBtn = document.getElementById("mnALogout");
+
+function showApp() {
+  loginScreen.style.display = "none";
+  appScreen.classList.add("mn-a-show");
+  loadOverviewStats();
+  loadHistory();
+}
+function showLogin() {
+  appScreen.classList.remove("mn-a-show");
+  loginScreen.style.display = "flex";
+  passwordInput.value = "";
+  setTimeout(() => passwordInput.focus(), 50);
+}
+
+if (sessionStorage.getItem(SESSION_KEY) === "1") {
+  showApp();
+} else {
+  showLogin();
+}
+
+loginForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (passwordInput.value === ADMIN_PASSWORD) {
+    sessionStorage.setItem(SESSION_KEY, "1");
+    loginError.classList.remove("mn-a-show");
+    showApp();
+  } else {
+    loginError.classList.add("mn-a-show");
+    passwordInput.value = "";
+    passwordInput.focus();
+  }
+});
+
+logoutBtn.addEventListener("click", () => {
+  sessionStorage.removeItem(SESSION_KEY);
+  showLogin();
+});
+
+/* ---------------- tabs ---------------- */
+document.querySelectorAll(".mn-a-tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".mn-a-tab").forEach((t) => t.classList.remove("mn-a-active"));
+    document.querySelectorAll(".mn-a-panel").forEach((p) => p.classList.remove("mn-a-active"));
+    tab.classList.add("mn-a-active");
+    const target = tab.dataset.tab;
+    document.getElementById(
+      target === "overview" ? "mnAPanelOverview" : target === "broadcast" ? "mnAPanelBroadcast" : "mnAPanelHistory"
+    ).classList.add("mn-a-active");
+    if (target === "history") loadHistory();
+    if (target === "overview") loadOverviewStats();
+  });
+});
+
+/* ---------------- toast ---------------- */
+let toastTimer = null;
+function toast(msg, isErr) {
+  const el = document.getElementById("mnAToast");
+  el.textContent = msg;
+  el.classList.toggle("mn-a-err", !!isErr);
+  el.classList.add("mn-a-show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("mn-a-show"), 2800);
+}
+
+/* ---------------- overview stats ---------------- */
+let statsLoaded = false;
+async function loadOverviewStats() {
+  if (statsLoaded) return;
+  statsLoaded = true;
+
+  setStat("statUsers", () => getCountFromServer(collection(db, "users")));
+  setStat("statQuestions", () => getCountFromServer(collection(db, "questions")));
+  setStat("statAnswers", () => getCountFromServer(collectionGroup(db, "answers")));
+  setStat("statBroadcasts", () => getCountFromServer(collection(db, "broadcasts")));
+
+  loadRegionBreakdown();
+}
+async function setStat(elId, countQueryFn) {
+  const el = document.getElementById(elId);
+  try {
+    const snap = await countQueryFn();
+    el.querySelector(".mn-a-stat-num").textContent = snap.data().count.toLocaleString();
+  } catch (e) {
+    console.error(elId, e);
+    el.querySelector(".mn-a-stat-num").textContent = "—";
+  } finally {
+    el.classList.remove("mn-a-loading");
+  }
+}
+
+async function loadRegionBreakdown() {
+  const box = document.getElementById("regionBreakdown");
+  try {
+    const snap = await getDocs(query(collection(db, "users"), limit(500)));
+    const counts = {};
+    snap.forEach((d) => {
+      const r = (d.data().region || d.data().place || "Unspecified").trim() || "Unspecified";
+      counts[r] = (counts[r] || 0) + 1;
+    });
+    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const max = entries.length ? entries[0][1] : 1;
+    if (!entries.length) {
+      box.innerHTML = '<div class="mn-a-empty">No user data yet.</div>';
+      return;
+    }
+    box.innerHTML = entries.map(([region, count]) => `
+      <div class="mn-a-region-row">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span class="mn-a-region-name">${escapeHtml(region)}</span>
+          <span class="mn-a-region-count">${count}</span>
+        </div>
+        <div class="mn-a-region-bar"><div class="mn-a-region-bar-fill" style="width:${(count / max) * 100}%;"></div></div>
+      </div>
+    `).join("");
+    if (snap.size >= 500) {
+      box.innerHTML += '<div class="mn-a-bcast-time" style="margin-top:8px;">Based on first 500 users.</div>';
+    }
+  } catch (e) {
+    console.error(e);
+    box.innerHTML = '<div class="mn-a-empty">Could not load region data.</div>';
+  }
+}
+
+/* ---------------- broadcast composer ---------------- */
+const bcTitle = document.getElementById("bcTitle");
+const bcBody = document.getElementById("bcBody");
+const bcLink = document.getElementById("bcLink");
+const bcBodyCount = document.getElementById("bcBodyCount");
+const bcPreview = document.getElementById("bcPreview");
+const bcPreviewTitle = document.getElementById("bcPreviewTitle");
+const bcPreviewBody = document.getElementById("bcPreviewBody");
+const bcSend = document.getElementById("bcSend");
+
+function updatePreview() {
+  const t = bcTitle.value.trim();
+  const b = bcBody.value.trim();
+  bcBodyCount.textContent = bcBody.value.length;
+  if (t || b) {
+    bcPreview.style.display = "block";
+    bcPreviewTitle.textContent = t || "MENYA";
+    bcPreviewBody.textContent = b;
+  } else {
+    bcPreview.style.display = "none";
+  }
+}
+bcTitle.addEventListener("input", updatePreview);
+bcBody.addEventListener("input", updatePreview);
+
+bcSend.addEventListener("click", async () => {
+  const title = bcTitle.value.trim();
+  const body = bcBody.value.trim();
+  const link = bcLink.value.trim();
+
+  if (!title || !body) {
+    toast("Add a title and a message first.", true);
+    return;
+  }
+  bcSend.disabled = true;
+  bcSend.textContent = "Sending…";
+  try {
+    await addDoc(collection(db, "broadcasts"), {
+      title,
+      body,
+      link: link || "",
+      createdAt: serverTimestamp(),
+    });
+    toast("Sent to all users ✓");
+    bcTitle.value = "";
+    bcBody.value = "";
+    bcLink.value = "";
+    updatePreview();
+    statsLoaded = false;
+    historyLoadedOnce = false;
+    loadOverviewStats();
+  } catch (e) {
+    console.error(e);
+    toast("Failed to send. Check Firestore rules / connection.", true);
+  } finally {
+    bcSend.disabled = false;
+    bcSend.textContent = "Send to all users";
+  }
+});
+
+/* ---------------- history ---------------- */
+let historyLoadedOnce = false;
+async function loadHistory() {
+  if (historyLoadedOnce) return;
+  historyLoadedOnce = true;
+  const list = document.getElementById("historyList");
+  try {
+    const snap = await getDocs(query(collection(db, "broadcasts"), orderBy("createdAt", "desc"), limit(50)));
+    if (snap.empty) {
+      list.innerHTML = '<div class="mn-a-empty">No broadcasts sent yet.</div>';
+      return;
+    }
+    list.innerHTML = "";
+    snap.forEach((d) => {
+      const b = d.data();
+      const time = b.createdAt && b.createdAt.toDate ? b.createdAt.toDate() : null;
+      const row = document.createElement("div");
+      row.className = "mn-a-bcast";
+      row.innerHTML = `
+        <div class="mn-a-bcast-top">
+          <div>
+            <div class="mn-a-bcast-title">${escapeHtml(b.title || "")}</div>
+            <div class="mn-a-bcast-body">${escapeHtml(b.body || "")}</div>
+          </div>
+          <button class="mn-a-bcast-del" data-id="${d.id}">Delete</button>
+        </div>
+        <div class="mn-a-bcast-time">${time ? formatTime(time) : "Sending…"}</div>
+      `;
+      list.appendChild(row);
+    });
+    list.querySelectorAll(".mn-a-bcast-del").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("Delete this broadcast? Users who haven't seen it yet won't receive it.")) return;
+        try {
+          await deleteDoc(doc(db, "broadcasts", btn.dataset.id));
+          btn.closest(".mn-a-bcast").remove();
+          statsLoaded = false;
+          loadOverviewStats();
+        } catch (e) {
+          console.error(e);
+          toast("Could not delete.", true);
+        }
+      });
+    });
+  } catch (e) {
+    console.error(e);
+    list.innerHTML = '<div class="mn-a-empty">Could not load history.</div>';
+  }
+}
+
+/* ---------------- helpers ---------------- */
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function formatTime(d) {
+  return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+</script>
+</body>
+</html>
