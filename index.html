@@ -66,7 +66,7 @@
 </script>
 <style>
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; background: #EEF0F2; }
+html, body { margin: 0; padding: 0; background: #EEF0F2; overflow-x: hidden; }
 body[data-theme="dark"] { background: #000000; }
 
 .mn-shell {
@@ -361,6 +361,14 @@ width: 100%; max-width: 480px; z-index: 100;
 .mn-badge-hot { background: var(--yellow-soft); color: var(--yellow-ink); }
 .mn-badge-unanswered { background: var(--red-soft); color: var(--red); }
 .mn-badge-new { background: var(--blue-soft); color: var(--blue); }
+.mn-linechart-area { opacity: 0; fill: var(--green); animation: mnAreaFade .8s ease .3s forwards; }
+.mn-linechart-path { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: mnLineDraw 1s ease forwards; }
+.mn-linechart-dot { fill: var(--paper); stroke: var(--green); stroke-width: 3; opacity: 0; transform-origin: center; animation: mnDotPop .35s ease forwards; animation-delay: var(--d, 0s); }
+.mn-linechart-val { font-size: 13px; font-weight: 800; fill: var(--ink); opacity: 0; animation: mnDotPop .35s ease forwards; animation-delay: var(--d, 0s); }
+.mn-linechart-label { font-size: 11px; fill: var(--ink-faint); font-weight: 600; }
+@keyframes mnLineDraw { to { stroke-dashoffset: 0; } }
+@keyframes mnAreaFade { to { opacity: .14; } }
+@keyframes mnDotPop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
 .mn-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; flex: 0 0 auto; }
 
 .mn-post-title { font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700; line-height: 1.5; margin: 1px 0 4px 0; letter-spacing: -0.01em; color: var(--ink); }
@@ -487,6 +495,8 @@ width: 100%; max-width: 480px; z-index: 100;
 }
 .mn-suggest-card-btn { display: block; width: 100%; margin-left: 0; text-align: center; padding: 6px 0; }
 
+
+
 /* ---------------- inputs ---------------- */
 .mn-field { margin-bottom: 14px; }
 .mn-field label { display: block; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 12.5px; color: var(--ink-soft); margin-bottom: 6px; }
@@ -578,6 +588,10 @@ width: 100%; max-width: 480px; z-index: 100;
 .mn-topics-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; }
 .mn-topic-chip { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 12px; color: var(--green); background: var(--green-soft); border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
 .mn-topics-empty { font-size: 12.5px; color: var(--ink-faint); }
+.mn-cstats { display: flex; gap: 10px; margin: 4px 0 16px 0; }
+.mn-cstat { flex: 1; background: var(--paper-line); border-radius: 12px; padding: 12px 10px; text-align: center; }
+.mn-cstat-num { font-size: 19px; font-weight: 800; color: var(--ink); font-family: 'Inter', sans-serif; }
+.mn-cstat-label { font-size: 11px; color: var(--ink-faint); font-weight: 600; margin-top: 2px; }
 
 /* underline tabs — replaces the segmented pill control, reads as active/editorial rather than boxed */
 .mn-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--border); margin: 22px 0 2px 0; }
@@ -586,6 +600,12 @@ width: 100%; max-width: 480px; z-index: 100;
 .mn-tab-active { color: var(--ink); }
 .mn-tab-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink); border-radius: 2px; }
 .mn-hometabs { gap: 26px; margin: 0 0 4px 0; }
+.mn-segment { display: flex; background: var(--paper-line); border-radius: 10px; padding: 3px; gap: 2px; margin: 12px 0 16px 0; position: relative; }
+.mn-segment-btn { flex: 1; border: none; background: none; padding: 8px 0; font-size: 13px; font-weight: 700; color: var(--ink-faint); border-radius: 8px; cursor: pointer; position: relative; z-index: 1; transition: color .2s ease; }
+.mn-segment-btn-active { color: var(--ink); }
+.mn-segment-thumb { position: absolute; top: 3px; bottom: 3px; width: calc(33.333% - 2px); background: var(--paper); border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.12); transition: transform .25s cubic-bezier(.4,0,.2,1); z-index: 0; }
+.mn-leaderboard-list { transition: opacity .18s ease; }
+.mn-leaderboard-list-loading { opacity: 0; }
 
 /* ---------------- profile stats (Facebook-Insights-style) ---------------- */
 .mn-stats { padding-top: 14px; }
@@ -761,7 +781,32 @@ width: 100%; max-width: 480px; z-index: 100;
 .mn-pdf-card-btn { flex: 0 0 auto; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 12px; color: var(--blue); }
 
 /* ---------------- create: composer + link tab ---------------- */
-.mn-createtabs { margin: 14px 0 12px 0; }
+.mn-createtabs { margin: 14px 0 12px 0; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.mn-createtabs::-webkit-scrollbar { display: none; }
+.mn-createtabs .mn-tab { flex: 0 0 auto; white-space: nowrap; }
+.mn-createtabs { margin: 14px 0 12px 0; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.mn-createtabs::-webkit-scrollbar { display: none; }
+.mn-createtabs .mn-tab { flex: 0 0 auto; white-space: nowrap; }
+
+.mn-badges-cat { margin: 22px 0 6px 0; }
+.mn-stat-periodrow { display: flex; gap: 8px; margin: 10px 0 16px 0; }
+.mn-stat-pill { border: none; background: var(--paper-line); color: var(--ink-soft); font-weight: 600; font-size: 13px; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+.mn-stat-pill-active { background: var(--green-soft); color: var(--green); }
+.mn-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mn-stat-card { border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+.mn-stat-card-label { font-size: 12.5px; color: var(--ink-faint); font-weight: 600; margin-bottom: 8px; }
+.mn-stat-card-value { font-size: 22px; font-weight: 800; color: var(--ink); }
+.mn-badges-cat-title { font-size: 13px; font-weight: 700; color: var(--ink-soft); margin-bottom: 10px; }
+.mn-badges-row { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 10px 2px; scrollbar-width: none; }
+.mn-badges-row::-webkit-scrollbar { display: none; }
+.mn-badge { flex: 0 0 auto; width: 74px; display: flex; flex-direction: column; align-items: center; }
+.mn-badge-circle { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 3px 10px rgba(0,0,0,.18), inset 0 1px 1px rgba(255,255,255,.4); border: 2px solid rgba(255,255,255,.5); }
+.mn-badge-circle-locked { background: var(--paper-line) !important; box-shadow: none; border: 2px dashed var(--border); filter: grayscale(1); opacity: .55; }
+.mn-badge-name { font-size: 10.5px; font-weight: 700; color: var(--ink); margin-top: 6px; text-align: center; }
+.mn-badge-progress { font-size: 9.5px; color: var(--ink-faint); font-weight: 600; margin-top: 1px; }
+.mn-achv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 8px; margin: 6px 0 4px 0; }
+.mn-achv-item { display: flex; flex-direction: column; align-items: center; }
+.mn-achv-empty { text-align: center; padding: 28px 12px; color: var(--ink-faint); font-size: 13px; }
 .mn-compose-textarea {
   font-size: 17px; line-height: 1.55; padding: 4px 2px; min-height: 120px;
   background: transparent; border: none; border-radius: 0; overflow: hidden;
@@ -885,6 +930,7 @@ width: 100%; max-width: 480px; z-index: 100;
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) 8px; z-index: 20;
   box-shadow: 0 -10px 26px rgba(20,23,28,0.07);
 }
+.mn-nav { grid-template-columns: repeat(5, 1fr); }
 .mn-shell[data-screen="chat"] .mn-nav {
   display: none;
 }
@@ -905,6 +951,17 @@ width: 100%; max-width: 480px; z-index: 100;
 .mn-navbtn:active { transform: scale(0.92); }
 .mn-navbtn-active { color: var(--green); background: var(--green-soft); }
 .mn-navbtn-active svg { transform: scale(1.06); }
+.mn-navbtn > span:not(.mn-fab) { display: none; }
+.mn-navbtn { gap: 0; }
+.mn-navbtn svg { width: 26px; height: 26px; }
+.mn-navbtn-create { margin-top: 0; }
+.mn-navbtn-create .mn-fab {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--paper-line); color: var(--ink);
+  border: none; box-shadow: none;
+}
+.mn-navbtn-create.mn-navbtn-active .mn-fab,
+.mn-navbtn-create:hover .mn-fab { background: var(--border); }
 .mn-navbtn-create { color: var(--ink); margin-top: -20px; background: none !important; }
 .mn-fab {
   width: 46px; height: 46px; border-radius: 50%; background: var(--green); color: #fff;
@@ -915,14 +972,14 @@ width: 100%; max-width: 480px; z-index: 100;
 
 /* ---------------- toast ---------------- */
 .mn-toast {
-  position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+  position: fixed; top: calc(58px + env(safe-area-inset-top, 0px) + 10px); left: 50%; transform: translateX(-50%);
   display: flex; align-items: center; gap: 8px;
   background: var(--paper-raised); color: var(--ink); font-size: 13px; font-weight: 500;
   padding: 11px 16px; border-radius: 12px; border: 1px solid var(--border); box-shadow: var(--shadow-md);
-  z-index: 40; animation: mn-toast-in 0.22s cubic-bezier(.2,.8,.3,1.2); max-width: 88%; text-align: left;
+  z-index: 110; animation: mn-toast-in 0.22s cubic-bezier(.2,.8,.3,1.2); max-width: 88%; text-align: left;
 }
 .mn-toast svg { flex: 0 0 auto; color: var(--green); }
-@keyframes mn-toast-in { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes mn-toast-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .mn-toast-out { animation: mn-toast-out 0.18s ease forwards; }
 @keyframes mn-toast-out { to { opacity: 0; transform: translate(-50%, -8px); } }
 
@@ -942,7 +999,7 @@ width: 100%; max-width: 480px; z-index: 100;
 }
 .mn-plusone {
   position: absolute; left: 50%; top: -4px; transform: translate(-50%, 0);
-  font-family: 'Inter', sans-serif; font-weight: 800; font-size: 11.5px; color: var(--yellow-ink);
+  font-family: 'Inter', sans-serif; font-weight: 800; fognt-size: 11.5px; color: var(--yellow-ink);
   pointer-events: none; animation: mn-float-up .62s ease-out forwards; z-index: 3; white-space: nowrap;
 }
 .mn-count { display: inline-block; transition: color .2s ease, transform .2s ease; }
@@ -1220,6 +1277,125 @@ width: 100%; max-width: 480px; z-index: 100;
 .mn-option-row:hover { background: var(--paper-line); }
 .mn-option-row:active { transform: scale(0.99); }
 .mn-option-row-selected { background: var(--green-soft); color: var(--green); font-weight: 700; }
+  .mn-donate-sheet { text-align: center; position: relative; padding-top: 8px; }
+  .mn-donate-close {
+    position: absolute; top: 4px; right: 4px; width: 32px; height: 32px;
+    border-radius: 50%; border: none; background: var(--paper-line);
+    color: var(--ink-soft); font-size: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mn-donate-avatar-wrap { display: flex; justify-content: center; margin: 6px 0 12px 0; }
+  .mn-donate-avatar {
+    width: 76px; height: 76px; border-radius: 50%; overflow: hidden;
+    background: var(--green-soft); display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 28px; color: var(--green);
+    box-shadow: 0 0 0 8px var(--green-soft), 0 0 24px rgba(22,121,79,0.25);
+  }
+  .mn-donate-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .mn-donate-card {
+  margin: 16px 0 14px 0; padding: 14px 18px 12px 18px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--paper-raised);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+}
+  .mn-donate-secure {
+    display: flex; align-items: center; justify-content: flex-end; gap: 4px;
+    font-size: 11px; color: var(--green); font-weight: 600; margin-bottom: 8px;
+  }
+  .mn-donate-card-row { display: flex; align-items: center; gap: 12px; }
+  .mn-donate-network-logo { width: 44px; height: 44px; border-radius: 10px; object-fit: contain; flex-shrink: 0; }
+  .mn-donate-network-fallback {
+    width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+    background: var(--green-soft); color: var(--green); font-weight: 800; font-size: 12px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+  }
+  .mn-donate-card-info { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+  .mn-donate-number { font-family: 'Inter', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: 0.3px; color: var(--ink); }
+  .mn-donate-name { font-size: 11.5px; color: var(--ink-soft); white-space: normal; text-align: left; }
+  .mn-donate-copy-btn {
+  flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px;
+  border: 1px solid var(--border-strong); background: var(--paper);
+  color: var(--ink); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background-color .15s, transform .1s;
+}
+  .mn-donate-copy-btn:hover { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+  .mn-donate-copy-btn:active { transform: scale(0.92); }
+  .mn-donate-cta {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 8px 20px rgba(22,121,79,0.28);
+  }
+  .mn-donate-later { background: none; margin-top: 8px; color: var(--ink-soft); font-weight: 600; }
+.mn-donate-sheet { text-align: center; position: relative; padding-top: 0; overflow: hidden; }
+.mn-donate-close {
+  position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; z-index: 2;
+  border-radius: 50%; border: none; background: rgba(255,255,255,0.85);
+  color: var(--ink); font-size: 13px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.mn-donate-hero {
+  margin: -20px -20px 0 -20px; padding: 28px 20px 34px 20px;
+  background: radial-gradient(circle at 50% 0%, var(--green-soft) 0%, transparent 70%);
+  display: flex; justify-content: center;
+}
+.mn-donate-avatar {
+  position: relative; width: 72px; height: 72px; border-radius: 50%; overflow: hidden;
+  background: var(--paper-raised); display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 26px; color: var(--green);
+  box-shadow: 0 0 0 4px var(--paper-raised), 0 6px 18px rgba(22,121,79,0.22);
+}
+.mn-donate-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.mn-donate-verified {
+  position: absolute; bottom: -1px; right: -1px; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--green); color: #fff; font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px var(--paper-raised);
+}
+.mn-sheet-title { margin-top: -14px; }
+.mn-donate-card {
+  margin: 16px 0 14px 0; padding: 14px 14px 12px 14px; border-radius: 18px;
+  border: 1px solid var(--border); background: var(--paper-raised);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+}
+.mn-donate-secure {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  font-size: 10.5px; color: var(--green); font-weight: 700; letter-spacing: 0.2px;
+  white-space: nowrap; margin-bottom: 10px; text-transform: uppercase;
+}
+.mn-donate-card-row { display: flex; align-items: center; gap: 10px; }
+.mn-donate-network-logo { width: 40px; height: 40px; border-radius: 9px; object-fit: contain; flex-shrink: 0; background: #fff; padding: 3px; box-shadow: 0 0 0 1px var(--border); }
+.mn-donate-network-fallback {
+  width: 40px; height: 40px; border-radius: 9px; flex-shrink: 0;
+  background: var(--green-soft); color: var(--green); font-weight: 800; font-size: 11px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+}
+.mn-donate-card-info { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
+.mn-donate-number { font-family: 'Inter', sans-serif; font-weight: 800; font-size: 18px; letter-spacing: 0.2px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.mn-donate-name { font-size: 11px; color: var(--ink-soft); white-space: normal; text-align: left; line-height: 1.35; }
+.mn-donate-copy-btn {
+  flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid var(--border-strong); background: var(--paper);
+  color: var(--ink); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background-color .15s, transform .1s;
+}
+.mn-donate-copy-btn:hover { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+.mn-donate-copy-btn:active { transform: scale(0.92); }
+.mn-donate-cta {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  white-space: nowrap; font-size: 15px; padding: 14px 16px;
+  background: linear-gradient(180deg, var(--green) 0%, #0F5E3C 100%);
+  box-shadow: 0 8px 20px rgba(22,121,79,0.3);
+}
+.mn-donate-cta-heart { font-size: 14px; }
+.mn-donate-later { background: none; margin-top: 6px; color: var(--ink-soft); font-weight: 600; }
+.mn-donate-banner {
+  margin: 10px 12px; padding: 0; border: none; background: none;
+}
+mn-donate-simple {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  font-size: 14px; color: var(--ink); cursor: pointer; background: none;
+  border: none; padding: 0; text-align: left; font-family: inherit;
+}
+.mn-donate-simple-logo { width: 16px; height: 16px; border-radius: 4px; flex: 0 0 auto; object-fit: contain; }
+.mn-donate-simple-number { color: #1877F2; text-decoration: underline; font-weight: 600; }
 .mn-option-check { color: var(--green); display: flex; flex: 0 0 auto; }
 
 /* ---------------- desktop shell / sidebar ---------------- */
@@ -1488,7 +1664,7 @@ width: 100%; max-width: 480px; z-index: 100;
 
 /* ---------------- direct messages (mini messenger) ---------------- */
 .mn-messages-btn { position: relative; }
-.mn-msg-header-title { font-size: 15px; font-weight: 700; }
+.mn-msg-header-title { font-size: 14px; font-weight: 600; color: var(--ink); }
 .mn-msg-search { margin: 2px 0 14px 0; }
 .mn-newchat-btn {
   display: flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 14px;
@@ -1510,7 +1686,7 @@ width: 100%; max-width: 480px; z-index: 100;
   width: 60px; border: none; background: none; padding: 0; cursor: pointer;
 }
 .mn-msg-story-avatar-wrap { position: relative; flex: 0 0 auto; }
-.mn-msg-story-avatar-wrap .mn-avatar { width: 56px; height: 56px; }
+.mn-msg-story-avatar-wrap .mn-avatar { width: 56px; height: 44px; }
 .mn-msg-story-name {
   font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 500; color: var(--ink-soft);
   max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -1524,31 +1700,35 @@ width: 100%; max-width: 480px; z-index: 100;
 .mn-msg-tabs { display: flex; align-items: center; gap: 6px; margin: 0 0 8px 0; overflow-x: auto; scrollbar-width: none; }
 .mn-msg-tabs::-webkit-scrollbar { display: none; }
 .mn-msg-tab {
-  flex: 0 0 auto; border: none; background: none; padding: 8px 14px; border-radius: 999px;
-  font-family: 'Inter', sans-serif; font-weight: 700; font-size: 13.5px; color: var(--ink-soft);
+  flex: 0 0 auto; border: 1px solid var(--border-strong); background: none; padding: 7px 18px; border-radius: 999px;
+  font-family: 'Inter', sans-serif; font-weight: 600; font-size: 14px; color: var(--ink);
   cursor: pointer; transition: background-color .15s, color .15s;
 }
 .mn-msg-tab:hover { background: var(--paper-line); }
-.mn-msg-tab-active { background: var(--blue-soft); color: var(--blue); }
+.mn-msg-tab-active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
 .mn-chat-list { display: flex; flex-direction: column; }
+.mn-chat-list .mn-chat-row:first-child { padding-top: 14px; }
 .mn-chat-row {
-  display: flex; align-items: center; gap: 12px; padding: 10px 4px;
-  border-bottom: 1px solid var(--paper-line); cursor: pointer; transition: background-color .15s ease;
+  display: flex; align-items: center; gap: 12px; padding: 14px 12px;
+  border-bottom: 1px solid var(--paper-line); cursor: pointer;
+  transition: background-color .15s ease, transform .1s ease;
+  border-radius: 12px; margin: 0 -12px;
 }
+.mn-chat-row:active { transform: scale(0.99); }
 .mn-chat-list .mn-chat-row:last-child { border-bottom: none; }
 .mn-chat-row:hover { background: var(--paper-line); }
 .mn-chat-row:active { background: var(--border); }
 .mn-chat-row-unread { background: var(--paper-line); }
 .mn-chat-row-unread:hover { background: var(--border); }
 .mn-chat-row-avatar-wrap { position: relative; flex: 0 0 auto; }
-.mn-chat-row .mn-avatar { width: 56px; height: 56px; flex: 0 0 auto; }
+.mn-chat-row .mn-avatar { width: 52px; height: 52px; flex: 0 0 auto; box-shadow: 0 0 0 2px var(--paper); }
 .mn-chat-row-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .mn-chat-row-name { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 14.5px; color: var(--ink); }
-.mn-chat-row-time { font-size: 12.5px; color: var(--ink-faint); flex: 0 0 auto; white-space: nowrap; }
+.mn-chat-row-time { font-family: 'Inter', sans-serif; font-size: 12.5px; color: var(--ink-faint); flex: 0 0 auto; white-space: nowrap; }
 .mn-chat-row-bottom { display: flex; align-items: center; gap: 0; min-width: 0; }
 .mn-chat-row-preview {
-  font-size: 14px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis;
+  font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 400; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap; flex: 1 1 auto; min-width: 0;
 }
 .mn-chat-row-unread .mn-chat-row-preview,
@@ -1635,7 +1815,7 @@ width: 100%; max-width: 480px; z-index: 100;
 .mn-msg-iconbtn:active { transform: scale(0.94); }
 
 /* chat header (back button + other person's avatar/name, tap to view profile) */
-.mn-chat-header { gap: 10px; }
+.mn-chat-header { gap: 10px; box-shadow: 0 1px 0 var(--border); position: sticky; top: 0; z-index: 5; backdrop-filter: blur(8px); }
 .mn-chat-header .mn-avatar { width: 28px; height: 28px; font-size: 12px; flex: 0 0 auto; }
 
 /* chat thread — WhatsApp-style wallpaper + bubbles */
@@ -1679,18 +1859,31 @@ width: 100%; max-width: 480px; z-index: 100;
     radial-gradient(circle at 88% 85%, rgba(0,0,0,0.02) 0, rgba(0,0,0,0.02) 1.3px, transparent 1.3px);
   background-size: 140px 140px, 160px 160px, 130px 130px, 170px 170px;
 }
-.mn-chat-bubble-row { display: flex; justify-content: flex-start; padding: 1px 8px; }
+.mn-shell[data-screen="chat"] .mn-main { animation: mnChatIn .22s cubic-bezier(.32,.72,0,1); }
+@keyframes mnChatIn {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.mn-chat-bubble-row { display: flex; justify-content: flex-start; padding: 1px 10px; animation: mnBubbleIn .18s ease-out; }
+@keyframes mnBubbleIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 .mn-chat-bubble-row-mine { justify-content: flex-end; }
 .mn-chat-bubble {
-  max-width: 78%; padding: 6px 8px 7px 8px; margin: 2px 0; border-radius: 8px 8px 8px 2px;
-  background: var(--paper-raised); box-shadow: var(--shadow-sm);
+  max-width: 75%; padding: 6px 9px 8px 9px; margin: 2px 0; border-radius: 7.5px 7.5px 7.5px 2px;
+  background: var(--paper-raised); box-shadow: 0 1px 0.5px rgba(0,0,0,0.13);
 }
 .mn-chat-bubble-mine {
-  background: var(--green-soft); border-radius: 8px 8px 2px 8px;
+  background: #DCF8C6; border-radius: 7.5px 7.5px 2px 7.5px; box-shadow: 0 1px 0.5px rgba(0,0,0,0.13);
 }
-.mn-chat-bubble p { margin: 0; font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.55; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
+.mn-shell[data-theme="dark"] .mn-chat-bubble { background: #202C33; box-shadow: none; }
+.mn-shell[data-theme="dark"] .mn-chat-bubble-mine { background: #005C4B; box-shadow: none; }
+.mn-chat-bubble p { margin: 0; font-family: 'Inter', sans-serif; font-size: 14.2px; line-height: 19px; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
+.mn-shell[data-theme="dark"] .mn-chat-bubble p,
+.mn-shell[data-theme="dark"] .mn-chat-bubble-mine p { color: #E9EDEF; }
 .mn-chat-bubble-mine p { color: var(--ink); }
-.mn-chat-bubble-time { display: block; margin-top: 3px; font-size: 10.5px; color: var(--ink-faint); text-align: right; }
+.mn-chat-bubble-time { display: block; margin-top: 2px; font-size: 11px; color: var(--ink-faint); text-align: right; opacity: 0.75; letter-spacing: 0.01em; }
 .mn-chat-bubble-mine .mn-chat-bubble-time { color: var(--ink-faint); }
 /* swipe-to-reply */
 .mn-chat-bubble-row { position: relative; touch-action: pan-y; }
@@ -1786,6 +1979,7 @@ width: 100%; max-width: 480px; z-index: 100;
 .mn-media-preview-remove:hover { color: var(--red); background: var(--red-soft); }
 /* ---------------- Channels ---------------- */
 .mn-channels-screen { padding-bottom: 20px; }
+.mn-channels-screen { overflow-x: hidden; }
 .mn-channels-intro { padding: 16px 2px 6px 2px; }
 .mn-channels-intro-title { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 16px; margin: 0 0 4px 0; }
 .mn-channels-intro-sub { font-size: 13px; color: var(--ink-soft); margin: 0 0 14px 0; line-height: 1.5; }
@@ -1806,13 +2000,28 @@ width: 100%; max-width: 480px; z-index: 100;
 .mn-channel-verified { flex: 0 0 auto; display: inline-flex; }
 .mn-channel-row-sub { font-size: 12.5px; color: var(--ink-faint); margin-top: 2px; }
 .mn-channel-row-desc { font-size: 12.5px; color: var(--ink-soft); margin: 4px 0 0 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.mn-channel-owner-pill { flex: 0 0 auto; font-size: 11px; font-weight: 700; color: var(--ink-soft); background: var(--paper-line); border-radius: 999px; padding: 6px 11px; align-self: center; }
+.mn-channel-owner-pill { flex: 0 0 auto; font-size: 11px; font-weight: 700; color: var(--ink-soft); background: var(--paper-line); border-radius: 999px; padding: 6px 11px; align-self: center; border: none; }
+.mn-channel-earn-pill { color: var(--green); background: var(--paper-raised); border: 1px solid var(--green); cursor: pointer; }
 .mn-channel-row-avatarwrap { position: relative; flex: 0 0 auto; }
 .mn-channel-row-unreaddot {
   position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; border-radius: 50%;
   background: var(--green); box-shadow: 0 0 0 2px var(--paper-raised);
 }
 .mn-channel-row-unreadlabel { color: var(--green); font-weight: 700; margin-left: 3px; }
+.mn-challenge-icon { width: 52px; height: 52px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.mn-challenge-qcard { border: none; border-radius: 0; padding: 16px 0; margin-bottom: 0; background: none; border-bottom: 1px solid var(--border); }
+.mn-challenge-qcard:last-of-type { border-bottom: none; padding-bottom: 4px; }
+.mn-challenge-qhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-weight: 700; font-size: 13.5px; }
+.mn-challenge-qnum { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--green-soft); color: var(--green); font-size: 11px; font-weight: 800; margin-right: 6px; }
+.mn-challenge-opt-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.mn-challenge-opt-row input[type="radio"] { accent-color: var(--green); width: 18px; height: 18px; flex: 0 0 auto; }
+.mn-challenge-opt-remove { background: none; border: none; color: var(--ink-faint); font-size: 15px; cursor: pointer; flex: 0 0 auto; padding: 4px; }
+.mn-challenge-addopt-btn { background: none; border: none; color: var(--green); font-weight: 600; font-size: 12.5px; padding: 6px 0 0 26px; cursor: pointer; }
+.mn-challenge-cover-picker { width: 100%; height: 120px; border-radius: 12px; background: var(--paper-line); display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 8px; color: var(--ink-faint); }
+.mn-challenge-cover-picker img { width: 100%; height: 100%; object-fit: cover; }
+.mn-challenge-limit-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.mn-challenge-limit-row label { font-size: 12px; color: var(--ink-soft); font-weight: 600; flex: 0 0 auto; }
+.mn-challenge-limit-row input { width: 76px; flex: 0 0 auto; }
 .mn-empty-channel-icon { color: var(--ink-faint); margin-bottom: 10px; display: flex; justify-content: center; }
 
 /* ---- WhatsApp-style "Explore channels" shelves (sections with "See all") ---- */
@@ -2015,6 +2224,30 @@ width: 100%; max-width: 480px; z-index: 100;
 .mn-poll-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--green-soft); z-index: 0; transition: width .3s ease; }
 .mn-poll-option-voted { cursor: default; }
 .mn-poll-total { font-size: 11.5px; color: var(--ink-faint); margin: 2px 0 0 2px; }
+.mn-challenge-shelf-title { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 15.5px; color: var(--ink); padding: 16px 2px 10px 2px; display: block; }
+.mn-challenge-cardrow { display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 10px 2px; scrollbar-width: none; }
+.mn-challenge-cardrow::-webkit-scrollbar { display: none; }
+.mn-challenge-card { position: relative; flex: 0 0 auto; width: 168px; height: 190px; border-radius: 16px; overflow: hidden; cursor: pointer; background: var(--green); color: #fff; display: flex; flex-direction: column; justify-content: flex-end; }
+.mn-challenge-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mn-challenge-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.72) 100%); }
+.mn-challenge-card-body { position: relative; z-index: 1; padding: 12px; }
+.mn-challenge-card-title { font-size: 14px; font-weight: 700; line-height: 1.25; margin-bottom: 6px; }
+.mn-challenge-card-meta { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; opacity: .92; }
+.mn-challenge-outline-btn { border: 1.5px solid var(--border); background: none; color: var(--ink); font-weight: 700; font-size: 12.5px; padding: 7px 16px; border-radius: 999px; cursor: pointer; flex: 0 0 auto; }
+.mn-challenge-play-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.mn-challenge-play-progress { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+.mn-challenge-play-timer { font-size: 12.5px; font-weight: 800; color: var(--green); }
+.mn-challenge-play-timer-low { color: var(--red); }
+.mn-challenge-play-bar { height: 4px; border-radius: 2px; background: var(--paper-line); overflow: hidden; margin-bottom: 18px; }
+.mn-challenge-play-bar-fill { height: 100%; background: var(--green); transition: width .25s ease; }
+.mn-challenge-play-qtext { font-size: 17px; font-weight: 700; margin: 4px 0 18px 0; line-height: 1.4; }
+.mn-challenge-play-opt { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--paper-line); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; margin-bottom: 10px; }
+.mn-challenge-play-opt:disabled { cursor: default; }
+.mn-challenge-play-opt-correct { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+.mn-challenge-play-opt-wrong { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+.mn-challenge-result { text-align: center; padding: 30px 10px 10px 10px; }
+.mn-challenge-result-score { font-size: 42px; font-weight: 800; color: var(--green); margin-bottom: 4px; }
+.mn-challenge-result-sub { font-size: 13.5px; color: var(--ink-soft); margin-bottom: 24px; }
 </style>
 </head>
 <body>
@@ -2053,7 +2286,7 @@ import {
 import {
   getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, collectionGroup, addDoc,
   query, orderBy, onSnapshot, serverTimestamp, increment, arrayUnion, arrayRemove,
-  where, getDocs, limit, startAfter
+  where, getDocs, limit, startAfter, getCountFromServer, Timestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   getAnalytics, logEvent, isSupported as analyticsIsSupported, setUserId
@@ -2321,6 +2554,10 @@ let state = {
   myQuestionsLoaded: false,
   myAnswers: [],
   myAnswersLoaded: false,
+  challenges: [],
+  challengesTab: "explore",
+  challengeCreateOpen: false,
+  challengeForm: { title: "", coverUrl: "", totalTimeLimit: "", questions: [{ text: "", options: ["", ""], correct: 0, timeLimit: "", points: 1 }] },
   topContributors: [],
   topAnswers: [],
   nearbyUsers: [],       // other users who share the logged-in user's sign-up region — powers
@@ -2388,7 +2625,7 @@ let state = {
   channels: [],            // discover list, loaded lazily
   channelsLoaded: false,
 
-  channelsTab: "discover", // 'discover' | 'mine'
+  channelsTab: "discover", // 'discover' | 'mine' | 'myearn'
   channelsSearch: "",
   channelsSection: null,   // when set (category name, or "__explore__"), shows the "See all" drill-in list
   channelsFrom: "home",    // screen to return to when backing out of the Channels list
@@ -2413,6 +2650,10 @@ let state = {
   channelUnreadCutoff: 0,   // millis: posts newer than this were unread when the channel was opened this visit
   channelLiveNewIds: [],    // post ids that streamed in AFTER this open — powers the live "N new" pill
   channelFeedFilter: "unread", // 'unread' | 'all' — which tab is active inside an open channel
+  donationSetupOpen: false,   // is the "set up donation" form open (MyEarn)
+  donationSetupBusy: false,
+  donationSetupForm: { network: "MTN", phone: "", name: "" },
+  donationPopupChannel: null, // channel object currently shown in the subscriber donation popup
 };
 let toastTimer = null;
 // ---------------- browser history / back button ----------------
@@ -2451,6 +2692,8 @@ function pushNav() {
 let authModalWasOpen = false;
 let shareModalWasOpen = false;
 let regionPickerWasOpen = false;
+let donationSetupWasOpen = false;
+let donationPopupWasOpen = false;
 let signOutModalWasOpen = false;
 // True only while submitSignUp()/submitSignIn() is running its own sign-up/sign-in sequence.
 // Firebase's onAuthStateChanged listener below ALSO fires the instant a user becomes signed
@@ -3695,6 +3938,58 @@ function appendLoadedQuestions() {
   }
   observeFeedSentinel();
 }
+// Finds the id of the post sitting at the halfway point of the channel's
+// current *unread* list — same cutoff logic used to build the Unread tab
+// in renderChannelDetail(). Returns null if there's nothing to anchor to yet.
+function getHalfwayPostId(channel) {
+  const allPosts = state.channelPosts || [];
+  const cutoff = state.channelUnreadCutoff || 0;
+  const unreadPosts = allPosts.filter((p) => notifSortMillis(p.createdAt) > cutoff);
+  const list = unreadPosts.length ? unreadPosts : allPosts;
+  if (!list.length) return null;
+  return list[Math.floor(list.length / 2)].id;
+}
+let donationPopupArmed = false;
+let donationWatchChannelId = null;   // which channel already has an observer attached this visit
+let donationHalfwayObserver = null;  // the IntersectionObserver watching the halfway post
+async function armDonationScrollWatch(channel) {
+  if (!channel || !channel.donationPhone) return;               // owner hasn't set up donations
+  if (state.user && channel.ownerId === state.user.uid) return; // owners don't see their own popup
+  if (donationWatchChannelId === channel.id) return;             // already attached this visit
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  if (state.user) {
+    const seenMap = (state.profile && state.profile.donationSeen) || {};
+    if (seenMap[channel.id] === today) { donationWatchChannelId = channel.id; return; }
+  } else {
+    if (sessionStorage.getItem("mn_donate_seen_" + channel.id)) { donationWatchChannelId = channel.id; return; }
+  }
+
+  const targetId = getHalfwayPostId(channel);
+  if (!targetId) return;
+  const targetEl = document.getElementById("cp-" + targetId);
+  if (!targetEl) return;
+
+  donationWatchChannelId = channel.id;
+  if (donationHalfwayObserver) donationHalfwayObserver.disconnect();
+  donationHalfwayObserver = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    donationHalfwayObserver.disconnect();
+    donationHalfwayObserver = null;
+
+    if (state.user) {
+      updateDoc(doc(db, "users", state.user.uid), { ["donationSeen." + channel.id]: today })
+        .catch((e) => console.error("donationSeen write failed", e));
+      state.profile = state.profile || {};
+      state.profile.donationSeen = { ...(state.profile.donationSeen || {}), [channel.id]: today };
+    } else {
+      sessionStorage.setItem("mn_donate_seen_" + channel.id, "1");
+    }
+    setState({ donationPopupChannel: channel });
+  }, { root: document.querySelector(".mn-main"), threshold: 0.5 });
+  donationHalfwayObserver.observe(targetEl);
+}
 
 // Watches the sentinel element rendered at the bottom of the home feed and
 // calls loadMoreQuestions() once it scrolls into view — this is what drives
@@ -3707,6 +4002,30 @@ function observeFeedSentinel() {
     if (entries[0].isIntersecting) loadMoreQuestions();
   }, { rootMargin: "600px" }); // start fetching before the user actually hits bottom
   feedSentinelObserver.observe(sentinel);
+}
+// ---------------- impression-based view counting ----------------
+// Counts a "view" as soon as a post sits meaningfully in the viewport
+// while scrolling the feed — not only when the user taps to open it.
+// trackViewOnce() (defined near openDetail) already dedupes per session,
+// so a later click on a post already seen in-feed won't double count.
+let feedViewObserver = null;
+function observeFeedViews() {
+  if (feedViewObserver) feedViewObserver.disconnect();
+  feedViewObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const id = entry.target.id.replace(/^q-/, "");
+      if (!id) return;
+      if (entry.isIntersecting) {
+        // require the post to stay visible for 1s (not just flash past)
+        entry.target.dataset.viewTimer = setTimeout(() => {
+          trackViewOnce(id);
+        }, 1000);
+      } else {
+        clearTimeout(entry.target.dataset.viewTimer);
+      }
+    });
+  }, { threshold: 0.6 }); // 60% of the post must be on-screen
+  document.querySelectorAll(".mn-post[id^='q-']").forEach((el) => feedViewObserver.observe(el));
 }
 
 // ---------------- right panel: best contributors + trending ----------------
@@ -3797,6 +4116,7 @@ function selectScreen(screen) {
   if (screen === "home" && state.screen !== "home") { refreshForYouOrder(); refreshReelsOrder(); resetCommittedFeed(); }
   if (screen === "profile" && state.user && !state.myQuestionsLoaded) loadMyQuestions();
   if (screen === "discover") { loadTopContributors(); loadTopAnswers(); loadNearbyUsers(); }
+  if (screen === "challenges") loadChallengesList();
   trackEvent("screen_view", { screen_name: screen });
   window.scrollTo(0, 0);
   setState({ screen });
@@ -4108,6 +4428,14 @@ async function loadChannelsList(force) {
   state.channelsLoaded = true;
   render();
 }
+async function purgeOldChannelPosts(channelId) {
+  const cutoff = Timestamp.fromMillis(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const oldQ = query(collection(db, "channels", channelId, "posts"), where("createdAt", "<", cutoff));
+  const snap = await getDocs(oldQ);
+  if (snap.empty) return;
+  await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+  await updateDoc(doc(db, "channels", channelId), { postsCount: increment(-snap.size) });
+}
 function openChannelsScreen() {
   trackEvent("screen_view", { screen_name: "channels" });
   setState({ channelsFrom: (state.screen === "channels" || state.screen === "channelDetail" || state.screen === "channelPostDetail") ? state.channelsFrom : state.screen, screen: "channels" });
@@ -4116,7 +4444,7 @@ function openChannelsScreen() {
 }
 function closeChannelsScreen() { if (!suppressNav) { history.back(); return; } setState({ screen: state.channelsFrom || "home" }); }
 function setChannelsTab(tab) {
-  if (tab === "mine" && !state.user) { setState({ pendingScreen: "channels", authModal: "signin" }); return; }
+  if ((tab === "mine" || tab === "myearn") && !state.user) { setState({ pendingScreen: "channels", authModal: "signin" }); return; }
   setState({ channelsTab: tab, channelsSection: null });
 }
 function setChannelsSearch(v) {
@@ -4133,6 +4461,8 @@ function filteredChannels() {
   let list = state.channels || [];
   if (state.channelsTab === "mine") {
     list = list.filter((c) => isOwnChannel(c) || isSubscribedChannel(c));
+  } else if (state.channelsTab === "myearn") {
+    list = list.filter((c) => isOwnChannel(c));
   } else {
     list = list.filter((c) => !isOwnChannel(c) && !isSubscribedChannel(c));
   }
@@ -4176,6 +4506,8 @@ function openChannel(channelId, ev) {
   if (ev) ev.stopPropagation();
   if (!channelId) return;
   detachChannelListeners();
+  donationWatchChannelId = null; // reset so the halfway watch re-arms fresh for this visit
+  if (donationHalfwayObserver) { donationHalfwayObserver.disconnect(); donationHalfwayObserver = null; }
   trackEvent("screen_view", { screen_name: "channel_detail", item_id: channelId });
   // Snapshot "what's unread" as of the moment the channel is opened, BEFORE
   // marking it read below. This cutoff stays fixed for the rest of this
@@ -4211,6 +4543,7 @@ channelPostsUnsub = onSnapshot(pq, (snap) => {
   // This visit itself becomes the new baseline: whatever arrives after this
   // point is "unread" again only on the *next* open.
   markChannelReadNow(channelId);
+  purgeOldChannelPosts(channelId).catch((e) => console.error("purgeOldChannelPosts failed", e));
   pushNav();
 }
 function setChannelFeedFilter(mode) { setState({ channelFeedFilter: mode === "all" ? "all" : "unread" }); }
@@ -4224,7 +4557,97 @@ function shareChannel(channelId, name, ev) {
   if (ev) ev.stopPropagation();
   setState({ shareModal: { id: "c_" + channelId, title: name, kind: "channel" } });
 }
+function bindLongPress(el, callback, ms = 500) {
+  let timer = null;
+  const start = (e) => { timer = setTimeout(() => callback(e), ms); };
+  const cancel = () => { if (timer) clearTimeout(timer); };
+  el.addEventListener("touchstart", start, { passive: true });
+  el.addEventListener("touchend", cancel);
+  el.addEventListener("touchmove", cancel);
+  el.addEventListener("mousedown", start);
+  el.addEventListener("mouseup", cancel);
+  el.addEventListener("mouseleave", cancel);
+}
+function bindChallengeLongPress() {
+  document.querySelectorAll("[data-challenge-id]").forEach((el) => {
+    if (el._longPressBound) return;
+    el._longPressBound = true;
+    bindLongPress(el, () => {
+      hapticTap && hapticTap(9);
+      shareChallenge(el.dataset.challengeId, el.dataset.challengeTitle);
+    });
+  });
+}
 
+function shareChallenge(challengeId, title, ev) {
+  if (ev) ev.stopPropagation();
+  setState({ shareModal: { id: "ch_" + challengeId, title, kind: "challenge" } });
+}
+function openDonationSetupById(channelId) {
+  const channel = (state.channels || []).find((x) => x.id === channelId);
+  openDonationSetup(channel);
+}
+function openDonationSetup(channel) {
+  if (!state.user || !channel || channel.ownerId !== state.user.uid) return;
+  state.donationSetupChannelId = channel.id; // remember which channel, even if opened from the list
+  setState({
+    donationSetupOpen: true,
+    donationSetupForm: {
+      network: channel.donationNetwork || "MTN",
+      phone: channel.donationPhone || "",
+      name: channel.donationName || state.user.displayName || "",
+    },
+  });
+}
+function openChannelAvatarEdit() {
+  if (!state.activeChannel) return;
+  setState({ channelAvatarEditOpen: true, channelAvatarEditUrl: state.activeChannel.avatarUrl || "" });
+}
+function closeChannelAvatarEdit() { setState({ channelAvatarEditOpen: false }); }
+function setChannelAvatarEditUrl(v) { state.channelAvatarEditUrl = v.trim(); render(); }
+async function saveChannelAvatarEdit() {
+  const url = state.channelAvatarEditUrl;
+  if (!isCatboxUrl(url)) { showToast("Paste a direct catbox.moe file link (ends in .jpg/.png/etc)."); return; }
+  await updateDoc(doc(db, "channels", state.activeChannel.id), { avatarUrl: url });
+  state.activeChannel.avatarUrl = url;
+  (state.channels || []).forEach((ch) => { if (ch.id === state.activeChannel.id) ch.avatarUrl = url; });
+  setState({ channelAvatarEditOpen: false });
+  showToast("Channel photo updated.");
+}
+function closeDonationSetup() { setState({ donationSetupOpen: false }); }
+function setDonationField(field, value) {
+  state.donationSetupForm[field] = value;
+  refreshDonationSaveBtn();
+}
+// Live-enable/disable Save button without a full re-render, so the phone/name
+// inputs never lose focus (and the keyboard never closes) while typing.
+function refreshDonationSaveBtn() {
+  const btn = document.querySelector(".mn-sheet .mn-postbtn");
+  if (btn) btn.disabled = !(state.donationSetupForm.phone.trim() && state.donationSetupForm.name.trim());
+}
+async function saveDonationSetup() {
+  const c = state.activeChannel && state.activeChannel.id === state.donationSetupChannelId
+    ? state.activeChannel
+    : (state.channels || []).find((x) => x.id === state.donationSetupChannelId);
+  if (!c || state.donationSetupBusy) return;
+  const { network, phone, name } = state.donationSetupForm;
+  if (!phone.trim() || !name.trim()) { showToast("Add a phone number and name", "error"); return; }
+  state.donationSetupBusy = true; render();
+  try {
+    await updateDoc(doc(db, "channels", c.id), {
+      donationNetwork: network, donationPhone: phone.trim(), donationName: name.trim(),
+    });
+    c.donationNetwork = network; c.donationPhone = phone.trim(); c.donationName = name.trim();
+    showToast("Donation details saved");
+    setState({ donationSetupOpen: false, donationSetupBusy: false });
+  } catch (e) { console.error(e); state.donationSetupBusy = false; showToast("Couldn't save, try again", "error"); render(); }
+}
+function donationLinkFor(channelId) {
+  return location.origin + location.pathname + "?c=" + channelId + "&donate=1";
+}
+function copyDonationLink(channelId) {
+  navigator.clipboard.writeText(donationLinkFor(channelId)).then(() => showToast("Donation link copied!"));
+}
 // -- Subscribe / unsubscribe: same arrayUnion/arrayRemove + increment pattern as upvoteQuestion() --
 async function toggleSubscribeChannel(channelId, ev) {
   if (ev) ev.stopPropagation();
@@ -4549,7 +4972,25 @@ async function maybeOpenSharedChannel() {
     if (snap.exists()) openChannel(cid);
   } catch (e) { console.error(e); }
 }
-
+let sharedChallengeOpened = false;
+async function maybeOpenSharedChallenge() {
+  if (sharedChallengeOpened) return;
+  const params = new URLSearchParams(location.search);
+  const chid = params.get("ch");
+  if (!chid) return;
+  sharedChallengeOpened = true;
+  try {
+    const snap = await getDoc(doc(db, "challenges", chid));
+    if (snap.exists()) {
+      const challenge = { id: snap.id, ...snap.data() };
+      state.challenges = state.challenges || [];
+      if (!state.challenges.find((c) => c.id === challenge.id)) state.challenges.unshift(challenge);
+      selectScreen("challenges");
+      if (!state.user) { setState({ pendingScreen: "challenges", authModal: "signin" }); return; }
+      openChallengePlay(challenge.id);
+    }
+  } catch (e) { console.error(e); }
+}
 // ---------------- direct messages (mini messenger) ----------------
 // chatId is deterministic — the two participants' uids, sorted, joined with
 // "_" — so both sides always land on the same conversation doc without a
@@ -4746,7 +5187,12 @@ function closeMessageMediaPicker() {
 function isCatboxUrl(url) {
   try {
     const u = new URL(url);
-    return u.protocol === "https:" && /(^|\.)catbox\.moe$/i.test(u.hostname);
+    if (u.protocol !== "https:" || !/(^|\.)catbox\.moe$/i.test(u.hostname)) return false;
+    // catbox.moe/c/xxxx album/share pages are HTML, not images — only a direct
+    // file link (files.catbox.moe/xxxx.jpg) actually renders in an <img>. Require
+    // a real file extension so a pasted page link is rejected here instead of
+    // silently saving a photo that never displays.
+    return /\.[a-z0-9]{2,5}$/i.test(u.pathname);
   } catch (e) { return false; }
 }
 // Guesses image / video / audio from the file extension in a catbox.moe URL.
@@ -5237,6 +5683,8 @@ function shareHookLine(kind, title, forwardSnippet) {
     ? `👀 Come discover ${title} on MENYA — ask, share, and learn together.`
     : kind === "channel"
     ? `📢 Join the "${title}" channel on MENYA to get their updates.`
+    : kind === "challenge"
+    ? `🧠 Think you can beat "${title}"? Play it on MENYA.`
     : `🔥 Come discover "${title}" on MENYA — ask, share, and learn together.`;
 }
 function shareTo(platform) {
@@ -5244,10 +5692,13 @@ function shareTo(platform) {
   const { id, title, kind, forwardSnippet } = state.shareModal;
   const isProfile = kind === "profile";
   const isChannel = kind === "channel";
+  const isChallenge = kind === "challenge";
   const url = isProfile
     ? location.origin + location.pathname + "?u=" + id.replace(/^u_/, "")
     : isChannel
     ? location.origin + location.pathname + "?c=" + id.replace(/^c_/, "")
+    : isChallenge
+    ? location.origin + location.pathname + "?ch=" + id.replace(/^ch_/, "")
     : location.origin + location.pathname + "?q=" + id;
   const hookLine = shareHookLine(kind, title, forwardSnippet);
   const shareMessage = hookLine + "\n" + url;
@@ -5457,6 +5908,9 @@ async function saveProfile() {
   setState({ profileEdit: false });
   showToast("Your profile has been updated.");
 }
+function iconChannelMark() {
+  return `<svg viewBox="0 0 24 24" fill="currentColor" width="55%" height="55%"><path d="M4 4h16v4H4zM4 10h16v4H4zM4 16h10v4H4z"/></svg>`;
+}
 
 // ---------------- render: small pieces ----------------
 function iconPersonSilhouette() {
@@ -5485,29 +5939,29 @@ function avatarImgError(el) {
 }
 function avatarHtml(name, uid, knownPhoto) {
   const label = `${escapeHtml(name || "User")} avatar`;
+  const isChannel = uid && uid.startsWith("chan_");
   let photo = "";
-  if (typeof knownPhoto === "string") {
-    // A fresh value straight from the object we're rendering (a post's
-    // authorPhoto, a user doc's photoURL, ...) is always more current than
-    // anything sitting in the cache — trust it, and use it to self-heal the
-    // cache so any other avatar for this same person (which only has the
-    // uid to go on) picks up the fix too on its next render.
+  if (typeof knownPhoto === "string" && isChannel) {
+    // Channel avatarUrl is always read live from the channel doc — trust it.
     photo = knownPhoto;
-    if (uid) state.photoCache[uid] = knownPhoto;
+    state.photoCache[uid] = knownPhoto;
+  } else if (uid && Object.prototype.hasOwnProperty.call(state.photoCache, uid)) {
+    // We already know this person's CURRENT photo (from a live fetch, or
+    // set on save) — that's always fresher than a photo snapshotted onto
+    // an old post/comment/reply, so it wins.
+    photo = state.photoCache[uid] || "";
+  } else if (typeof knownPhoto === "string") {
+    // No cached value yet: show the snapshot immediately (no blank flash),
+    // but don't record it as fact — fetch live so it self-corrects.
+    photo = knownPhoto;
+    if (uid) ensurePhotoCached(uid);
   } else if (uid) {
-    if (Object.prototype.hasOwnProperty.call(state.photoCache, uid)) {
-      photo = state.photoCache[uid] || "";
-    } else {
-      ensurePhotoCached(uid);
-    }
+    ensurePhotoCached(uid);
   }
-  // Re-normalize to a small thumbnail at render time too — this is what
-  // makes the fix apply to photos already saved in Firestore before this
-  // change, without anyone needing to re-save their profile photo.
   if (photo) photo = normalizeWikimediaUrl(photo, 240);
   const inner = photo
     ? `<img class="mn-avatar-img" src="${escapeHtml(photo)}" alt="" loading="lazy" onerror="avatarImgError(this)" />`
-    : (uid && uid.startsWith("chan_")) ? iconMegaphone() : iconPersonSilhouette();
+    : (uid && uid.startsWith("chan_")) ? `<img class="mn-avatar-img" src="favicon.png" alt="MENYA" />` : iconPersonSilhouette();
   return `<div class="mn-avatar" role="img" aria-label="${label}">${inner}</div>`;
 }
 function iconShare() { return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5 15.4 6.5M8.6 13.5l6.8 4" stroke-linecap="round"/></svg>`; }
@@ -6423,6 +6877,7 @@ function suggestModuleHtml() {
     </div>
   `;
 }
+
 // Splices the suggestion module into the post list Facebook-style: a few
 // posts in (so it doesn't shove content below the fold), not at the very top.
 // Left as a single insertion — repeating it every N posts (Facebook's usual
@@ -6436,6 +6891,7 @@ function feedListHtml(list) {
   const inserts = [];
   if (module) inserts.push({ at: Math.min(4, originalLength), html: module });
   if (reels) inserts.push({ at: Math.min(Math.floor(originalLength / 2), originalLength), html: reels });
+
   // Insert highest index first so an earlier splice doesn't shift a later target position.
   inserts.sort((a, b) => b.at - a.at).forEach((ins) => cards.splice(ins.at, 0, ins.html));
   return `<div class="mn-feed">${cards.join("")}</div>`;
@@ -6556,6 +7012,36 @@ function postRailHtml(title, icon, posts) {
     </section>
   `;
 }
+function popularChallenges(list) {
+  return [...list].sort((a, b) => (b.attemptedBy || []).length - (a.attemptedBy || []).length).slice(0, 6);
+}
+function challengeCardHtml(c) {
+  const n = (c.attemptedBy || []).length;
+  return `
+    <div class="mn-challenge-card" data-challenge-id="${c.id}" data-challenge-title="${escapeHtml(c.title).replace(/"/g, '&quot;')}" onclick="openChallengePlay ? openChallengePlay('${c.id}') : null" role="button">
+      ${isCatboxUrl(c.coverUrl) ? `<img src="${escapeHtml(c.coverUrl)}" alt="" />` : ""}
+      <div class="mn-challenge-card-body">
+        <div class="mn-challenge-card-title">${escapeHtml(c.title)}</div>
+        <div class="mn-challenge-card-meta">🔥 ${n}+ participant${n === 1 ? "" : "s"}</div>
+      </div>
+    </div>`;
+}
+function challengeRowHtml(c) {
+  const desc = c.description ? escapeHtml(c.description) : `${(c.questions || []).length} question${(c.questions || []).length === 1 ? "" : "s"}`;
+  const done = (c.attemptedBy || []).includes(state.user && state.user.uid);
+  const cta = done ? "Played" : (c.ctaLabel ? escapeHtml(c.ctaLabel) : "Play");
+  return `
+    <div class="mn-channel-row" onclick="openChallengePlay ? openChallengePlay('${c.id}') : null" role="button">
+      <span class="mn-channel-row-avatarwrap mn-challenge-icon">${isCatboxUrl(c.coverUrl) ? `<img src="${escapeHtml(c.coverUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />` : iconChallenges(false)}</span>
+      <div class="mn-channel-row-main">
+        <div class="mn-channel-row-name">${escapeHtml(c.title)}</div>
+        <div class="mn-channel-row-sub">${desc}</div>
+      </div>
+      <button class="mn-iconbtn" onclick="shareChallenge('${c.id}', '${escapeHtml(c.title).replace(/'/g, "\\'")}', event)">${iconShare()}</button>
+      <button class="mn-challenge-outline-btn" onclick="event.stopPropagation(); openChallengePlay ? openChallengePlay('${c.id}') : null">${cta}</button>
+    </div>
+  `;
+}
 
 function renderDiscover() {
   const creators = state.topContributors || [];
@@ -6617,6 +7103,536 @@ function renderDiscover() {
   `;
 }
 
+function setChallengesTab(tab) {
+  if (tab !== "explore" && !state.user) { setState({ pendingScreen: "challenges", authModal: "signin" }); return; }
+  if (tab === "stats") loadChallengeStats(challengeStatsPeriod);
+  if (tab === "leaderboard") loadChallengesLeaderboard(challengesLeaderboardPeriod);
+  setState({ challengesTab: tab });
+  
+  setState({ challengesTab: tab });
+}
+function setChallengesLeaderboardPeriod(period) { loadChallengesLeaderboard(period); }
+function filteredChallenges() {
+  const list = state.challenges || [];
+  const uid = state.user && state.user.uid;
+  if (state.challengesTab === "mine") return list.filter((c) => c.ownerId === uid);
+  if (state.challengesTab === "attended") return list.filter((c) => (c.attemptedBy || []).includes(uid));
+  return list;
+}
+function challengeStatsHtml() {
+  if (!state.user) return "";
+  const uid = state.user.uid;
+  const list = state.challenges || [];
+  const made = list.filter((c) => c.ownerId === uid).length;
+  const attempted = list.filter((c) => (c.attemptedBy || []).includes(uid)).length;
+  const totalAttempts = list.reduce((sum, c) => sum + (c.attempts ? c.attempts.length : (c.attemptedBy || []).length), 0);
+  return `
+    <div class="mn-cstats">
+      <div class="mn-cstat"><div class="mn-cstat-num">${made}</div><div class="mn-cstat-label">Made</div></div>
+      <div class="mn-cstat"><div class="mn-cstat-num">${attempted}</div><div class="mn-cstat-label">Attempted</div></div>
+      <div class="mn-cstat"><div class="mn-cstat-num">${totalAttempts}</div><div class="mn-cstat-label">All Attempts</div></div>
+    </div>`;
+}
+async function loadChallengesList(force) {
+  if (state.challengesLoaded && !force) return;
+  try {
+    const snap = await getDocs(query(collection(db, "challenges"), orderBy("createdAt", "desc"), limit(60)));
+    state.challenges = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  } catch (e) { console.error(e); }
+  state.challengesLoaded = true;
+  render();
+}
+let challengesLeaderboardPeriod = "weekly";
+let challengesLeaderboardLoading = false;
+async function loadChallengesLeaderboard(period) {
+  if (period) challengesLeaderboardPeriod = period;
+  challengesLeaderboardLoading = true;
+  render();
+  const now = new Date();
+  const cutoff = new Date(now);
+  if (challengesLeaderboardPeriod === "daily") cutoff.setHours(now.getHours() - 24);
+  else if (challengesLeaderboardPeriod === "weekly") cutoff.setDate(now.getDate() - 7);
+  else cutoff.setMonth(now.getMonth() - 1);
+  try {
+    const snap = await getDocs(query(collection(db, "challengeAttempts"), where("createdAt", ">=", cutoff), orderBy("createdAt", "desc"), limit(500)));
+    const byUser = {};
+    snap.docs.forEach((d) => {
+      const a = d.data();
+      if (!byUser[a.uid]) byUser[a.uid] = { id: a.uid, name: a.userName, photoURL: a.photoURL, score: 0 };
+      byUser[a.uid].score += a.score || 0;
+    });
+    state.challengesLeaderboard = Object.values(byUser).sort((a, b) => b.score - a.score).slice(0, 20);
+    state.challengesLeaderboard.forEach((u) => { state.photoCache[u.id] = u.photoURL || ""; });
+  } catch (e) { console.error(e); }
+  challengesLeaderboardLoading = false;
+  render();
+}
+function renderChallenges() {
+  if (state.challengeCreateOpen) return renderChallengeForm();
+  const tab = state.challengesTab;
+  if (tab === "leaderboard") return renderChallengesLeaderboard();
+  if (tab === "stats") return renderChallengeStats();
+  const list = filteredChallenges();
+  const popular = tab === "explore" ? popularChallenges(list) : [];
+  const popularIds = new Set(popular.map((c) => c.id));
+  const available = list.filter((c) => !popularIds.has(c.id)).slice(0, 20);
+  const emptyTitle = tab === "mine" ? "You haven't created any" : tab === "attended" ? "You haven't attended any" : "No challenges yet";
+  const emptySub = tab === "mine" ? "Tap Create a challenge to publish your first one." : tab === "attended" ? "Play a challenge from Explore to see it here." : "Be the first to create one.";
+  return `
+    <div class="mn-channels-screen">
+      ${tab === "mine" ? `
+      <div class="mn-channels-intro">
+        <p class="mn-channels-intro-title">Challenges are quick trivia games</p>
+        <p class="mn-channels-intro-sub">Create a set of questions and let others test what they know.</p>
+      </div>` : ""}
+      <div class="mn-tabs mn-createtabs">
+        <button class="mn-tab ${tab === "explore" ? "mn-tab-active" : ""}" onclick="setChallengesTab('explore')">Explore</button>
+        <button class="mn-tab ${tab === "mine" ? "mn-tab-active" : ""}" onclick="setChallengesTab('mine')">Mine</button>
+        <button class="mn-tab ${tab === "attended" ? "mn-tab-active" : ""}" onclick="setChallengesTab('attended')">Attended</button>
+        <button class="mn-tab ${tab === "leaderboard" ? "mn-tab-active" : ""}" onclick="setChallengesTab('leaderboard')">Leaderboard</button>
+        <button class="mn-tab ${tab === "stats" ? "mn-tab-active" : ""}" onclick="setChallengesTab('stats')">Stats</button>
+      </div>
+      ${tab === "mine" ? `<button class="mn-postbtn mn-channels-create-btn" style="margin:12px 0;" onclick="openCreateChallenge()">${iconPlusCircle()} Create a challenge</button>` : ""}
+      ${!list.length
+        ? `<div class="mn-empty"><p class="mn-empty-title">${emptyTitle}</p><p class="mn-empty-sub">${emptySub}</p></div>`
+        : `
+          ${popular.length ? `
+            <span class="mn-challenge-shelf-title">Popular Challenges</span>
+            <div class="mn-challenge-cardrow">${popular.map((c) => challengeCardHtml(c)).join("")}</div>
+          ` : ""}
+          ${available.length ? `
+            <span class="mn-challenge-shelf-title">${tab === "explore" ? "Available Challenges" : ""}</span>
+            <div class="mn-channel-list">${available.map((c) => challengeRowHtml(c)).join("")}</div>
+          ` : ""}
+        `}
+    </div>`;
+}
+function challengeLeaderboardRowHtml(u, rank) {
+  const isOwn = state.user && u.id === state.user.uid;
+  const isTop3 = rank <= 3;
+  const nameEsc = escapeHtml(u.name || "").replace(/'/g, "\\'");
+  return `
+    <div class="mn-creator-row ${isTop3 ? "mn-creator-row-top3" : ""}" onclick="${isOwn ? "selectScreen('profile')" : `openUserProfile('${u.id}', '${nameEsc}', event)`}" role="button">
+      ${isTop3 ? `<span style="width:22px;height:22px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-family:'Inter',sans-serif;font-weight:700;font-size:11px;background:${medalGradient(rank)};">${rank}</span>` : `<span class="mn-creator-rank">${rank}</span>`}
+      ${avatarHtml(u.name, u.id, u.photoURL)}
+      <div class="mn-creator-info">
+        <div class="mn-creator-name-row"><span class="mn-creator-name">${escapeHtml(u.name || "")}</span></div>
+        <div class="mn-creator-stats"><span>${iconStarSmall()} ${u.score || 0} pts</span></div>
+      </div>
+    </div>
+  `;
+}
+function renderChallengesLeaderboard() {
+  const users = state.challengesLeaderboard || [];
+  const period = challengesLeaderboardPeriod;
+  return `
+    <div class="mn-channels-screen">
+      <div class="mn-tabs mn-createtabs">
+        <button class="mn-tab" onclick="setChallengesTab('explore')">Explore</button>
+        <button class="mn-tab" onclick="setChallengesTab('mine')">Mine</button>
+        <button class="mn-tab" onclick="setChallengesTab('attended')">Attended</button>
+        <button class="mn-tab mn-tab-active" onclick="setChallengesTab('leaderboard')">Leaderboard</button>
+      </div>
+      <div class="mn-segment">
+        <div class="mn-segment-thumb" style="transform: translateX(${period === "daily" ? "0%" : period === "weekly" ? "100%" : "200%"});"></div>
+        <button class="mn-segment-btn ${period === "daily" ? "mn-segment-btn-active" : ""}" onclick="setChallengesLeaderboardPeriod('daily')">Daily</button>
+        <button class="mn-segment-btn ${period === "weekly" ? "mn-segment-btn-active" : ""}" onclick="setChallengesLeaderboardPeriod('weekly')">Weekly</button>
+        <button class="mn-segment-btn ${period === "monthly" ? "mn-segment-btn-active" : ""}" onclick="setChallengesLeaderboardPeriod('monthly')">Monthly</button>
+      </div>
+      </div>
+      <div class="mn-leaderboard-list ${challengesLeaderboardLoading ? "mn-leaderboard-list-loading" : ""}">
+        ${!users.length
+          ? `<div class="mn-empty"><p class="mn-empty-title">No scores yet</p><p class="mn-empty-sub">Play a challenge this period to appear here.</p></div>`
+          : `<div class="mn-creator-list">${users.map((u, i) => challengeLeaderboardRowHtml(u, i + 1)).join("")}</div>`}
+      </div>
+    </div>`;
+}
+
+function svgLineChart(items) {
+  const max = Math.max(1, ...items.map((i) => i.value));
+  const w = 280, chartH = 120, topPad = 26, gapX = w / (items.length - 1 || 1);
+  const pts = items.map((it, i) => ({ x: i * gapX, y: topPad + chartH - (it.value / max) * chartH, v: it.value, label: it.label }));
+  const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x},${p.y}`).join(" ");
+  const areaPath = `${linePath} L ${pts[pts.length - 1].x},${topPad + chartH} L ${pts[0].x},${topPad + chartH} Z`;
+  return `
+    <svg viewBox="0 0 ${w} ${chartH + topPad + 24}" preserveAspectRatio="xMidYMid meet" style="width:100%;max-width:320px;height:auto;display:block;margin:0 auto;">
+      <path d="${areaPath}" class="mn-linechart-area"></path>
+      <path d="${linePath}" class="mn-linechart-path" pathLength="100"></path>
+      ${pts.map((p, i) => `
+        <circle cx="${p.x}" cy="${p.y}" r="5" class="mn-linechart-dot" style="--d:${0.5 + i * 0.15}s;"></circle>
+        <text x="${p.x}" y="${p.y - 12}" text-anchor="middle" class="mn-linechart-val" style="--d:${0.5 + i * 0.15}s;">${p.v}</text>
+        <text x="${p.x}" y="${chartH + topPad + 18}" text-anchor="middle" class="mn-linechart-label">${p.label}</text>
+      `).join("")}
+    </svg>`;
+}
+const CHALLENGE_TIER_NAMES = ["Bronze", "Silver", "Gold", "Platinum", "Emerald", "Sapphire", "Amethyst", "Diamond"];
+const CHALLENGE_TIER_COLORS = [
+  "linear-gradient(135deg,#cd7f32,#8a5a2b)", "linear-gradient(135deg,#d7d7d7,#9a9a9a)",
+  "linear-gradient(135deg,#ffd766,#e8a93b)", "linear-gradient(135deg,#cfd8dc,#78909c)",
+  "linear-gradient(135deg,#34d399,#059669)", "linear-gradient(135deg,#60a5fa,#2563eb)",
+  "linear-gradient(135deg,#c084fc,#7c3aed)", "linear-gradient(135deg,#67e8f9,#0891b2)",
+];
+function challengeMilestoneAt(i) {
+  const base = [1, 3, 5, 10, 25, 50, 100, 250, 500, 1000];
+  if (i < base.length) return base[i];
+  let last = base[base.length - 1];
+  for (let k = base.length; k <= i; k++) last *= 2;
+  return last;
+}
+function challengeTierLabel(i) {
+  const name = CHALLENGE_TIER_NAMES[i % CHALLENGE_TIER_NAMES.length];
+  const cycle = Math.floor(i / CHALLENGE_TIER_NAMES.length);
+  return cycle > 0 ? `${name} ${cycle + 1}` : name;
+}
+function challengeBadgeRowHtml(icon, label, value) {
+  let unlocked = 0;
+  while (challengeMilestoneAt(unlocked) <= value && unlocked < 200) unlocked++;
+  const showCount = Math.min(unlocked + 1, unlocked + 1); // unlocked badges + 1 upcoming
+  const items = [];
+  for (let i = 0; i < unlocked; i++) items.push({ i, locked: false });
+  items.push({ i: unlocked, locked: true });
+  return `
+    <div class="mn-badges-cat">
+      <div class="mn-badges-cat-title">${label}</div>
+      <div class="mn-badges-row">
+        ${items.map((b) => {
+          const threshold = challengeMilestoneAt(b.i);
+          const color = CHALLENGE_TIER_COLORS[b.i % CHALLENGE_TIER_COLORS.length];
+          return `
+            <div class="mn-badge">
+              <div class="mn-badge-circle ${b.locked ? "mn-badge-circle-locked" : ""}" style="${b.locked ? "" : `background:${color};`}">${b.locked ? "🔒" : icon}</div>
+              <div class="mn-badge-name">${challengeTierLabel(b.i)}</div>
+              <div class="mn-badge-progress">${b.locked ? `${value}/${threshold}` : `${threshold}+`}</div>
+            </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+}
+function collectAchievedBadges(made, attempted, score) {
+  const cats = [
+    { icon: "🏆", label: "Creator", value: made },
+    { icon: "🎯", label: "Player", value: attempted },
+    { icon: "⭐", label: "Score", value: score },
+  ];
+  const earned = [];
+  cats.forEach((cat) => {
+    let i = 0;
+    while (challengeMilestoneAt(i) <= cat.value && i < 200) {
+      earned.push({ icon: cat.icon, cat: cat.label, tier: challengeTierLabel(i), color: CHALLENGE_TIER_COLORS[i % CHALLENGE_TIER_COLORS.length], rank: i });
+      i++;
+    }
+  });
+  return earned.sort((a, b) => b.rank - a.rank);
+}
+function achievedBadgesHtml(made, attempted, score) {
+  const earned = collectAchievedBadges(made, attempted, score);
+  if (!earned.length) {
+    return `<div class="mn-achv-empty">No badges earned yet — create or play a challenge to unlock your first one.</div>`;
+  }
+  return `
+    <div class="mn-achv-grid">
+      ${earned.map((b) => `
+        <div class="mn-achv-item">
+          <div class="mn-badge-circle" style="background:${b.color};">${b.icon}</div>
+          <div class="mn-badge-name">${b.tier}</div>
+          <div class="mn-badge-progress">${b.cat}</div>
+        </div>`).join("")}
+    </div>`;
+}
+let challengeStatsPeriod = "28d";
+async function loadChallengeStats(period) {
+  if (period) challengeStatsPeriod = period;
+  if (!state.user) return;
+  const uid = state.user.uid;
+  state.challengeStatsLoading = true; render();
+  try {
+    const now = new Date();
+    const cutoff = new Date(now);
+    if (challengeStatsPeriod === "today") cutoff.setHours(now.getHours() - 24);
+    else if (challengeStatsPeriod === "7d") cutoff.setDate(now.getDate() - 7);
+    else cutoff.setDate(now.getDate() - 28);
+    const madeSnap = await getCountFromServer(query(collection(db, "challenges"), where("ownerId", "==", uid)));
+    const mineSnap = await getDocs(query(collection(db, "challengeAttempts"), where("uid", "==", uid), where("createdAt", ">=", cutoff)));
+    const totalSnap = await getCountFromServer(query(collection(db, "challengeAttempts"), where("createdAt", ">=", cutoff)));
+    let score = 0;
+    const uniqueChallenges = new Set();
+    mineSnap.docs.forEach((d) => { const a = d.data(); score += a.score || 0; uniqueChallenges.add(a.challengeId); });
+    state.challengeStats = { made: madeSnap.data().count, attempted: uniqueChallenges.size, total: totalSnap.data().count, score };
+  } catch (e) { console.error(e); }
+  state.challengeStatsLoading = false; render();
+}
+function setChallengeStatsPeriod(period) { loadChallengeStats(period); }
+function renderChallengeStats() {
+  const s = state.challengeStats || { made: 0, attempted: 0, total: 0, score: 0 };
+  const loading = state.challengeStatsLoading;
+  return `
+    <div class="mn-channels-screen">
+      <div class="mn-tabs mn-createtabs">
+        <button class="mn-tab" onclick="setChallengesTab('explore')">Explore</button>
+        <button class="mn-tab" onclick="setChallengesTab('mine')">Mine</button>
+        <button class="mn-tab" onclick="setChallengesTab('attended')">Attended</button>
+        <button class="mn-tab" onclick="setChallengesTab('leaderboard')">Leaderboard</button>
+        <button class="mn-tab mn-tab-active" onclick="setChallengesTab('stats')">Stats</button>
+      </div>
+      <div style="padding:20px 0 4px 0;">
+        <div class="mn-stat-periodrow">
+          <button class="mn-stat-pill ${challengeStatsPeriod === "today" ? "mn-stat-pill-active" : ""}" onclick="setChallengeStatsPeriod('today')">Today</button>
+          <button class="mn-stat-pill ${challengeStatsPeriod === "7d" ? "mn-stat-pill-active" : ""}" onclick="setChallengeStatsPeriod('7d')">7 days</button>
+          <button class="mn-stat-pill ${challengeStatsPeriod === "28d" ? "mn-stat-pill-active" : ""}" onclick="setChallengeStatsPeriod('28d')">28 days</button>
+        </div>
+        <div class="mn-stat-grid">
+          <div class="mn-stat-card"><div class="mn-stat-card-label">Made</div><div class="mn-stat-card-value">${loading ? "…" : s.made}</div></div>
+          <div class="mn-stat-card"><div class="mn-stat-card-label">Attempted</div><div class="mn-stat-card-value">${loading ? "…" : s.attempted}</div></div>
+          <div class="mn-stat-card"><div class="mn-stat-card-label">All Attempts</div><div class="mn-stat-card-value">${loading ? "…" : s.total}</div></div>
+          <div class="mn-stat-card"><div class="mn-stat-card-label">Score</div><div class="mn-stat-card-value">${loading ? "…" : s.score}</div></div>
+        </div>
+        <div class="mn-badges-cat">
+          <div class="mn-badges-cat-title">Your Achievements</div>
+          ${achievedBadgesHtml(s.made, s.attempted, s.score)}
+        </div>
+      </div>
+    </div>`;
+}
+function renderChallengeForm() {
+  const f = state.challengeForm;
+  return `
+    <div class="mn-channels-screen">
+      <div class="mn-channels-section-back">
+        <button class="mn-iconbtn" onclick="closeCreateChallenge()">${iconBack()}</button>
+        <span class="mn-channels-section-back-title">New Challenge</span>
+      </div>
+      <div class="mn-field">
+        <label>Challenge title</label>
+        <input class="mn-input" placeholder="e.g. Rwanda History Quiz" value="${escapeHtml(f.title)}" oninput="setChallengeTitle(this.value)" />
+      </div>
+      <div class="mn-field">
+        <label>Cover image (optional)</label>
+        <div class="mn-challenge-cover-picker">
+          ${isCatboxUrl(f.coverUrl) ? `<img src="${escapeHtml(f.coverUrl)}" alt="" onerror="this.parentElement.innerHTML=''" />` : iconImageSmall()}
+        </div>
+        <input class="mn-input" placeholder="Paste a catbox.moe image link..." value="${escapeHtml(f.coverUrl)}" oninput="setChallengeCoverUrl(this.value)" onchange="commitChallengeCover()" />
+      </div>
+      ${f.questions.map((q, i) => `
+        <div class="mn-challenge-qcard">
+          <div class="mn-challenge-qhead">
+            <span><span class="mn-challenge-qnum">${i + 1}</span>Question</span>
+            ${f.questions.length > 1 ? `<button class="mn-challenge-opt-remove" onclick="removeChallengeQuestion(${i})" title="Remove question">✕</button>` : ""}
+          </div>
+          <textarea class="mn-textarea" rows="2" placeholder="Type the question" oninput="setChallengeQuestionText(${i}, this.value)">${escapeHtml(q.text)}</textarea>
+          ${q.options.map((opt, oi) => `
+            <div class="mn-challenge-opt-row">
+              <input type="radio" name="correct-${i}" ${q.correct === oi ? "checked" : ""} onchange="setChallengeCorrect(${i}, ${oi})" />
+              <input class="mn-input" style="flex:1;" placeholder="Option ${oi + 1}" value="${escapeHtml(opt)}" oninput="setChallengeOption(${i}, ${oi}, this.value)" />
+              ${q.options.length > 2 ? `<button class="mn-challenge-opt-remove" onclick="removeChallengeOption(${i}, ${oi})" title="Remove option">✕</button>` : ""}
+            </div>`).join("")}
+          ${q.options.length < 6 ? `<button class="mn-challenge-addopt-btn" onclick="addChallengeOption(${i})">+ Add option</button>` : ""}
+          <div class="mn-challenge-limit-row">
+            <label for="qtime-${i}">Time limit (min, optional)</label>
+            <input id="qtime-${i}" class="mn-input" type="number" min="0.5" step="0.5" placeholder="None" value="${escapeHtml(q.timeLimit || "")}" oninput="setChallengeQuestionTimeLimit(${i}, this.value)" />
+            <input id="qpoints-${i}" class="mn-input" type="number" min="1" step="1" placeholder="1" value="${escapeHtml(q.points || 1)}" oninput="setChallengeQuestionPoints(${i}, this.value)" />
+          </div>
+        </div>`).join("")}
+      <button class="mn-channels-seeall-btn" style="margin-bottom:16px;" onclick="addChallengeQuestion()">+ Add another question</button>
+      <div class="mn-field">
+        <label>Total challenge time limit (min, optional)</label>
+        <input class="mn-input" type="number" min="0.5" step="0.5" placeholder="No overall limit" value="${escapeHtml(f.totalTimeLimit || "")}" oninput="setChallengeTotalTimeLimit(this.value)" />
+      </div>
+      <button class="mn-primary-btn" onclick="submitChallenge()" ${state.challengeSubmitBusy ? "disabled" : ""}>${state.challengeSubmitBusy ? "Publishing…" : "Publish challenge"}</button>
+    </div>`;
+}
+
+function openCreateChallenge() { setState({ challengeCreateOpen: true, challengeForm: { title: "", coverUrl: "", totalTimeLimit: "", questions: [{ text: "", options: ["", ""], correct: 0, timeLimit: "" }] } }); }
+function closeCreateChallenge() { setState({ challengeCreateOpen: false }); }
+function setChallengeTitle(v) { state.challengeForm.title = v; }
+function addChallengeQuestion() { state.challengeForm.questions.push({ text: "", options: ["", ""], correct: 0, timeLimit: "", points: 1 }); render(); }
+function removeChallengeQuestion(i) { state.challengeForm.questions.splice(i, 1); render(); }
+function setChallengeQuestionText(i, v) { state.challengeForm.questions[i].text = v; }
+function setChallengeOption(i, oi, v) { state.challengeForm.questions[i].options[oi] = v; }
+function setChallengeCorrect(i, oi) { state.challengeForm.questions[i].correct = oi; render(); }
+function addChallengeOption(i) { state.challengeForm.questions[i].options.push(""); render(); }
+function removeChallengeOption(i, oi) {
+  const q = state.challengeForm.questions[i];
+  q.options.splice(oi, 1);
+  if (q.correct === oi) q.correct = 0;
+  else if (q.correct > oi) q.correct -= 1;
+  render();
+}
+function setChallengeCoverUrl(v) { state.challengeForm.coverUrl = v.trim(); }
+function commitChallengeCover() { render(); }
+function setChallengeQuestionTimeLimit(i, v) { state.challengeForm.questions[i].timeLimit = v; }
+function setChallengeTotalTimeLimit(v) { state.challengeForm.totalTimeLimit = v; }
+async function submitChallenge() {
+  if (!state.user) { setState({ pendingScreen: "challenges", authModal: "signin" }); return; }
+  const f = state.challengeForm;
+  if (!f.title.trim() || f.questions.some(q => !q.text.trim() || q.options.some(o => !o.trim()))) {
+    showToast("Fill in the title and all questions/options", "error");
+    return;
+  }
+  if (state.challengeSubmitBusy) return;
+  state.challengeSubmitBusy = true; render();
+  try {
+    const ref = await addDoc(collection(db, "challenges"), {
+      title: f.title.trim(),
+      coverUrl: f.coverUrl || "",
+      totalTimeLimit: f.totalTimeLimit ? Number(f.totalTimeLimit) : null,
+      questions: f.questions.map(q => ({ ...q, timeLimit: q.timeLimit ? Number(q.timeLimit) : null })),
+      ownerId: state.user.uid,
+      ownerName: state.profile.username,
+      createdAt: serverTimestamp(),
+    });
+    state.challengesLoaded = false; // force a fresh list next time Challenges is opened
+    state.challengeSubmitBusy = false;
+    setState({ challengeCreateOpen: false });
+    showToast("Challenge published!", "success");
+  } catch (e) {
+    console.error(e);
+    state.challengeSubmitBusy = false;
+    showToast("Couldn't publish — try again.", "error");
+    render();
+  }
+}
+
+async function recordChallengeAttempt(challengeId) {
+  if (!state.user) return;
+  try {
+    await updateDoc(doc(db, "challenges", challengeId), { attemptedBy: arrayUnion(state.user.uid) });
+    const local = state.challenges.find((c) => c.id === challengeId);
+    if (local) { local.attemptedBy = local.attemptedBy || []; if (!local.attemptedBy.includes(state.user.uid)) local.attemptedBy.push(state.user.uid); }
+  } catch (e) { console.error(e); }
+}
+
+function openChallengePlay(id) {
+  if (!state.user) { setState({ pendingScreen: "challenges", authModal: "signin" }); return; }
+  const challenge = (state.challenges || []).find((c) => c.id === id);
+  if (!challenge || !challenge.questions || !challenge.questions.length) { showToast("This challenge has no questions yet", "error"); return; }
+  if ((challenge.attemptedBy || []).includes(state.user.uid) && challenge.ownerId !== state.user.uid) {
+    showToast("You've already played this challenge", "error");
+    return;
+  }
+  stopChallengeTimers();
+  state.challengePlay = {
+    challenge, index: 0, picked: null, score: 0, finished: false,
+    answers: new Array(challenge.questions.length).fill(null),
+    secondsLeft: challenge.questions[0].timeLimit ? Math.round(challenge.questions[0].timeLimit * 60) : null,
+    totalSecondsLeft: challenge.totalTimeLimit ? Math.round(challenge.totalTimeLimit * 60) : null,
+  };
+  startQuestionTimer();
+  startTotalTimer();
+  render();
+}
+function stopChallengeTimers() {
+  if (state.challengeQTimer) { clearInterval(state.challengeQTimer); state.challengeQTimer = null; }
+  if (state.challengeTotalTimer) { clearInterval(state.challengeTotalTimer); state.challengeTotalTimer = null; }
+}
+function startQuestionTimer() {
+  const p = state.challengePlay;
+  if (!p || p.secondsLeft == null) return;
+  state.challengeQTimer = setInterval(() => {
+    const pp = state.challengePlay;
+    if (!pp || pp.finished) { clearInterval(state.challengeQTimer); return; }
+    pp.secondsLeft -= 1;
+    if (pp.secondsLeft <= 0) { clearInterval(state.challengeQTimer); state.challengeQTimer = null; selectChallengeAnswer(-1); return; }
+    render();
+  }, 1000);
+}
+function startTotalTimer() {
+  const p = state.challengePlay;
+  if (!p || p.totalSecondsLeft == null) return;
+  state.challengeTotalTimer = setInterval(() => {
+    const pp = state.challengePlay;
+    if (!pp || pp.finished) { clearInterval(state.challengeTotalTimer); return; }
+    pp.totalSecondsLeft -= 1;
+    if (pp.totalSecondsLeft <= 0) { finishChallengePlay(); return; }
+    render();
+  }, 1000);
+}
+function selectChallengeAnswer(oi) {
+  const p = state.challengePlay;
+  if (!p || p.picked != null || p.finished) return;
+  if (state.challengeQTimer) { clearInterval(state.challengeQTimer); state.challengeQTimer = null; }
+  const q = p.challenge.questions[p.index];
+  p.picked = oi;
+  p.answers[p.index] = oi;
+  if (oi === q.correct) p.score += Number(q.points) || 1;
+  render();
+  setTimeout(advanceChallengeQuestion, 900);
+}
+function advanceChallengeQuestion() {
+  const p = state.challengePlay;
+  if (!p || p.finished) return;
+  if (p.index >= p.challenge.questions.length - 1) { finishChallengePlay(); return; }
+  p.index += 1;
+  p.picked = null;
+  const nq = p.challenge.questions[p.index];
+  p.secondsLeft = nq.timeLimit ? Math.round(nq.timeLimit * 60) : null;
+  startQuestionTimer();
+  render();
+}
+function finishChallengePlay() {
+  const p = state.challengePlay;
+  if (!p || p.finished) return;
+  stopChallengeTimers();
+  p.finished = true;
+  recordChallengeAttempt(p.challenge.id);
+  if (state.user) {
+    addDoc(collection(db, "challengeAttempts"), {
+      uid: state.user.uid,
+      userName: (state.profile && state.profile.username) || "Someone",
+      photoURL: (state.profile && state.profile.photoURL) || "",
+      score: p.score,
+      total: p.challenge.questions.length,
+      challengeId: p.challenge.id,
+      createdAt: serverTimestamp(),
+    }).catch((e) => console.error(e));
+  }
+  render();
+}
+function closeChallengePlay() {
+  stopChallengeTimers();
+  state.challengePlay = null;
+  render();
+}
+function renderChallengePlay() {
+  const p = state.challengePlay;
+  const total = p.challenge.questions.length;
+  if (p.finished) {
+    return `
+      <div class="mn-channels-screen">
+        <div class="mn-channels-section-back">
+          <button class="mn-iconbtn" onclick="closeChallengePlay()">${iconBack()}</button>
+          <span class="mn-channels-section-back-title">${escapeHtml(p.challenge.title)}</span>
+        </div>
+        <div class="mn-challenge-result">
+          <div class="mn-challenge-result-score">${p.score}/${total}</div>
+          <p class="mn-challenge-result-sub">You got ${p.score} out of ${total} question${total === 1 ? "" : "s"} correct.</p>
+          <button class="mn-primary-btn" onclick="closeChallengePlay()">Done</button>
+        </div>
+      </div>`;
+  }
+  const q = p.challenge.questions[p.index];
+  return `
+    <div class="mn-channels-screen">
+      <div class="mn-channels-section-back">
+        <button class="mn-iconbtn" onclick="closeChallengePlay()">${iconBack()}</button>
+        <span class="mn-channels-section-back-title">${escapeHtml(p.challenge.title)}</span>
+      </div>
+      <div class="mn-challenge-play-top">
+        <span class="mn-challenge-play-progress">Question ${p.index + 1} of ${total}</span>
+        ${p.secondsLeft != null ? `<span class="mn-challenge-play-timer ${p.secondsLeft <= 5 ? "mn-challenge-play-timer-low" : ""}">${p.secondsLeft}s</span>` : ""}
+      </div>
+      <div class="mn-challenge-play-bar"><div class="mn-challenge-play-bar-fill" style="width:${Math.round((p.index / total) * 100)}%;"></div></div>
+      ${p.totalSecondsLeft != null ? `<p class="mn-challenge-play-progress" style="margin-bottom:14px;">Total time left: ${Math.floor(p.totalSecondsLeft / 60)}:${String(p.totalSecondsLeft % 60).padStart(2, "0")}</p>` : ""}
+      <p class="mn-challenge-play-qtext">${escapeHtml(q.text)}</p>
+      ${q.options.map((opt, oi) => {
+        const picked = p.picked != null;
+        const isCorrect = oi === q.correct;
+        const isPicked = oi === p.picked;
+        const cls = picked ? (isCorrect ? "mn-challenge-play-opt-correct" : (isPicked ? "mn-challenge-play-opt-wrong" : "")) : "";
+        return `<button class="mn-challenge-play-opt ${cls}" ${picked ? "disabled" : ""} onclick="selectChallengeAnswer(${oi})">${escapeHtml(opt)}</button>`;
+      }).join("")}
+    </div>`;
+}
+
 // A short, warm closing note thanking the community — MENYA's way of
 // acknowledging that the whole platform only works because people show up,
 // ask, and answer each other.
@@ -6629,10 +7645,10 @@ function menyaThanksHtml() {
   `;
 }
 
-function groupedUpvoteText(n, name, target) {
+function groupedNotifText(n, name, singularSuffix, pluralSuffix) {
   const extra = (n._count || 1) - 1;
-  if (extra <= 0) return `<strong>${name}</strong> upvoted your ${target}.`;
-  return `<strong>${name}</strong> and <strong>${extra} other${extra === 1 ? "" : "s"}</strong> upvoted your ${target}.`;
+  if (extra <= 0) return `<strong>${name}</strong> ${singularSuffix}`;
+  return `<strong>${name}</strong> and <strong>${extra} other${extra === 1 ? "" : "s"}</strong> ${pluralSuffix}`;
 }
 
 // ---------------- notifications screen ----------------
@@ -6642,17 +7658,17 @@ function notifContent(n) {
   const name = escapeHtml(n.fromUserName || "Someone");
   switch (n.type) {
     case "follow":
-      return { icon: iconPersonPlusTiny(), cls: "mn-notif-follow", text: `<strong>${name}</strong> started following you.` };
+      return { icon: iconPersonPlusTiny(), cls: "mn-notif-follow", text: groupedNotifText(n, name, "started following you.", "followed you.") };
     case "upvote_question":
-      return { icon: iconHeartTiny(), cls: "mn-notif-upvote", text: groupedUpvoteText(n, name, "post") };
+      return { icon: iconHeartTiny(), cls: "mn-notif-upvote", text: groupedNotifText(n, name, "upvoted your post.", "upvoted your post.") };
     case "upvote_answer":
-      return { icon: iconHeartTiny(), cls: "mn-notif-upvote", text: groupedUpvoteText(n, name, "answer") };
+      return { icon: iconHeartTiny(), cls: "mn-notif-upvote", text: groupedNotifText(n, name, "upvoted your answer.", "upvoted your answer.") };
     case "upvote_reply":
-      return { icon: iconHeartTiny(), cls: "mn-notif-upvote", text: groupedUpvoteText(n, name, "reply") };
+      return { icon: iconHeartTiny(), cls: "mn-notif-upvote", text: groupedNotifText(n, name, "upvoted your reply.", "upvoted your reply.") };
     case "answer":
-      return { icon: iconChatTiny(), cls: "mn-notif-chat", text: `<strong>${name}</strong> answered your post.` };
+      return { icon: iconChatTiny(), cls: "mn-notif-chat", text: groupedNotifText(n, name, "answered your post.", "answered your post.") };
     case "reply":
-      return { icon: iconChatTiny(), cls: "mn-notif-chat", text: `<strong>${name}</strong> replied to you.` };
+      return { icon: iconChatTiny(), cls: "mn-notif-chat", text: groupedNotifText(n, name, "replied to you.", "replied to you.") };
     case "admin":
       return { icon: iconMegaphoneTiny(), cls: "mn-notif-admin", text: `<strong>${escapeHtml(n.title || "MENYA")}</strong>` };
     default:
@@ -6665,7 +7681,7 @@ function notifContent(n) {
 // answers, replies and admin broadcasts stay one-per-row since each of
 // those carries its own distinct content worth seeing individually.
 function groupNotifications(list) {
-  const groupable = new Set(["upvote_question", "upvote_answer", "upvote_reply"]);
+  const groupable = new Set(["follow", "answer", "reply", "upvote_question", "upvote_answer", "upvote_reply"]);
   const out = [];
   const seenAt = new Map(); // key -> index in `out`
   for (const n of list) {
@@ -6939,7 +7955,7 @@ function timeAgoOrNow(ts) { return ts ? timeAgo(ts) : "Just now"; }
 // Row style modeled on WhatsApp's Explore Channels list: a bigger round
 // avatar, bold name (+ a verified tick when the channel is flagged as one),
 // a compact "N followers" line, and a solid pill Follow/Following button.
-function channelRowHtml(c) {
+function channelRowHtml(c, showEarn) {
   const subscribed = isSubscribedChannel(c);
   const own = isOwnChannel(c);
   const count = c.subscriberCount || 0;
@@ -6953,10 +7969,12 @@ function channelRowHtml(c) {
       <div class="mn-channel-row-main">
         <div class="mn-channel-row-name">${escapeHtml(c.name || "Untitled channel")}${c.verified ? `<span class="mn-channel-verified" title="Verified">${iconVerifiedBadge()}</span>` : ""}</div>
         <div class="mn-channel-row-sub">${formatFollowerCount(count)} subscriber${count === 1 ? "" : "s"}${unread ? `<span class="mn-channel-row-unreadlabel">· New</span>` : ""}</div>
-      </div>
-      ${own
-        ? `<span class="mn-channel-owner-pill">Yours</span>`
-        : `<button class="mn-follow-btn ${subscribed ? "mn-follow-btn-active" : ""}" onclick="toggleSubscribeChannel('${c.id}', event)">${subscribed ? "Subscribed" : "Subscribe"}</button>`
+ </div>
+      ${own && showEarn
+        ? `<button class="mn-channel-owner-pill mn-channel-earn-pill" onclick="event.stopPropagation(); openDonationSetupById('${c.id}')">Earn</button>`
+        : own
+          ? `<span class="mn-channel-owner-pill">Yours</span>`
+          : `<button class="mn-follow-btn ${subscribed ? "mn-follow-btn-active" : ""}" onclick="toggleSubscribeChannel('${c.id}', event)">${subscribed ? "Subscribed" : "Subscribe"}</button>`
       }
     </div>
   `;
@@ -6979,11 +7997,12 @@ function channelShelfHtml(title, items, sectionKey) {
 
 function renderChannels() {
   const isMineTab = state.channelsTab === "mine";
+  const isMyEarnTab = state.channelsTab === "myearn";
   const hasSearch = state.channelsSearch.trim().length > 0;
 
   // Drilled into a section's "See all" — a plain full-length list with its
   // own back control, same as tapping into a WhatsApp Explore category.
-  if (!isMineTab && !hasSearch && state.channelsSection) {
+  if (!isMineTab && !isMyEarnTab && !hasSearch && state.channelsSection) {
     const all = state.channels || [];
     const isExplore = state.channelsSection === "__explore__";
     const title = isExplore ? "Explore channels" : state.channelsSection;
@@ -7011,8 +8030,9 @@ function renderChannels() {
         <button class="mn-postbtn mn-channels-create-btn" onclick="openCreateChannel()">${iconPlusCircle()} Create a channel</button>
       </div>
       <div class="mn-tabs mn-createtabs">
-        <button class="mn-tab ${!isMineTab ? "mn-tab-active" : ""}" onclick="setChannelsTab('discover')">Discover</button>
+        <button class="mn-tab ${!isMineTab && !isMyEarnTab ? "mn-tab-active" : ""}" onclick="setChannelsTab('discover')">Discover</button>
         <button class="mn-tab ${isMineTab ? "mn-tab-active" : ""}" onclick="setChannelsTab('mine')">My channels</button>
+        <button class="mn-tab ${isMyEarnTab ? "mn-tab-active" : ""}" onclick="setChannelsTab('myearn')">MyEarn</button>
       </div>
       <div class="mn-input-wrap mn-channels-search-wrap">
         <span class="mn-input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
@@ -7023,11 +8043,11 @@ function renderChannels() {
         : list.length === 0
           ? `<div class="mn-empty">
               <div class="mn-empty-channel-icon">${iconMegaphone()}</div>
-              <p class="mn-empty-title">${isMineTab ? "No channels yet" : "No channels match"}</p>
-              <p class="mn-empty-sub">${isMineTab ? "Subscribe to a channel, or create your own." : "Try a different search, or be the first to create one."}</p>
+              <p class="mn-empty-title">${isMineTab || isMyEarnTab ? "No channels yet" : "No channels match"}</p>
+              <p class="mn-empty-sub">${isMyEarnTab ? "You don't own any channels yet." : isMineTab ? "Subscribe to a channel, or create your own." : "Try a different search, or be the first to create one."}</p>
             </div>`
-          : isMineTab || hasSearch
-            ? `<div class="mn-channel-list">${list.map((c) => channelRowHtml(c)).join("")}</div>`
+          : isMineTab || isMyEarnTab || hasSearch
+            ? `<div class="mn-channel-list">${list.map((c) => channelRowHtml(c, isMyEarnTab)).join("")}</div>`
             : (() => {
                 const { explore, categories, byCategory } = groupChannelsForExplore(list);
                 return `
@@ -7186,6 +8206,7 @@ return `
           const isFirstNew = filterMode === "all" && i > 0 && notifSortMillis(p.createdAt) > cutoff && notifSortMillis(posts[i - 1].createdAt) <= cutoff;
           return (isFirstNew ? `<div class="mn-channel-newdivider">New updates</div>` : "") + channelPostCardHtml(p, c);
         }).join("")}
+        ${posts.length > 0 ? donationBannerHtml(c) : ""}
       </div>
       ${joinRow}
     </div>
@@ -7266,6 +8287,27 @@ function categoryPickerHtml() {
           `).join("")}
         </div>
         <button class="mn-sheet-cancel" onclick="closeCategoryPicker()">Cancel</button>
+      </div>
+    </div>
+  `;
+}
+let channelAvatarEditSheetWasOpen = false;
+function channelAvatarEditSheetHtml() {
+  if (!state.channelAvatarEditOpen) { channelAvatarEditSheetWasOpen = false; return ""; }
+  const justOpened = !channelAvatarEditSheetWasOpen;
+  channelAvatarEditSheetWasOpen = true;
+  const animClass = justOpened ? " mn-anim-in" : "";
+  const url = state.channelAvatarEditUrl || "";
+  return `
+    <div class="mn-sheet-overlay${animClass}" onclick="if(event.target===this) closeChannelAvatarEdit()">
+      <div class="mn-sheet${animClass}">
+        <div class="mn-sheet-handle"></div>
+        <p class="mn-sheet-title">Edit channel photo</p>
+        <input class="mn-input" placeholder="Paste a catbox.moe photo link..." value="${escapeHtml(url)}" oninput="setChannelAvatarEditUrl(this.value)" />
+        ${url && isCatboxUrl(url) ? `<img src="${escapeHtml(url)}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;margin:8px auto;display:block;" onerror="this.insertAdjacentHTML('afterend','<p class=&quot;mn-channel-avatar-edit-error&quot;>That link didn\\'t load — try opening it in a new tab to confirm it shows a real image.</p>')" />` : ""}
+        <button class="mn-postbtn" onclick="saveChannelAvatarEdit()" ${isCatboxUrl(url) ? "" : "disabled"}>Save</button>
+        <button class="mn-postbtn" onclick="saveChannelAvatarEdit()" ${isCatboxUrl(url) ? "" : "disabled"}>Save</button>
+        <button class="mn-sheet-cancel" onclick="closeChannelAvatarEdit()">Cancel</button>
       </div>
     </div>
   `;
@@ -7643,6 +8685,38 @@ function signOutConfirmHtml() {
     </div>
   `;
 }
+const DONATION_NETWORKS = ["MTN", "Airtel", "Vodafone", "Orange", "Other"];
+const NETWORK_LOGOS = {
+  MTN: "https://commons.wikimedia.org/wiki/Special:FilePath/MTN_Logo.svg",
+  Airtel: "https://commons.wikimedia.org/wiki/Special:FilePath/Bharti_Airtel_Logo.svg",
+};
+function openDonationNetworkPicker() { setState({ donationNetworkPickerOpen: true }); }
+function closeDonationNetworkPicker() { setState({ donationNetworkPickerOpen: false }); }
+function chooseDonationNetwork(n) {
+  setDonationField("network", n);
+  closeDonationNetworkPicker();
+}
+function donationNetworkPickerHtml() {
+  if (!state.donationNetworkPickerOpen) return "";
+  const current = state.donationSetupForm.network;
+  return `
+    <div class="mn-sheet-overlay mn-anim-in" onclick="if(event.target===this) closeDonationNetworkPicker()">
+      <div class="mn-sheet mn-anim-in">
+        <div class="mn-sheet-handle"></div>
+        <p class="mn-sheet-title">Mobile network</p>
+        <div class="mn-option-list">
+          ${DONATION_NETWORKS.map((n) => `
+            <button class="mn-option-row ${current === n ? "mn-option-row-selected" : ""}" onclick="chooseDonationNetwork('${n}')">
+              <span>${n}</span>
+              ${current === n ? `<span class="mn-option-check">${iconOk()}</span>` : ""}
+            </button>
+          `).join("")}
+        </div>
+        <button class="mn-sheet-cancel" onclick="closeDonationNetworkPicker()">Cancel</button>
+      </div>
+    </div>
+  `;
+}
 
 function regionPickerHtml() {
   if (!state.regionPickerOpen) { regionPickerWasOpen = false; return ""; }
@@ -7669,6 +8743,96 @@ function regionPickerHtml() {
     </div>
   `;
 }
+function donationSetupModalHtml() {
+  if (!state.donationSetupOpen) { donationSetupWasOpen = false; return ""; }
+  const justOpened = !donationSetupWasOpen;
+  donationSetupWasOpen = true;
+  const animClass = justOpened ? " mn-anim-in" : "";
+  const f = state.donationSetupForm;
+  const c = (state.channels || []).find((x) => x.id === state.donationSetupChannelId);
+  const canSave = f.phone.trim() && f.name.trim();
+  return `
+    <div class="mn-sheet-overlay${animClass}" onclick="if(event.target===this) closeDonationSetup()">
+      <div class="mn-sheet${animClass}">
+        <div class="mn-sheet-handle"></div>
+        <p class="mn-sheet-title">Set up donations</p>
+        <p class="mn-sheet-subtitle">Subscribers will see this when they visit your channel.</p>
+        <button type="button" class="mn-select-trigger" onclick="openDonationNetworkPicker()">
+          <span>${escapeHtml(f.network)}</span>
+          <span class="mn-select-chevron">${iconChevronDownSmall()}</span>
+        </button>
+        <input class="mn-input" placeholder="Phone number, e.g. 0771234567" value="${escapeHtml(f.phone)}" oninput="setDonationField('phone', this.value)" />
+        <input class="mn-input" placeholder="Name on account" value="${escapeHtml(f.name)}" oninput="setDonationField('name', this.value)" />
+        <button class="mn-postbtn" onclick="saveDonationSetup()" ${canSave ? "" : "disabled"}>
+          ${state.donationSetupBusy ? `<span class="mn-spinner"></span> Saving...` : "Save & generate link"}
+        </button>
+        ${c && c.donationPhone ? `<button class="mn-select-trigger" style="justify-content:center;" onclick="copyDonationLink('${c.id}')">Copy donation link</button>` : ""}
+        <button class="mn-sheet-cancel" onclick="closeDonationSetup()">Cancel</button>
+      </div>
+    </div>
+  `;
+}
+function donationBannerHtml(c) {
+  if (!c || !c.donationPhone) return "";
+  if (state.user && c.ownerId === state.user.uid) return "";
+  const number = c.donationPhone;
+  const network = c.donationNetwork || "Mobile Money";
+  const logo = NETWORK_LOGOS[network] || "";
+  return `
+    <div class="mn-donate-banner">
+      <button class="mn-donate-simple" onclick="copyDonationNumber('${escapeHtml(number)}')">
+        ${logo ? `<img class="mn-donate-simple-logo" src="${logo}" alt="${escapeHtml(network)}" />` : ""}
+        <span>You can support ${escapeHtml(c.name || "this channel")} by using this number <span class="mn-donate-simple-number">${escapeHtml(number)}</span></span>
+      </button>
+    </div>
+  `;
+}
+function donationPopupHtml() {
+  const c = state.donationPopupChannel;
+  if (!c) { donationPopupWasOpen = false; return ""; }
+  const justOpened = !donationPopupWasOpen;
+  donationPopupWasOpen = true;
+  const animClass = justOpened ? " mn-anim-in" : "";
+  const number = c.donationPhone || "";
+  const network = c.donationNetwork || "Mobile Money";
+  const logo = NETWORK_LOGOS[network] || "";
+  return `
+    <div class="mn-sheet-overlay${animClass}" onclick="if(event.target===this) closeDonationPopup()">
+      <div class="mn-sheet mn-donate-sheet${animClass}">
+        <button class="mn-donate-close" onclick="closeDonationPopup()">✕</button>
+        <div class="mn-donate-hero">
+          <div class="mn-donate-avatar">
+            ${c.avatarUrl ? `<img src="${escapeHtml(c.avatarUrl)}" alt="" onerror="this.parentElement.innerHTML=iconPersonSilhouette()" />` : iconPersonSilhouette()}
+            <span class="mn-donate-verified">✓</span>
+          </div>
+        </div>
+        <p class="mn-sheet-title">Support ${escapeHtml(c.title || c.name || "this channel")}</p>
+        <p class="mn-sheet-subtitle" style="white-space:normal;">Your donation empowers ${escapeHtml(c.title || c.name || "them")} to keep creating — every contribution makes a difference.</p>
+        <div class="mn-donate-card">
+          <div class="mn-donate-secure"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> Secure &amp; Trustworthy</div>
+          <div class="mn-donate-card-row">
+            ${logo ? `<img class="mn-donate-network-logo" src="${logo}" alt="${escapeHtml(network)}" />` : `<span class="mn-donate-network-fallback">${escapeHtml(network)}</span>`}
+            <div class="mn-donate-card-info">
+              <span class="mn-donate-number">${escapeHtml(number)}</span>
+              <span class="mn-donate-name">${escapeHtml(c.donationName || "")} · Verified ${escapeHtml(network)} MoMo</span>
+            </div>
+            <button class="mn-donate-copy-btn" onclick="copyDonationNumber('${escapeHtml(number)}')" aria-label="Copy number">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="12" height="12" rx="2" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="mn-postbtn mn-donate-cta" onclick="copyDonationNumber('${escapeHtml(number)}')">
+          <span class="mn-donate-cta-heart">❤️</span><span>Copy Number &amp; Donate</span>
+        </button>
+        <button class="mn-sheet-cancel mn-donate-later" onclick="closeDonationPopup()">Maybe later</button>
+      </div>
+    </div>
+  `;
+}
+function closeDonationPopup() { setState({ donationPopupChannel: null }); }
+function copyDonationNumber(number) {
+  navigator.clipboard.writeText(number).then(() => showToast("Number copied — go make that donation!"));
+}
 
 function shareModalHtml() {
   if (!state.shareModal) { shareModalWasOpen = false; return ""; }
@@ -7680,7 +8844,7 @@ function shareModalHtml() {
     <div class="mn-sheet-overlay${animClass}" onclick="if(event.target===this) closeShare()">
       <div class="mn-sheet${animClass}">
         <div class="mn-sheet-handle"></div>
-        <p class="mn-sheet-title">${forwardSnippet ? "Forward this update" : kind === "profile" ? "Share this profile" : kind === "channel" ? "Share this channel" : "Share this question"}</p>
+        <p class="mn-sheet-title">${forwardSnippet ? "Forward this update" : kind === "profile" ? "Share this profile" : kind === "channel" ? "Share this channel" : kind === "challenge" ? "Share this challenge" : "Share this question"}</p>
         <p class="mn-sheet-subtitle">${forwardSnippet ? `"${escapeHtml(forwardSnippet)}"` : escapeHtml(title)}</p>
         <div class="mn-sheet-grid">
           <button class="mn-sheet-item" onclick="shareTo('whatsapp')">
@@ -7936,9 +9100,11 @@ function authModalHtml() {
 function logoSvg() { return ""; }
 function iconHome(active) { return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${active ? 2.4 : 2}"><path d="M3 11.5 12 4l9 7.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M5.5 10v9a1 1 0 0 0 1 1H10v-5.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20h3.5a1 1 0 0 0 1-1v-9" stroke-linecap="round" stroke-linejoin="round" /></svg>`; }
 function iconPencil() { return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20l1.2-4.4L15.8 5a1.8 1.8 0 0 1 2.5 0l0.7.7a1.8 1.8 0 0 1 0 2.5L8.4 18.8 4 20z" stroke-linecap="round" stroke-linejoin="round" /><path d="M14 6.8 17.2 10" stroke-linecap="round" /></svg>`; }
+function iconPlus() { return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`; }
 function iconGear(active) { return `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${active ? 2.2 : 2}"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a1.7 1.7 0 0 0 .35 1.9l.06.06a2.1 2.1 0 1 1-3 3l-.06-.06a1.7 1.7 0 0 0-1.9-.35 1.7 1.7 0 0 0-1 1.55V20a2.1 2.1 0 1 1-4.2 0v-.1a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.9.35l-.06.06a2.1 2.1 0 1 1-3-3l.06-.06a1.7 1.7 0 0 0 .35-1.9 1.7 1.7 0 0 0-1.55-1H2a2.1 2.1 0 1 1 0-4.2h.1a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.35-1.9l-.06-.06a2.1 2.1 0 1 1 3-3l.06.06a1.7 1.7 0 0 0 1.9.35H8.5a1.7 1.7 0 0 0 1-1.55V2a2.1 2.1 0 1 1 4.2 0v.1a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.9-.35l.06-.06a2.1 2.1 0 1 1 3 3l-.06.06a1.7 1.7 0 0 0-.35 1.9V8.5a1.7 1.7 0 0 0 1.55 1H22a2.1 2.1 0 1 1 0 4.2h-.1a1.7 1.7 0 0 0-1.55 1z" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
 function iconUser(active) { return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${active ? 2.4 : 2}"><circle cx="12" cy="8.5" r="3.5" /><path d="M4.5 20c1.4-3.6 4.3-5.5 7.5-5.5s6.1 1.9 7.5 5.5" stroke-linecap="round" /></svg>`; }
 function iconCompass(active, size) { size = size || 20; return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${active ? 2.4 : 2}"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2z" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+function iconChallenges(active) { return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${active ? 2.4 : 2}" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.1 14c.2-1 .7-1.7 1.4-2.5A4.7 4.7 0 0 0 18 8a6 6 0 0 0-12 0c0 1 .2 2.2 1.5 3.5.7.8 1.2 1.5 1.4 2.5"/><circle cx="12" cy="9" r="2.2"/></svg>`; }
 function iconStarSmall() { return `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.3 6.9.7-5.2 4.6 1.6 6.8L12 16.9l-6.2 3.5 1.6-6.8-5.2-4.6 6.9-.7L12 2z"/></svg>`; }
 function iconAudioWave(size) { size = size || 16; return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 6v12M20 10v4"/></svg>`; }
 function iconPlayFilled(size) { size = size || 16; return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`; }
@@ -8015,7 +9181,9 @@ function headerHtml() {
     return `
       <div class="mn-detail-header">
         <button class="mn-iconbtn" onclick="closeChannel()" title="Back">${iconBack()}</button>
-        ${c ? avatarHtml(c.name, "chan_" + c.id, c.avatarUrl) : ""}
+        ${c ? (c.ownerId === (state.user && state.user.uid)
+  ? `<button class="mn-header-avatar-btn" onclick="openChannelAvatarEdit()" title="Edit channel photo">${avatarHtml(c.name, "chan_" + c.id, c.avatarUrl)}</button>`
+  : avatarHtml(c.name, "chan_" + c.id, c.avatarUrl)) : ""}
         <div class="mn-detail-header-titlewrap">
           <span class="mn-detail-header-title">${c ? escapeHtml(c.name || "Channel") : "Channel"}</span>
           ${c ? `<span class="mn-detail-header-sub">${formatFollowerCount(c.subscriberCount || 0)} subscriber${(c.subscriberCount || 0) === 1 ? "" : "s"}</span>` : ""}
@@ -8215,6 +9383,7 @@ function render() {
     : state.screen === "create" ? renderCreate()
     : state.screen === "profile" ? renderProfile()
     : state.screen === "discover" ? renderDiscover()
+    : state.screen === "challenges" ? (state.challengePlay ? renderChallengePlay() : renderChallenges())
     : state.screen === "userProfile" ? renderUserProfile()
     : state.screen === "notifications" ? renderNotifications()
     : state.screen === "messages" ? renderMessages()
@@ -8290,7 +9459,8 @@ function render() {
         <nav class="mn-nav">
           <button class="mn-navbtn ${state.screen === "home" ? "mn-navbtn-active" : ""}" onclick="selectScreen('home')">${iconHome(state.screen === "home")}<span>Home</span></button>
           <button class="mn-navbtn ${state.screen === "discover" ? "mn-navbtn-active" : ""}" onclick="selectScreen('discover')">${iconCompass(state.screen === "discover", 22)}<span>Discover</span></button>
-          <button class="mn-navbtn mn-navbtn-create" onclick="selectScreen('create')"><span class="mn-fab">${iconPencil()}</span><span>Create</span></button>
+          <button class="mn-navbtn mn-navbtn-create" onclick="selectScreen('create')"><span class="mn-fab">${iconPlus()}</span><span>Create</span></button>
+          <button class="mn-navbtn ${state.screen === "challenges" ? "mn-navbtn-active" : ""}" onclick="selectScreen('challenges')">${iconChallenges(state.screen === "challenges")}<span>Challenges</span></button>
           <button class="mn-navbtn ${state.screen === "profile" ? "mn-navbtn-active" : ""}" onclick="selectScreen('profile')">${iconUser(state.screen === "profile")}<span>Profile</span></button>
         </nav>
         ${authModalHtml()}
@@ -8301,8 +9471,12 @@ function render() {
         ${commentsSheetHtml()}
         ${newChatSheetHtml()}
         ${createChannelSheetHtml()}
+        ${channelAvatarEditSheetHtml()}
         ${channelComposerSheetHtml()}
         ${categoryPickerHtml()}
+        ${donationSetupModalHtml()}
+        ${donationPopupHtml()}
+        ${donationNetworkPickerHtml()}
       </div>
       ${rightPanelHtml()}
     </div>
@@ -8313,11 +9487,12 @@ function render() {
   // momentum-scrolls through, common on mobile) moves the feed behind the
   // overlay; closing the sheet then lands you on a different post than the
   // one you opened it from, which reads as the feed "jumping".
-  const anyOverlayOpen = !!(state.authModal || state.shareModal || state.commentsOpen || state.reelsViewerOpen || state.signOutConfirmOpen || state.regionPickerOpen || state.categoryPickerOpen || state.newChatOpen || state.createChannelOpen || state.channelComposerOpen);
+  const anyOverlayOpen = !!(state.authModal || state.shareModal || state.commentsOpen || state.reelsViewerOpen || state.signOutConfirmOpen || state.regionPickerOpen || state.categoryPickerOpen || state.newChatOpen || state.createChannelOpen || state.channelComposerOpen || state.donationSetupOpen || state.donationPopupChannel);
   document.body.style.overflow = anyOverlayOpen ? "hidden" : "";
   if (state.screen === "create") autoGrow(document.querySelector(".mn-compose-textarea"));
-  if (state.screen === "home") observeFeedSentinel();
+  if (state.screen === "home") { observeFeedSentinel(); observeFeedViews(); }
   if (state.screen === "chat") scrollChatToBottom();
+  bindChallengeLongPress();
 }
 // lightweight partial refresh for the search box so it doesn't lose focus while typing
 function renderFeedOnly() {
@@ -8342,6 +9517,7 @@ function renderFeedOnly() {
     );
   }
   observeFeedSentinel();
+  observeFeedViews();
   updateNewPostsPill();
 }
 
@@ -8503,6 +9679,28 @@ function updateAnswersListOnly(id) {
 }
 
 window.selectScreen = selectScreen;
+window.openCreateChallenge = openCreateChallenge;
+window.closeCreateChallenge = closeCreateChallenge;
+window.setChallengeTitle = setChallengeTitle;
+window.addChallengeQuestion = addChallengeQuestion;
+window.removeChallengeQuestion = removeChallengeQuestion;
+window.addChallengeOption = addChallengeOption;
+window.removeChallengeOption = removeChallengeOption;
+window.setChallengesTab = setChallengesTab;
+window.setChallengesLeaderboardPeriod = setChallengesLeaderboardPeriod;
+window.setChallengeStatsPeriod = setChallengeStatsPeriod;
+window.setChallengeCoverUrl = setChallengeCoverUrl;
+window.commitChallengeCover = commitChallengeCover;
+window.setChallengeQuestionTimeLimit = setChallengeQuestionTimeLimit;
+window.setChallengeTotalTimeLimit = setChallengeTotalTimeLimit;
+window.recordChallengeAttempt = recordChallengeAttempt;
+window.openChallengePlay = openChallengePlay;
+window.selectChallengeAnswer = selectChallengeAnswer;
+window.closeChallengePlay = closeChallengePlay;
+window.setChallengeQuestionText = setChallengeQuestionText;
+window.setChallengeOption = setChallengeOption;
+window.setChallengeCorrect = setChallengeCorrect;
+window.submitChallenge = submitChallenge;
 window.goToFeed = goToFeed;
 window.setSortMode = setSortMode;
 window.openChannelsScreen = openChannelsScreen;
@@ -8517,12 +9715,29 @@ window.setChannelFeedFilter = setChannelFeedFilter;
 window.dismissChannelLivePill = dismissChannelLivePill;
 window.openCreateChannel = openCreateChannel;
 window.closeCreateChannel = closeCreateChannel;
+window.openChannelAvatarEdit = openChannelAvatarEdit;
+window.closeChannelAvatarEdit = closeChannelAvatarEdit;
+window.setChannelAvatarEditUrl = setChannelAvatarEditUrl;
+window.saveChannelAvatarEdit = saveChannelAvatarEdit;
+window.openDonationSetup = openDonationSetup;
+window.openDonationSetup = openDonationSetup;
+window.openDonationNetworkPicker = openDonationNetworkPicker;
+window.closeDonationNetworkPicker = closeDonationNetworkPicker;
+window.chooseDonationNetwork = chooseDonationNetwork;
+window.openDonationSetupById = openDonationSetupById;
+window.closeDonationSetup = closeDonationSetup;
+window.setDonationField = setDonationField;
+window.saveDonationSetup = saveDonationSetup;
+window.copyDonationLink = copyDonationLink;
+window.closeDonationPopup = closeDonationPopup;
+window.copyDonationNumber = copyDonationNumber;
 window.setCreateChannelField = setCreateChannelField;
 window.setCreateChannelAvatar = setCreateChannelAvatar;
 window.commitCreateChannelAvatar = commitCreateChannelAvatar;
 window.submitCreateChannel = submitCreateChannel;
 window.toggleSubscribeChannel = toggleSubscribeChannel;
 window.shareChannel = shareChannel;
+window.shareChallenge = shareChallenge;
 window.openChannelComposer = openChannelComposer;
 window.closeChannelComposer = closeChannelComposer;
 window.setChannelPostType = setChannelPostType;
@@ -8669,6 +9884,7 @@ new MutationObserver(scheduleMarkTruncated).observe(document.getElementById("roo
 render();
 
 maybeOpenSharedChannel();
+maybeOpenSharedChallenge();
 trackEvent("screen_view", { screen_name: "home" });
 </script>
 </body>
