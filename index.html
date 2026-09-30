@@ -6,10 +6,23 @@
 <meta name="color-scheme" content="light">
 <!-- REPLACE -->
 <title>Free Profit & Loss Calculator & Break-Even Tool | Menya</title>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8KSBHHXKHQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-8KSBHHXKHQ', { send_page_view: false });
+  const SCREEN_NAMES = {homeScreen:'Home',appScreen:'Calculator',signupScreen:'Sign up',loginScreen:'Log in',profileScreen:'Profile'};
+  function trackScreen(id){
+    try { gtag('event','page_view',{ page_title: SCREEN_NAMES[id] || id, page_location: location.origin + location.pathname + '#' + id }); } catch(e){}
+  }
+  function trackEvent(name, params){ try { gtag('event', name, params || {}); } catch(e){} }
+</script>
 <meta name="description" content="Free profit and loss calculator. Enter revenue and costs to see net profit or loss, margins and your break-even point instantly. No spreadsheet needed.">
 <link rel="canonical" href="https://menya.site/">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#0D3A2B">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -60,11 +73,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- REPLACE -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#E9EFEC;
-  --card:#FBFCFB;
+  --paper:#FFFFFF;
+  --card:#FFFFFF;
   --ink:#13251E;
   --muted:#4F625A;
   --line:#CBD7D1;
@@ -80,7 +93,7 @@
   --display:'Inter','Segoe UI',system-ui,sans-serif;
 --body:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
 }
-*{box-sizing:border-box;min-width:0} html,body{overflow-x:hidden;max-width:100%} img,svg,video,canvas,table{max-width:100%} input,textarea,select,button{max-width:100%} p,h1,h2,h3,h4,span,div{overflow-wrap:break-word;word-break:break-word} .scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+*{box-sizing:border-box;min-width:0} html,body{overflow-x:clip;max-width:100%} img,svg,video,canvas,table{max-width:100%} input,textarea,select,button{max-width:100%} p,h1,h2,h3,h4,span,div{overflow-wrap:break-word;word-break:break-word} .scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0;background:var(--paper);color:var(--ink);
@@ -364,7 +377,7 @@ table.heat{width:100%;border-collapse:separate;border-spacing:3px;table-layout:f
 /* REPLACE */
 .nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0;position:sticky;top:0;z-index:50;background:var(--paper)}
 /* REPLACE */
-.brand{display:flex;align-items:center;gap:9px;font:700 18px 'Quicksand',sans-serif;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.brand{display:flex;align-items:center;gap:9px;font:700 18px var(--display);letter-spacing:-.01em;color:var(--ink);text-decoration:none}
 
 /* REPLACE */
 .nav-actions{display:flex;gap:6px;align-items:center}
@@ -432,11 +445,15 @@ table.heat{width:100%;border-collapse:separate;border-spacing:3px;table-layout:f
 
 /* Match Sign up + Log in to Home */
 .app-topbar .brand{font-size:18px}
-.auth-plain{margin-top:12px}
+.auth-plain{margin-top:clamp(56px,14vh,130px)}
 .auth-plain h3{font:700 22px/28px var(--display);letter-spacing:-.02em;margin:0 0 8px}
 .auth-plain .hint{font-size:14px;margin:0 0 22px}
 .su-kicker{font:700 12px var(--display);letter-spacing:.04em;color:rgb(var(--home));margin:0 0 6px}
 .su-field label{font-size:13.5px}
+.auth-perks{list-style:none;margin:28px 0 0;padding:18px 0 0;border-top:1px solid #DCE6E0;display:grid;gap:10px}
+.auth-perks li{font:500 14px/1.4 var(--body);color:var(--muted);padding-left:26px;position:relative}
+.auth-perks li::before{content:"✓";position:absolute;left:0;top:0;font-weight:700;color:rgb(var(--home))}
+.auth-tag{font:500 13px/1.5 var(--body);color:#8A9C93;text-align:center;margin:22px 0 0}
 .su-step input[type=text],.su-step input[type=email],.su-step input[type=password]{font-size:16px;height:46px}
 .su-step .cur-picker-btn{font-size:16px;height:46px}
 .su-primary{min-height:46px;border-radius:10px;font-size:15px}
@@ -672,6 +689,38 @@ textarea#profileNotes{font-size:16px}
 .rm-card{background:#111;color:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 8px 24px rgba(19,37,30,.18);font:600 14.5px/1.4 var(--body);pointer-events:auto;transform:translateY(-140%);opacity:0;transition:transform .35s ease,opacity .35s ease}
 .rm-card.in{transform:none;opacity:1}
 .rm-card small{display:block;font-weight:400;color:rgba(255,255,255,.75);font-size:13px}
+/* Type scale: 18pt / 12pt / 10pt, sans-serif only */
+html,body,body *{font-family:var(--body)!important;font-size:10pt!important}
+h1,h2{font-size:18pt!important;line-height:1.3!important}
+h3,h4,.brand{font-size:12pt!important;line-height:1.3!important}
+.fab{position:fixed;right:20px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:56px;height:56px;padding:0;border:0;border-radius:50%;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:40}
+#appScreen{position:fixed;left:0;right:0;bottom:0;top:64px;z-index:60;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+#appScreen h1,#appScreen .lede,#appScreen .disclaimer{display:none}
+#appScreen #profileBtn,#appScreen details{display:none}
+.x-close{min-width:44px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:12pt!important;line-height:1}
+/* Flat results: no dark card */
+#appScreen .verdict{background:none;color:var(--ink);border-radius:0;padding:0 0 18px;border-bottom:1px solid var(--line)}
+#appScreen .pitch-lines{display:none}
+#appScreen .v-kicker{color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+#appScreen .v-outcome{margin:4px 0 14px}
+#appScreen .v-board{display:flex;gap:32px}
+#appScreen .v-dash{display:none}
+#appScreen .v-side,#appScreen .v-side:first-child,#appScreen .v-side:last-child{flex-direction:column-reverse;align-items:flex-start;text-align:left}
+#appScreen .v-name{color:var(--muted);margin:0 0 2px}
+#appScreen .v-digit{color:var(--ink)}
+#appScreen .v-note{color:var(--muted);margin:14px 0 0}
+#appScreen .v-note b{color:var(--ink)}
+
+/* Plain text buttons: no outline, same size as other text */
+#appScreen .results-bar .btn,#copyPl{border:0;background:none;min-height:0;padding:8px 0;color:var(--pitch);font-weight:600}
+
+/* Simple rows instead of boxes */
+#appScreen .market,#appScreen .market:first-of-type{border:0;border-bottom:1px solid var(--line);padding:10px 0;margin:0}
+#appScreen .market dt{border:0;padding:0}
+#appScreen .readout{background:none;padding:0;min-height:0}
+.market dt{flex:0 0 45%;min-width:0}
+.market dd{flex:1 1 0;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+#profileScreen{padding-bottom:90px}
 </style>
 </head>
 <body>
@@ -682,7 +731,7 @@ textarea#profileNotes{font-size:16px}
 <a class="skip" href="#main">Skip to content</a>
 
 <!-- ================= HOME SCREEN ================= -->
-<div id="homeScreen">
+<div id="homeScreen" hidden>
   <div class="wrap">
     <nav class="nav">
       <a class="brand" href="#" id="homeLogo">Menya</a>
@@ -789,7 +838,7 @@ textarea#profileNotes{font-size:16px}
   <div class="wrap page auth-plain">
       <p class="su-kicker">Welcome back</p>
 <h3>Log in to Menya</h3>
-<p class="hint">Pick up where you left off.</p>
+<p class="hint">Pick up where you left off. Your sales, costs and profit are saved and waiting for you.</p>
 <form id="loginForm">
   <div class="su-step">
     <div class="su-field"><label for="liEmail">Email</label><input type="email" id="liEmail" required autocomplete="email" placeholder="you@example.com"></div>
@@ -801,11 +850,18 @@ textarea#profileNotes{font-size:16px}
 </form>
       
       <p class="modal-switch">New here? <button type="button" id="toSignup">Sign up</button></p>
+<ul class="auth-perks">
+  <li>See your profit and loss in seconds</li>
+  <li>Your calculations are saved to your account</li>
+  <li>Free to use, works on any phone</li>
+</ul>
+<p class="auth-tag">Menya: simple money tracking for small businesses</p>
   </div>
 </div>
 
 <!-- ================= PROFILE SCREEN ================= -->
 <div id="profileScreen" hidden>
+<button type="button" class="fab" onclick="document.getElementById('appScreen').hidden=false" aria-label="Open calculator"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg></button>
   <div class="wrap app-topbar">
     <a class="brand" href="#" id="profileLogo">Menya</a>
     
@@ -816,7 +872,7 @@ textarea#profileNotes{font-size:16px}
 <div class="profile-head">
   <div class="profile-toprow">
     <div class="profile-avatar" aria-hidden="true">
-      <img src="https://files.catbox.moe/j15uir.jpeg" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+      <img src="https://files.catbox.moe/e484t9.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
     </div>
     <button type="button" class="edit-pill" id="profileEditBtn">Edit Profile</button>
 <div class="more-menu-wrap">
@@ -969,9 +1025,10 @@ textarea#profileNotes{font-size:16px}
   <a class="brand" href="#" id="backHome">Menya</a>
   <div class="topbar-right">
     <button class="btn ghost" id="backHomeBtn">&larr; Home</button>
+<button type="button" class="btn ghost x-close" onclick="showProfile()" aria-label="Close">&#10005;</button>
     <!-- REPLACE -->
 <button class="avatar-btn" id="profileBtn" aria-label="Open profile">
-  <img src="https://files.catbox.moe/j15uir.jpeg" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+  <img src="https://files.catbox.moe/e484t9.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
 </button>
   </div>
 </div>
@@ -1292,12 +1349,12 @@ fbAuth.onAuthStateChanged(user => {
   const onAuthPages = !$('#signupScreen').hidden || !$('#loginScreen').hidden;
   if (user) {
     cloudLoad(user);
-    if (!$('#homeScreen').hidden || onAuthPages) showScreen('appScreen', false);
+    cloudLoad(user).then(() => { if (!onAuthPages) showProfile(); hideBoot(); });
   } else {
     cloudClear();
-    if (!onAuthPages) showScreen('homeScreen', false);
+    if (!onAuthPages) showScreen('loginScreen', false);
   }
-  hideBoot();
+  if (!user) hideBoot();
 });
 function getCurrency(){
   try { return CACHE.profile.currency || 'USD'; }
@@ -1358,6 +1415,7 @@ const SCREENS = ['homeScreen','appScreen','signupScreen','loginScreen','profileS
 /* REPLACE */
 function showScreen(id, push) {
   SCREENS.forEach(s => { $('#' + s).hidden = (s !== id); });
+trackScreen(id);
   window.scrollTo(0, 0);
   if (push !== false) { try { history.pushState({ screen: id }, '', '#' + id); } catch(e) {} }
 }
@@ -1365,11 +1423,11 @@ window.addEventListener('popstate', e => {
   $('#profileNotesScreen').hidden = true;
   $('#plannerScreen').hidden = true;
   if (e.state && e.state.overlay) return;
-  let id = (e.state && e.state.screen) || 'homeScreen';
+  let id = (e.state && e.state.screen) || 'loginScreen';
 if (fbAuth.currentUser && id === 'homeScreen') id = 'appScreen';
   showScreen(id, false);
 });
-function showHome(){ showScreen(fbAuth.currentUser ? 'appScreen' : 'homeScreen'); }
+function showHome(){ showScreen(fbAuth.currentUser ? 'appScreen' : 'loginScreen'); }
 function showApp(){ showScreen('appScreen'); if (typeof renderAlertCards === 'function') renderAlertCards(); }
 function showSignup(){ showScreen('signupScreen'); goStep(1); }
 function showLogin(){ showScreen('loginScreen'); }
@@ -1418,8 +1476,8 @@ $('#signupForm').addEventListener('submit', async e => {
       phone: $('#suPhone').value.trim(),
       currency: $('#suCurrency').value
     });
-    showApp();
-    toast('Account created \u2014 let\u2019s calculate');
+    showProfile();
+    toast('Account created \u2014 let\u2019s calculate'); trackEvent('sign_up', { method: 'email' });
   } catch(err){
     console.error(err);
     toast(authMessage(err));
@@ -1486,8 +1544,8 @@ $('#loginForm').addEventListener('submit', async e => {
   try {
     const cred = await fbAuth.signInWithEmailAndPassword($('#liEmail').value.trim(), $('#liPassword').value);
     await cloudLoad(cred.user);
-    showApp();
-    toast('Welcome back');
+    showProfile();
+    toast('Welcome back'); trackEvent('login', { method: 'email' });
   } catch (err) {
     console.error(err);
     toast(authMessage(err));
@@ -2121,12 +2179,14 @@ $('#enableNotif').addEventListener('click', () => {
   if (!('Notification' in window)) return;
   Notification.requestPermission().then(updateNotifStatus);
 });
-function notify(title, body){
+function notify(title, body) {
+  title = 'Menya · ' + title;
   if (!('Notification' in window) || Notification.permission !== 'granted'){
     toast(title + (body ? ' — ' + body : ''));
     return;
   }
-  const opts = { body, tag: title, renotify: true, requireInteraction: false };
+  const logo = new URL('./icon-192.png', location.href).href;
+const opts = { body, icon: logo, tag: title, renotify: true, requireInteraction: false };
   // Mobile browsers (Android Chrome especially) require the service-worker
   // route — the plain Notification() constructor throws or is silently
   // dropped there. Desktop supports both, so this path covers phones too.
@@ -2473,7 +2533,8 @@ $('#copyPl').addEventListener('click', () => {
 /* ---------- saved calculations (localStorage) ---------- */
 const SAVE_KEY = 'pl_saved_calcs';
 function loadSaved(){ return CACHE.calcs; }
-function saveCalc(entry){
+function saveCalc(entry) {
+  trackEvent('calculation_saved');
   CACHE.calcs.unshift(entry);
   CACHE.calcs = CACHE.calcs.slice(0, 500);
   cloudSave('calcs');
@@ -2621,7 +2682,7 @@ renderSaved();
   box.className = 'screen-overlay';
   box.hidden = true;
   box.innerHTML = `
-  <button type="button" class="btn ghost" id="helpClose">&larr; Back</button>
+  
   <h3 class="page-title">Help</h3>
   <p class="hint">Tap a topic to open it. Everything you need to use Menya is here.</p>
 
@@ -2748,7 +2809,7 @@ renderSaved();
   }
   const btn = $('#moreHelp');
   if (btn) btn.addEventListener('click', openHelp);
-  $('#helpClose').addEventListener('click', () => history.back());
+  
   window.addEventListener('popstate', () => { box.hidden = true; });
 })();
 
