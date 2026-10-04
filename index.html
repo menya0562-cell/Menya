@@ -484,6 +484,163 @@ body.chat-open[data-ctype="tv"] #vwrap.show{position:static;width:auto;max-width
 body.chat-open[data-ctype="tv"] #vwrap video{box-shadow:none;cursor:default}
 body.chat-open .vinfo{display:flex}
 }
+<style id="menya-media-ui">
+/* 1) Grid: 1 col phone, 2 tablet, 3 desktop, 4 wide */
+#list>.hs,#list>.fh{grid-column:1/-1}
+@media(min-width:640px){#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;align-items:start}}
+@media(min-width:1024px){.feed{max-width:1240px}#list{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}}
+@media(min-width:1440px){.feed{max-width:1560px}#list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* 2) Section heading */
+.fh h2{font-size:28px;line-height:36px}
+.fh span{display:none}
+
+/* 3) LIVE TV card */
+.st.large.ltv{padding:16px 0 20px;border-bottom:1px solid var(--divider)}
+.st.large.ltv .aw{margin:0 0 14px}
+.st.large.ltv .art.wide{aspect-ratio:16/9;border:1px solid var(--divider);border-radius:16px;box-shadow:none}
+.st.large.ltv .aw .cov{border-radius:16px}
+.st.large.ltv .lv{left:14px;bottom:14px;padding:5px 10px;border-radius:8px;font-size:14px;line-height:20px;font-weight:700;letter-spacing:.3px}
+.st.large.ltv .sh{display:grid;grid-template-columns:20px 1fr;column-gap:10px;row-gap:4px;align-items:center}
+.st.large.ltv .sh .ava{width:20px;height:20px;border-radius:5px;border:1px solid var(--divider);overflow:hidden}
+.st.large.ltv .sh .mt{font:400 16px/22px var(--font);color:var(--ink)}
+.st.large.ltv .sh .nm{font:400 24px/30px var(--font);color:var(--ink)}
+.st.large.ltv.on .art.wide{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.st.on.ltv .nm{text-decoration:none;color:var(--accent-ink)}
+
+/* 4) VIDEO card */
+.st.large.vid{padding:0 0 22px;border-bottom:0}
+.st.large.vid .aw{margin:0 -16px}
+.st.large.vid .art.wide{aspect-ratio:16/9;border-radius:0;box-shadow:none}
+.st.large.vid .aw .cov{border-radius:0}
+.st.large.vid .sh{display:flex;align-items:flex-start;gap:12px;padding:12px 0 0}
+.st.large.vid .sh>div:last-child{display:block;min-width:0}
+.st.large.vid .sh .ava{width:40px;height:40px;border-radius:50%;flex:none}
+.st.large.vid .sh .ava span{font-size:14px}
+.st.large.vid .sh .nm{font:500 16px/22px var(--font);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.st.large.vid .sh .mt{font:400 14px/20px var(--font);color:var(--mute)}
+@media(min-width:640px){
+  .st.large.vid .aw{margin:0}
+  .st.large.vid .art.wide,.st.large.vid .aw .cov{border-radius:12px}
+  .st.large.ltv{border-bottom:0}
+}
+
+/* 5) RADIO card */
+.st.list{flex-direction:row;align-items:center;gap:14px;padding:12px;margin:0 0 12px;border:1px solid var(--divider);border-radius:16px}
+.st.list .sq{width:72px;height:72px;flex:none;border-radius:12px}
+.st.list .sr{flex:1;min-width:0}
+.st.list .ttl{font:500 16px/22px var(--font);margin:2px 0 6px;-webkit-line-clamp:2}
+.st.list .cat{color:var(--mute);font-size:13px;line-height:18px}
+.st.list.on{border-color:var(--accent);background:var(--surface2)}
+.pbtn{flex:none;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+
+/* 6) Top slider smaller on tablet/desktop */
+@media(min-width:640px){
+  .hs .hc{flex:none;width:340px;max-width:340px;aspect-ratio:16/11 !important}
+  .hs .hb{min-height:84px}
+  .hs .hi.has{height:calc(100% - 84px) !important}
+}<style id="menya-yt-tweaks">
+.st.large.vid .lv{left:auto;right:10px;bottom:10px;padding:3px 7px;border-radius:6px;font-size:13px;font-weight:700}
+.st.large.vid .sh .nm{font:500 16px/22px var(--font)}
+.st.large.vid .sh .mt{font:400 14px/20px var(--font);color:var(--mute)}
+.st.large.vid.on .nm{color:var(--accent-ink)}
+.st.large.vid .art.wide{border-bottom:1px solid var(--divider)}
+@media(min-width:640px){.st.large.vid .art.wide{border:1px solid var(--divider)}}
+</style>
+<style id="menya-desc">
+.dsc{font:400 14px/20px var(--font);color:var(--mute);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.st.list .dsc{font-size:13px;line-height:18px}
+</style>
+<style id="menya-radio-flat">
+/* RADIO: flat rows like the activity list */
+.st.list{position:relative;display:flex;flex-direction:row;align-items:flex-start;gap:14px;padding:12px 0;margin:0;border:0;border-radius:0;background:none}
+.st.list.on{background:none;border:0}
+.st.list .sq{width:56px;height:56px;flex:none;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.art.has.sq{box-shadow:0 1px 4px rgba(0,0,0,.14)}
+
+/* small round badge on the logo, bottom-right */
+.st.list::before{content:"▶";position:absolute;left:40px;top:46px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;border:2px solid #fff;display:grid;place-items:center;font-size:8px;line-height:1;padding-left:1px;z-index:2}
+.st.list.on::before{content:"♪";font-size:11px;padding-left:0}
+
+/* text: bold name, then grey lines */
+.st.list .sr{flex:1;min-width:0;display:flex;flex-direction:column}
+.st.list .ttl{order:1;font:700 16px/22px var(--font);color:var(--ink);margin:0;-webkit-line-clamp:2}
+.st.list .cat{order:2;font:400 15px/21px var(--font);color:var(--mute);margin-top:1px}
+.st.list .dsc{order:3;font:400 14px/20px var(--font);color:var(--mute);margin-top:2px}
+.st.list .sm{display:none}
+.st.list.on .sm{display:flex;order:4;margin-top:2px}
+.st.list.on .sm .ava{display:none}
+.st.list.on .sm .mt{color:var(--accent-ink);font-weight:500}
+.st.on.list .ttl{text-decoration:none}
+
+/* right side: quiet play button */
+.st.list .pbtn{align-self:center;width:44px;height:44px;border-radius:12px;background:var(--tint);color:var(--ink);box-shadow:none;font-size:14px}
+.st.list.on .pbtn{background:var(--sel);color:var(--sel-ink)}
+.st.list .eq{display:flex;gap:3px;align-items:flex-end;height:16px}
+.st.list .eq i{display:block;width:3px;height:100%;background:currentColor;border-radius:2px;animation:rq .9s ease-in-out infinite alternate}
+.st.list .eq i:nth-child(2){animation-delay:-.3s}
+.st.list .eq i:nth-child(3){animation-delay:-.6s}
+@keyframes rq{from{height:4px}to{height:16px}}
+</style>
+<style id="menya-top-yt">
+/* 1) Remove the heading row (For You / Sports ... + view switch) */
+#list>.fh{display:none!important}
+#list>.hs{margin-bottom:10px}
+
+/* 2) Top slider: YouTube-style cards */
+#list .hs{gap:14px;scroll-snap-type:x proximity;scroll-padding-left:var(--pad);padding-bottom:6px}
+#list .hs .hc{flex:none;display:block;position:relative;width:86%!important;max-width:420px!important;
+  aspect-ratio:auto!important;height:auto!important;background:none!important;color:var(--ink)!important;
+  border-radius:0!important;overflow:visible!important;scroll-snap-align:start}
+@media(min-width:640px){#list .hs .hc{width:340px!important}}
+
+/* image area: 16:9 */
+#list .hs .hc .hi{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;
+  transform:none!important;display:grid!important;place-items:center;width:100%!important;height:auto!important;
+  aspect-ratio:16/9!important;border-radius:12px!important;overflow:hidden;opacity:1!important;
+  font-size:3rem;font-weight:800;color:hsl(var(--h,210) 45% 32%);background:hsl(var(--h,210) 30% 91%)!important}
+#list .hs .hc .hi.has,#list .hs .hc .hi.def{background:#fff!important;box-shadow:inset 0 0 0 1px var(--divider);font-size:0}
+#list .hs .hc .hi.has img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  padding:6%!important;object-fit:contain!important;background:transparent!important}
+
+/* "1 of 13" badge on the image */
+#list .hs .hc .hn{top:10px!important;right:10px!important;z-index:3;color:#fff;background:rgba(0,0,0,.6);
+  padding:2px 8px;border-radius:6px;font:500 12px/18px var(--font)!important}
+
+/* text under the image: avatar + title + channel line */
+#list .hs .hc .hb{position:static!important;inset:auto!important;background:none!important;min-height:0!important;
+  padding:12px 0 0!important;display:grid!important;grid-template-columns:40px minmax(0,1fr);column-gap:12px;
+  align-items:start;z-index:auto;color:var(--ink)}
+#list .hs .hc .hsrc{display:contents!important}
+#list .hs .hc .hsrc .art{grid-column:1;grid-row:1/3;width:40px!important;height:40px!important;border-radius:50%!important;
+  background:#fff;box-shadow:inset 0 0 0 1px var(--divider)}
+#list .hs .hc .hsrc .art span{font-size:14px}
+#list .hs .hc .ht{grid-column:2;grid-row:1;font:500 16px/22px var(--font)!important;color:var(--ink);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;letter-spacing:0}
+#list .hs .hc .hsrc>div:not(.art){grid-column:2;grid-row:2;font:400 14px/20px var(--font);color:var(--mute)}
+</style>
+<style id="menya-yt-header">
+/* Header + whole page in the same YouTube look */
+.top{background:#fff;border-bottom:0;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.hdr{height:56px}
+.sbar{padding:0 0 4px}
+.search{height:40px;background:#f2f2f2;border:0;border-radius:999px}
+.search:focus-within{background:#fff;box-shadow:0 0 0 2px var(--accent)}
+
+/* category chips: grey pills, selected = dark */
+.chips{gap:8px;margin:0 calc(-1*var(--pad));padding:8px var(--pad) 12px;scroll-padding-left:var(--pad)}
+.chip{height:32px;padding:0 12px;border-radius:8px;background:#f2f2f2;color:var(--ink);font:500 14px/32px var(--font)}
+.chip:hover{background:#e5e5e5}
+.chip[aria-pressed=true]{background:#0f0f0f;color:#fff}
+
+/* video cards: no lines, same rhythm everywhere */
+#list .st.large{border:0!important}
+#list .st.large.vid .art.wide{border:0!important}
+@media(min-width:640px){#list .st.large.vid .art.wide{border:0!important}}
+
+/* channels with no logo: soft grey block with a small icon instead of a huge one */
+#list .st .art.wide.def{background:#f2f2f2!important}
+#list .st .art.wide.def img{padding:18%!important;background:#f2f2f2!important}
 </style>
 </head>
 <body>
@@ -749,7 +906,7 @@ function slide(s,i,n){
 function story(s){
   const mode=s.type==="radio"?"list":fv;
   const on=s.id===pid,b=document.createElement("button");
-  b.className="st "+mode+(on?" on":"");b.setAttribute("aria-label",(on?"Playing ":s.type==="tv"?"Watch ":"Play ")+s.name);
+  b.className="st "+mode+(on?" on":"")+(s.type==="tv"?" vid":"");b.setAttribute("aria-label",(on?"Playing ":s.type==="tv"?"Watch ":"Play ")+s.name);
   if(mode==="large"){
     const head=document.createElement("div");head.className="sh";
     const who=document.createElement("div");who.append(txt("nm",s.name),txt("mt",s.meta));
@@ -763,9 +920,75 @@ if (s.type === "tv") w.dataset.pv = s.id;
     const m=document.createElement("div");m.className="sm";
     m.append(art(s,"ava mini"),txt("mt",on?"Playing now":kind(s)));
     r.append(txt("cat",s.meta),txt("ttl",s.name),m);
-    b.append(art(s,"sq"),r);
+    b.append(art(s,"sq"),r);b.insertAdjacentHTML("beforeend",'<span class="pbtn">'+(on?EQ:"▶")+"</span>");
   }
   b.onclick=()=>play(all.indexOf(s));return b;
+}
+/* ===== MENYA DESCRIPTIONS ===== */
+const DESC={io:null,q:[],busy:0,mem:{}};
+const descKey=s=>"d2:"+s.type+":"+s.name.toLowerCase();
+function descPut(c,t){
+  if(!t||!c.isConnected)return;
+  const h=c.querySelector(".sh>div:last-child,.sr");
+  if(!h)return;
+  let d=h.querySelector(".dsc");
+  if(!d){d=document.createElement("div");d.className="dsc";h.appendChild(d)}
+  d.textContent=t;
+}
+/* Your own texts: one line per channel, key = exact name shown on the card */
+const DESC_TXT={
+  // "BTN TV":"Write your description here.",
+};
+function descFallback(s){
+  if(s.type==="radio")return "Live radio station · tap to listen.";
+  return s.cat==="rw"?"Live Rwandan TV channel · tap to watch.":"Live TV channel · tap to watch.";
+}
+async function descFetch(s){
+  const rw=s.type==="radio"||s.cat==="rw";
+  const q=s.name+(s.type==="radio"?" radio station Rwanda":rw?" television Rwanda":" television channel");
+  const u="https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&gsrsearch="+encodeURIComponent(q)+"&prop=extracts&exintro=1&explaintext=1&exsentences=2";
+  const r=await fetch(u);if(!r.ok)throw 0;
+  const j=await r.json();
+  const p=j.query&&Object.values(j.query.pages)[0];
+  if(!p||!p.extract)return "";
+  const toks=s.name.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w&&!["tv","radio","fm","television","channel","rwanda"].includes(w));
+  const title=p.title.toLowerCase();
+  if(!toks.length||!toks.every(w=>title.includes(w)))return "";
+  if(rw&&!/rwanda/i.test(p.extract))return "";
+  return p.extract.replace(/\s+/g," ").trim();
+}
+function descPump(){
+  while(DESC.busy<2&&DESC.q.length){
+    const [c,s,k]=DESC.q.shift();DESC.busy++;
+    descFetch(s).then(t=>{
+      DESC.mem[k]=t;
+      try{localStorage.setItem(k,JSON.stringify({t:Date.now(),d:t}))}catch(e){}
+      descPut(c,t);
+    }).catch(()=>{}).finally(()=>{DESC.busy--;descPump()});
+  }
+}
+function descFill(c){
+  const s=c._s;if(!s)return;
+  if(s.desc){descPut(c,s.desc);return}
+  if(DESC_TXT[s.name]){descPut(c,DESC_TXT[s.name]);return}
+  descPut(c,descFallback(s));
+  const k=descKey(s);
+  if(k in DESC.mem){descPut(c,DESC.mem[k]);return}
+  try{
+    const v=JSON.parse(localStorage.getItem(k)||"null");
+    if(v&&Date.now()-v.t<6048e5){DESC.mem[k]=v.d;descPut(c,v.d);return}
+  }catch(e){}
+  DESC.q.push([c,s,k]);descPump();
+}
+function descScan(){
+  if(DESC.io)DESC.io.disconnect();
+  DESC.q.length=0;
+  const cards=[...$("list").querySelectorAll(".st")];
+  if(!window.IntersectionObserver){return}
+  DESC.io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){DESC.io.unobserve(e.target);descFill(e.target)}
+  }),{rootMargin:"300px"});
+  cards.forEach((c,i)=>{const s=view[i];if(s){c._s=s;DESC.io.observe(c)}});
 }
 function render(){
   const q=$("q").value.trim().toLowerCase();
@@ -788,7 +1011,7 @@ function render(){
     const fh=document.createElement("div");fh.className="fh";
     fh.innerHTML="<h2>"+(q?"Results":HEAD[tab])+'</h2><span>Feed view</span><div class="seg" role="group" aria-label="Feed view"><button data-v="list" aria-label="List view" aria-pressed="'+(fv==="list")+'">'+LIST_I+'</button><button data-v="large" aria-label="Large view" aria-pressed="'+(fv==="large")+'">'+LARGE_I+"</button></div>";
     fh.querySelectorAll("button").forEach(b=>b.onclick=()=>{fv=b.dataset.v;render()});
-    L.appendChild(fh);feed.forEach(s=>L.appendChild(story(s)));pvScan();
+    L.appendChild(fh);feed.forEach(s=>L.appendChild(story(s)));descScan();pvScan();
   }
   const s=cur>=0?all[cur]:null;if(s)paint($("bart"),s);
 }
@@ -1301,7 +1524,7 @@ try{
       if(!x||x.active===false||!x.name||!/^https:\/\//i.test(x.url||""))return;
       const isTv=x.type==="tv";
       const cat=x.cat&&x.cat!=="home"?x.cat:(isTv?"rw":"");
-      const it={id:"c:"+d.id,type:isTv?"tv":"radio",name:x.name,url:x.url,icon:x.icon||"",meta:x.meta||(isTv?"TV channel":"Radio"),_t:x.created||0};
+      const it={id:"c:"+d.id,type:isTv?"tv":"radio",name:x.name,url:x.url,icon:x.icon||"",meta:x.meta||(isTv?"TV channel":"Radio"),desc:x.desc||"",_t:x.created||0};
       if(cat)it.cat=cat;
       if(cat&&!KNOWN_CATS.includes(cat)){const lb=x.catLabel||cat;HEAD[cat]=lb;TITLES[cat]=lb;addChip(cat,lb)}
       list.push(it);
