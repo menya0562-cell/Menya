@@ -592,6 +592,7 @@ body.stage-on.waiting #wait{display:flex}
 #wait i{width:34px;height:34px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:gsp .8s linear infinite}
 #wait span{font:500 16px/22px var(--font);transition:opacity .25s}
 #wait span.sw{opacity:0}
+body.waiting #vwrap video::-webkit-media-controls{display:none !important}
 #ppb{display:none;width:44px;height:44px;border-radius:50%;flex:none;place-items:center;background:var(--sel);color:var(--sel-ink)}
 #ppb svg{width:22px;height:22px}
 body.stage-on #ppb{display:grid}
@@ -1465,7 +1466,7 @@ async function openShared(){
     }
   }
   if(i<0){notify("That channel is not available right now.");return}
-  play(i);openChat();
+  play(i);try{openStage(all[i])}catch(e){}
 }
 function chGet(){try{const c=JSON.parse(localStorage.getItem("chC")||"null");if(c&&c.l&&Date.now()-c.t<216e5){custom=c.l;merge();return Promise.resolve(null)}}catch(e){}return db.collection("channels").get()}
 const KNOWN_CATS=["rw","sports","movies","music","kids","documentary","adult"];
