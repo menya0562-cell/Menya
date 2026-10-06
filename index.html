@@ -1198,7 +1198,8 @@ function play(i){
 try{gtag("event","play_channel",{channel_name:s.name,channel_type:s.type,channel_category:s.cat||"radio"})}catch(e){}
   const isHls=/\.m3u8/i.test(s.url);
   if(isHls&&window.Hls&&Hls.isSupported()&&!au.canPlayType("application/vnd.apple.mpegurl")){
-    hls=new Hls({maxBufferLength:10,manifestLoadingMaxRetry:2,levelLoadingMaxRetry:2,fragLoadingMaxRetry:3});
+    hls = new Hls({ startLevel: 0, capLevelToPlayerSize: true, abrBandWidthFactor: 0.7, abrBandWidthUpFactor: 0.5, maxBufferLength: 30, maxMaxBufferLength: 60, backBufferLength: 20, maxBufferHole: 0.5, nudgeMaxRetry: 8, manifestLoadingMaxRetry: 3, levelLoadingMaxRetry: 4, fragLoadingMaxRetry: 6 });
+hls.on(Hls.Events.FRAG_LOADED, () => { rec = 0 });
     let rec=0;
     hls.on(Hls.Events.ERROR,(e,d)=>{
       dbg("HLS "+d.type+" / "+d.details+(d.response?" HTTP "+d.response.code:""));
@@ -1215,6 +1216,20 @@ try{gtag("event","play_channel",{channel_name:s.name,channel_type:s.type,channel
   if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:"Menya",artwork:s.icon?[{src:s.icon}]:[]})}
   render();
 }
+/* ===== PICTURE FREEZE WATCHDOG ===== */
+(()=>{let lf=-1,st=0;
+setInterval(()=>{
+  const s=cur>=0?all[cur]:null;
+  if(!s||s.type!=="tv"||au.paused||document.hidden||!au.videoWidth||!hls){st=0;lf=-1;return}
+  const q=au.getVideoPlaybackQuality?au.getVideoPlaybackQuality():null;
+  if(!q)return;
+  const f=q.totalVideoFrames-q.droppedVideoFrames;
+  if(f===lf){st++}else{st=0;lf=f}
+  if(st===3){try{hls.recoverMediaError()}catch(e){}}
+  if(st===6){try{hls.swapAudioCodec();hls.recoverMediaError()}catch(e){}}
+  if(st>=10){st=0;play(cur)}
+},1000)})();
+/* ===== END PICTURE FREEZE WATCHDOG ===== */
 /* ===== END TV FIX PATCH ===== */
 
 /* ===== INTERNATIONAL TV FIX ===== */
@@ -1913,7 +1928,8 @@ gres.addEventListener("touchmove", () => { if (document.activeElement === gq) gq
   addEventListener("resize",()=>{if(document.body.classList.contains("stage-on"))sizeCv()});
 
   let actx=null,ana=null,asrc=null,fd=null,td=null;
-  function hookAudio(){
+  function hookAudio() {
+  if (document.body.dataset.stype === "tv") return;
     try{
       const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
       if(!actx){actx=new AC();ana=actx.createAnalyser();ana.fftSize=256;ana.smoothingTimeConstant=0.6;fd=new Uint8Array(ana.frequencyBinCount);td=new Uint8Array(ana.fftSize)}
@@ -1926,7 +1942,8 @@ gres.addEventListener("touchmove", () => { if (document.activeElement === gq) gq
   }
   au.addEventListener("playing",()=>{setTimeout(hookAudio,300);setTimeout(hookAudio,1800)});
   document.addEventListener("click",()=>{if(actx&&actx.state==="suspended")actx.resume()});
-  function frame(){
+  function frame() {
+  if (document.body.dataset.stype === "tv") return;
     const w=cv.clientWidth,h=cv.clientHeight,on=!au.paused;
     t+=on?0.035:0.006;
     g.clearRect(0,0,w,h);
