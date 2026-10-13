@@ -625,6 +625,43 @@ body.stage-on #hearts{display:block}
 60%{opacity:1}
 100%{opacity:0;transform:translate(var(--x),calc(var(--up)*-1)) scale(var(--s)) rotate(var(--r))}}
 </style>
+<style>
+/* ===== MENYA FIX A: stable chat on phones + swipe video ===== */
+:root{--vvh:100dvh;--vvt:0px}
+#cin,.search input,#gq{font-size:16px !important}
+body.stage-on[data-stype="tv"] #vwrap.show{top:var(--vvt) !important}
+body.stage-on[data-stype="radio"] #stage{top:var(--vvt) !important}
+body.stage-on[data-stype="tv"] #chat,
+body.stage-on[data-stype="radio"] #chat{
+  top:calc(var(--vvt) + var(--tvh)) !important;
+  bottom:auto !important;
+  height:calc(var(--vvh) - var(--tvh)) !important;
+}
+body.stage-on.vfull #vwrap.show{top:0 !important;bottom:0 !important;left:0 !important;right:0 !important;width:100% !important;height:var(--vvh) !important;max-width:none !important;margin:0 !important;background:#000 !important;z-index:100 !important;display:flex !important;align-items:center;justify-content:center}
+body.stage-on.vfull #vwrap video{width:100% !important;height:100% !important;max-width:100% !important;aspect-ratio:auto !important;object-fit:contain !important}
+body.stage-on.vfull #chat,body.stage-on.vfull #bar{display:none !important}
+
+/* ===== MENYA FIX B: YouTube-style desktop (video left, chat right) ===== */
+@media (min-width:1024px){
+  body.stage-on .layout{visibility:hidden}
+  body.stage-on #vwrap,body.stage-on #vwrap *{visibility:visible !important}
+  body.stage-on[data-stype="tv"] #vwrap.show{top:0 !important;left:0 !important;right:400px !important;bottom:auto !important;width:auto !important;height:auto !important;max-width:none !important;background:var(--bg) !important;z-index:55 !important}
+  body.stage-on[data-stype="tv"] #vwrap video{width:100% !important;height:auto !important;aspect-ratio:16/9 !important;border-radius:0 !important;background:#000 !important}
+  body.stage-on[data-stype="tv"] #vwrap .vinfo{display:flex !important;padding:12px 16px;margin:0}
+  body.stage-on[data-stype="tv"] #sx{right:416px !important}
+  body.stage-on[data-stype="radio"] #stage{top:0 !important;bottom:auto !important;left:0 !important;right:400px !important;height:auto !important;width:auto !important;background:#000 !important}
+  body.stage-on[data-stype="radio"] #sbox{width:100% !important;height:auto !important;aspect-ratio:16/9}
+  body.stage-on[data-stype="radio"] #sx{right:16px !important}
+  body.stage-on[data-stype] #chat{top:0 !important;bottom:0 !important;left:auto !important;right:0 !important;width:400px !important;height:auto !important;border-left:1px solid var(--divider) !important;border-top:0 !important;z-index:52 !important}
+}
+
+/* ===== MENYA FIX C: search suggestions as a clean list (no cards) ===== */
+.gchips{display:flex;flex-direction:column;flex-wrap:nowrap;gap:0;padding:0 0 6px}
+.gchip{display:flex;align-items:center;gap:12px;width:100%;height:auto;padding:10px;border-radius:10px;background:none;font:500 15px/20px var(--font);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.gchip::before{content:attr(data-l);flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--tint2);color:var(--mute);font:600 13px var(--font)}
+.gchip:hover,.gchip:focus-visible{background:var(--tint)}
+.gh{padding:14px 10px 6px}
+</style>
 </head>
 <body>
   <div id="splash"><img src="icon-192.png" alt=""></div>
@@ -1463,7 +1500,9 @@ setTimeout(async () => {
 async function shareChat(){
   const s=all[cur];if(!s)return;
   const url=location.origin+location.pathname+"?c="+cid(s);
-  const text="Join the live chat on "+s.name+" ("+(s.type==="tv"?"TV":"Radio")+") on Menya";
+  const text = (s.type === "tv" ?
+  "📺 " + s.name + " is LIVE right now on Menya. People are already in the chat talking about it. Jump in 👇" :
+  "🎙️ " + s.name + " is on air right now on Menya. Tune in and join the live chat with everyone listening 👇");
   try{
     if(navigator.share){await navigator.share({title:"Menya – "+s.name,text,url});return}
     await navigator.clipboard.writeText(text+" "+url);notify("Link copied. Paste it to your friends.");
@@ -1796,7 +1835,7 @@ if (bar) bar.style.width = det ? tvPct + "%" : "0";
   }
 
   /* ---------- drawing ---------- */
-  const chips=list=>'<div class="gchips">'+list.map(x=>'<button type="button" class="gchip" data-s="'+esc2(x)+'">'+esc2(x)+'</button>').join("")+'</div>';
+  const chips=list=>'<div class="gchips">'+list.map(x=>'<button type="button" class="gchip" data-s="'+esc2(x)+'" data-l="'+esc2(x.charAt(0).toUpperCase())+'">'+esc2(x)+'</button>').join("")+'</div>';
   function bindChips(){
     gres.querySelectorAll(".gchip").forEach(b=>b.onclick=()=>{gq.value=b.dataset.s;gq.focus();run(b.dataset.s)});
   }
@@ -1894,7 +1933,13 @@ if (bar) bar.style.width = det ? tvPct + "%" : "0";
     openStage(s);
   }
 
-  gq.addEventListener("focus",()=>{loadWorldTv();if(gq.value.trim().length<2)showSuggestions()});
+  gq.addEventListener("focus", () => { loadWorldTv(); if (gq.value.trim().length < 2) showSuggestions() });
+
+/* show recommendations on page load, without clicking the search box */
+const refreshSugg = () => { if (gq.value.trim().length < 2) showSuggestions() };
+refreshSugg();
+let sTries = 0;
+const sIv = setInterval(() => { refreshSugg(); if (rwReady() || ++sTries > 40) clearInterval(sIv) }, 500);
   gq.addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(()=>run(gq.value),150)});
   gq.addEventListener("keydown",e=>{
     if(e.key==="Enter"){clearTimeout(timer);const f=gres.querySelector(".gr");if(f)f.click();else run(gq.value)}
@@ -1914,7 +1959,7 @@ gres.addEventListener("touchmove", () => { if (document.activeElement === gq) gq
   }
   function closeStage(){
     try{au.pause()}catch(e){}try{waitStop()}catch(e){}try{closeChat()}catch(e){}try{likeUnbind()}catch(e){}try{if(chatUnsub){chatUnsub();chatUnsub=null}}catch(e){}
-    document.body.classList.remove("stage-on");stage.setAttribute("aria-hidden","true");
+    document.body.classList.remove("stage-on","vfull");stage.setAttribute("aria-hidden","true");
     cancelAnimationFrame(raf);
   }
   $g("sx").onclick=closeStage;
@@ -1977,6 +2022,35 @@ const bh=4+Math.pow(bin,1.6)*h*0.8*(on?1:0);
     }
     raf=requestAnimationFrame(frame);
   }
+})();
+</script>
+<script>
+/* keyboard-stable layout: keeps the TV and chat in place when the phone keyboard opens */
+(function(){
+  var vv=window.visualViewport;if(!vv)return;
+  function fit(){
+    var s=document.documentElement.style;
+    s.setProperty("--vvh",vv.height+"px");
+    s.setProperty("--vvt",vv.offsetTop+"px");
+    if(document.activeElement&&document.activeElement.id==="cin")window.scrollTo(0,0);
+  }
+  vv.addEventListener("resize",fit);
+  vv.addEventListener("scroll",fit);
+  document.addEventListener("focusin",function(e){if(e.target.id==="cin")setTimeout(fit,100)});
+  fit();
+})();
+
+/* swipe the TV video down = full screen, swipe up = back to video + chat */
+(function(){
+  var wrap=document.getElementById("vwrap"),sx=0,sy=0;
+  wrap.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  wrap.addEventListener("touchend",function(e){
+    if(document.body.dataset.stype!=="tv")return;
+    var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Math.abs(dy)<60||Math.abs(dy)<Math.abs(dx))return;
+    if(dy>0)document.body.classList.add("vfull");
+    else document.body.classList.remove("vfull");
+  },{passive:true});
 })();
 </script>
 </body>
