@@ -662,7 +662,8 @@ body.stage-on #ppb{display:grid}
 #likebtn{display:none;flex:none;margin-left:auto;padding:0 6px;background:none;border:0;color:var(--mute);font:500 14px/1 var(--font);font-variant-numeric:tabular-nums;box-shadow:none;pointer-events:none}
 #cmsgs{user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #likebtn:active{background:#ffd9e2}
-#chead #cshare{margin-left:4px}
+#chead #cshare{margin-left:auto}
+#chead .cwho{flex:1 1 auto;min-width:0}
 #likebtn svg{width:20px;height:20px;transition:transform .12s}
 #likebtn.pop svg{transform:scale(1.3)}
 body.stage-on #likebtn{display:flex}
@@ -2127,7 +2128,8 @@ function dayLabel(t){
   if(d<14)return"Last week";
   return t.toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"});
 }
-function drawChat(list){
+function drawChat(list) {
+  if ([...document.querySelectorAll("#cmsgs audio")].some(a => !a.paused && !a.ended)) { window.zPend = list; return }
   const box=$("cmsgs"),fresh=box.dataset.fresh==="1",near=box.scrollHeight-box.scrollTop-box.clientHeight<120;
   box.innerHTML="";box.dataset.fresh="0";
   if(!list.length){box.innerHTML='<div class="cempty"><b>No messages yet</b><span>Be the first to say hello.</span></div>';return}
@@ -2140,7 +2142,8 @@ if(newDay){lastDay=dk;const sp=document.createElement("div");sp.className="dsep"
     const col=document.createElement("div");col.className="cc";
     if(!mine&&!grp){const n=document.createElement("div");n.className="cn";n.textContent=m.n;col.appendChild(n)}
     const b=document.createElement("div");b.className="cb";
-    const tx=document.createElement("span");tx.textContent=m.m;
+    const tx=document.createElement("span");
+if(m.v){const a2=document.createElement("audio");a2.controls=true;a2.preload="metadata";a2.src=m.v;tx.appendChild(a2)}else tx.textContent=m.m;
     const tm=document.createElement("small");tm.textContent=t.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
     b.append(tx,tm);col.appendChild(b);row.appendChild(col);box.appendChild(row);
     prev={n:m.n,t};
@@ -2682,7 +2685,19 @@ ZR.nm = "";
 zLoad(1);zClose();zEnter(id,Object.assign({},d,{created:null}));
 zShareRoom(roomMsg(d), zlink(id), "Menya – " + name);
 }
-function zEnter(id,d){window.zGuardT=Date.now();
+async function zEnter(id,d){window.zGuardT=Date.now();
+  if(d.kind==="chat"&&PF.u){
+    try{
+      const mq=await db.collection("rooms").doc(id).collection("members").get();
+      const ids=new Set(mq.docs.map(x=>x.id));
+      if(d.owner)ids.add(d.owner);
+      if(!ids.has(PF.u.uid)&&ids.size>=6){
+        notify("This room is full (6 members max).");
+        try{zLoad(0)}catch(e){}
+        return;
+      }
+    }catch(e){}
+  }
   if(PF.u&&d.owner!==PF.u.uid){
     const un=(PF.doc&&PF.doc.username)||"";
     db.collection("users").doc(PF.u.uid).collection("joined").doc(id).set({name:d.name,kind:d.kind,at:pfTs()},{merge:true}).catch(()=>{});
@@ -3197,7 +3212,13 @@ const bh=4+Math.pow(bin,1.6)*h*0.8*(on?1:0);
     var s=document.documentElement.style;
     s.setProperty("--vvh",vv.height+"px");
     s.setProperty("--vvt",vv.offsetTop+"px");
-    if(document.activeElement&&document.activeElement.id==="cin")window.scrollTo(0,0);
+    window.scrollTo(0, 0);
+var bd = document.body;
+bd.classList.toggle("kb", window.innerHeight - vv.height > 120);
+if (bd.classList.contains("chat-open")) {
+  var cm = document.getElementById("cmsgs");
+  if (cm) requestAnimationFrame(function() { cm.scrollTop = cm.scrollHeight });
+}
   }
   vv.addEventListener("resize",fit);
   vv.addEventListener("scroll",fit);
@@ -3287,7 +3308,7 @@ const bh=4+Math.pow(bin,1.6)*h*0.8*(on?1:0);
 
   /* follows whatever is playing */
   setInterval(()=>{
-    const on=mq.matches&&document.body.classList.contains("stage-on");
+    const on=document.body.classList.contains("stage-on");
     const s=on&&cur>=0?all[cur]:null;
     if(!s){if(U.id||U.sid){U.sid=null;join(null)}return}
     if(typeof chatId!=="undefined"&&chatId!==U.id)join(chatId);
@@ -4670,6 +4691,181 @@ play = function(i) { try { if (all[i]) window.zLast = all[i] } catch (e) {} retu
     if(i>=0){clearInterval(iv);play(i);if(window.openStage)openStage(all[i]);if(window.zLoad)setTimeout(()=>zLoad(0),400);return}
     if(++tries>40){clearInterval(iv);if(window.zLoad)zLoad(0)}
   },500);
+})();
+</script>
+<style>
+/* chat without TV: lock page, fit chat to the visible area */
+body.chat-open{position:fixed;inset:0;width:100%;overflow:hidden}
+html,body{overscroll-behavior:none}
+body.kb.chat-open:not(.stage-on) #chat,
+body.kb.group-on #chat{
+  top:var(--vvt) !important;
+  bottom:auto !important;
+  height:var(--vvh) !important;
+}
+</style>
+<style>
+#cmic{display:none;width:48px;height:48px;border-radius:14px;flex:none;place-items:center;background:var(--tint2);color:var(--ink);padding:0}
+#cmic svg{width:22px;height:22px;fill:currentColor}
+body.group-on #cmic{display:grid}
+#crec{display:none;flex:1;align-items:center;gap:12px;min-width:0}
+body.vrec #crec{display:flex}
+body.vrec #cin,body.vrec #csend,body.vrec #cmic{display:none !important}
+#crec i{width:10px;height:10px;border-radius:50%;background:#e53935;animation:vpulse 1s infinite}
+@keyframes vpulse{50%{opacity:.25}}
+#crec b{font:500 16px var(--font);flex:1}
+#crec button{height:48px;padding:0 16px;border-radius:14px;font:500 15px var(--font);background:var(--tint2);color:var(--ink)}
+#crec button.go{background:var(--accent);color:#fff}
+html[data-theme="dark"] #crec button.go{background:#f1f3f6;color:#121418}
+.cb audio{width:min(240px,60vw);height:40px}
+</style>
+<script>
+/* ===== VOICE MESSAGES (private rooms) ===== */
+(()=>{
+  const MAX=30;let rec=null,chunks=[],tick=0,t0=0,stream=null,send=false;
+  const f=document.getElementById("cform");
+  const mic=document.createElement("button");
+  mic.id="cmic";mic.type="button";mic.setAttribute("aria-label","Record voice message");
+  mic.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>';
+  const bar=document.createElement("div");bar.id="crec";
+  bar.innerHTML='<i></i><b id="crt">0:00</b><button type="button" id="crx">Cancel</button><button type="button" class="go" id="crg">Send</button>';
+  f.insertBefore(mic,document.getElementById("csend"));
+  f.insertBefore(bar,document.getElementById("cin"));
+
+  const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  function end(){
+    clearInterval(tick);document.body.classList.remove("vrec");
+    if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  }
+  function push(blob,secs){
+    if(blob.size>600000){notify("Voice message is too long.");return}
+    const r=new FileReader();
+    r.onload=()=>{
+      const n=localStorage.getItem("cname")||(PF.doc&&PF.doc.username)||"Guest";
+      if(!localStorage.getItem("cname")&&n!=="Guest")localStorage.setItem("cname",n);
+      db.collection("chats").doc(chatId).collection("msgs")
+        .add({n,m:"🎤 Voice message",v:r.result,d:secs,t:firebase.firestore.FieldValue.serverTimestamp()})
+        .catch(()=>notify("Voice message not sent. Check your connection."));
+    };
+    r.readAsDataURL(blob);
+  }
+  async function start(){
+    if(rec||!chatId)return;
+    if(!window.MediaRecorder||!navigator.mediaDevices){notify("Voice messages are not supported in this browser.");return}
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+    catch(e){notify("Allow the microphone to send voice messages.");return}
+    const mt=["audio/webm;codecs=opus","audio/mp4","audio/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+    chunks=[];send=false;
+    rec=new MediaRecorder(stream,Object.assign({audioBitsPerSecond:24000},mt?{mimeType:mt}:{}));
+    rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    rec.onstop=()=>{
+      const secs=Math.round((Date.now()-t0)/1000),type=rec.mimeType||mt||"audio/webm";
+      rec=null;end();
+      if(send&&secs>=1)push(new Blob(chunks,{type}),secs);
+    };
+    rec.start();t0=Date.now();
+    document.body.classList.add("vrec");
+    document.getElementById("crt").textContent="0:00";
+    tick=setInterval(()=>{
+      const s=Math.round((Date.now()-t0)/1000);
+      document.getElementById("crt").textContent=fmt(s);
+      if(s>=MAX&&rec&&rec.state!=="inactive"){send=true;rec.stop()}
+    },250);
+  }
+  mic.onclick=start;
+  document.getElementById("crx").onclick=()=>{send=false;if(rec&&rec.state!=="inactive")rec.stop();else end()};
+  document.getElementById("crg").onclick=()=>{send=true;if(rec&&rec.state!=="inactive")rec.stop()};
+
+  /* leaving the room cancels a recording */
+  new MutationObserver(()=>{
+    if(!document.body.classList.contains("group-on")){
+      window.zPend=null;
+      if(rec&&rec.state!=="inactive"){send=false;rec.stop()}
+    }
+  }).observe(document.body,{attributes:true,attributeFilter:["class"]});
+
+  /* redraw chat once a voice message stops playing */
+  const box=document.getElementById("cmsgs");
+  const flush=e=>{
+    if(e.target.tagName!=="AUDIO"||!window.zPend)return;
+    const l=window.zPend;window.zPend=null;drawChat(l);
+  };
+  box.addEventListener("pause",flush,true);
+  box.addEventListener("ended",flush,true);
+})();
+</script>
+<style>
+#ztvhot{display:none;align-items:center;gap:10px;margin:8px 16px 0;padding:10px 12px;border-radius:14px;background:var(--tint);color:var(--ink);flex:none}
+body.group-on:not(.stage-on):not(.kb) #ztvhot{display:flex}
+#ztvhot .zti{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--tint2);font:600 16px var(--font)}
+#ztvhot .zbody{flex:1;min-width:0;display:flex;flex-direction:column}
+#ztvhot small{font:500 12px/16px var(--font);color:var(--mute)}
+#ztvhot b{font:500 16px/22px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ztvhot em{font:400 13px/18px var(--font);font-style:normal;color:var(--mute)}
+#ztvhot .zgo{height:40px;padding:0 16px;border-radius:12px;background:var(--accent);color:#fff;font:500 15px var(--font);flex:none}
+html[data-theme="dark"] #ztvhot .zgo{background:#f1f3f6;color:#121418}
+#ztvhot .zx{width:32px;height:32px;flex:none;color:var(--mute);font-size:16px}
+</style>
+<script>
+/* ===== PRIVATE ROOM: TRENDING TV BANNER ===== */
+(()=>{
+  const B=document.body,STALE=150000,MIN=1,DELAY=7000,REFRESH=60000;
+  let key=null,timer=0,iv=0,hot=null;const dismissed=new Set();
+
+  async function top(){
+    const L=all.filter(s=>s.type==="tv"&&!s.room);
+    const C=L.filter(s=>s.cat!=="world").concat(L.filter(s=>s.cat==="world")).slice(0,12);
+    const since=new Date(Date.now()-STALE);
+    const r=await Promise.all(C.map(async s=>{
+      try{
+        const q=await db.collection("chats").doc(cid(s)).collection("presence").where("t",">",since).limit(50).get();
+        return{s,n:q.size};
+      }catch(e){return{s,n:0}}
+    }));
+    r.sort((a,b)=>b.n-a.n);
+    return r[0];
+  }
+  function remove(){const c=document.getElementById("ztvhot");if(c)c.remove();clearInterval(iv);hot=null}
+  function paint(r){
+    let c=document.getElementById("ztvhot");
+    if(!c){
+      c=document.createElement("div");c.id="ztvhot";
+      c.innerHTML='<span class="zti"></span><div class="zbody"><small>🔥 Trending now</small><b></b><em></em></div><button type="button" class="zgo">Join</button><button type="button" class="zx" aria-label="Dismiss">✕</button>';
+      document.getElementById("chat").insertBefore(c,document.getElementById("cmsgs"));
+      c.querySelector(".zx").onclick=()=>{if(key)dismissed.add(key);remove()};
+      c.querySelector(".zgo").onclick=()=>{
+        if(!hot)return;
+        const i=all.findIndex(x=>x.url===hot.url);if(i<0)return;
+        remove();closeChat();
+        setTimeout(()=>{play(i);if(window.openStage)openStage(all[i])},80);
+      };
+    }
+    hot=r.s;
+    c.querySelector(".zti").textContent=(r.s.name||"?")[0].toUpperCase();
+    c.querySelector("b").textContent=r.s.name;
+    c.querySelector("em").textContent=r.n+(r.n===1?" person":" people")+" watching now · tap Join to see what's happening";
+  }
+  async function refresh(k){
+    const r=await top();
+    if(k!==key||!B.classList.contains("group-on"))return;
+    if(!r||r.n<MIN){remove();return}
+    paint(r);
+  }
+  function show(k){
+    if(k!==key||dismissed.has(k))return;
+    refresh(k).then(()=>{
+      clearInterval(iv);
+      iv=setInterval(()=>{if(document.getElementById("ztvhot"))refresh(k)},REFRESH);
+    });
+  }
+
+  /* follows the private room you are in */
+  setInterval(()=>{
+    const k=B.classList.contains("group-on")&&!B.classList.contains("stage-on")&&ZR.grp?ZR.grp.id:null;
+    if(k===key)return;
+    clearTimeout(timer);remove();key=k;
+    if(k)timer=setTimeout(()=>show(k),DELAY);
+  },800);
 })();
 </script>
 </body>
