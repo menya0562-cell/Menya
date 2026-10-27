@@ -3572,7 +3572,7 @@ try{zDraw()}catch(e){}
   }
   const tab=n=>{pfOpen();const b=document.querySelector('[data-p="'+n+'"]');if(b)b.click();pfView()};
   function shareApp(row){
-    const d={title:"Menya",text:"Listen to Rwandan radio and watch Rwandan TV live on Menya",url:location.origin+"/"};
+    const d={url:location.origin+"/"};
     if(navigator.share){navigator.share(d).catch(()=>{});return}
     try{navigator.clipboard.writeText(d.url)}catch(e){}
     const s=row.querySelector("span");s.textContent="Link copied";setTimeout(()=>s.textContent="Share Menya",1800);
@@ -4843,21 +4843,34 @@ html[data-theme="dark"] #ztvhot .zgo{background:#f1f3f6;color:#121418}
       c.querySelector(".zx").onclick=()=>{if(key)dismissed.add(key);remove()};
       c.querySelector(".zgo").onclick=()=>{
         if(!hot)return;
-        const i=all.findIndex(x=>x.url===hot.url);if(i<0)return;
-        remove();closeChat();
-        setTimeout(()=>{play(i);if(window.openStage)openStage(all[i])},80);
+        let i=all.findIndex(x=>x.url===hot.url);
+        if(i<0){extra.push(hot);all.push(hot);i=all.length-1}
+        remove();
+        /* close the room WITHOUT history.back() */
+        B.classList.remove("chat-open","group-on");
+        document.getElementById("chat").classList.remove("open");
+        ZR.grp=null;
+        try{if(chatUnsub){chatUnsub();chatUnsub=null}}catch(e){}
+        setTimeout(()=>{play(i);if(window.openStage)openStage(all[i])},60);
       };
     }
     hot=r.s;
     c.querySelector(".zti").textContent=(r.s.name||"?")[0].toUpperCase();
     c.querySelector("b").textContent=r.s.name;
-    c.querySelector("em").textContent=r.n+(r.n===1?" person":" people")+" watching now · tap Join to see what's happening";
+    c.querySelector("small").textContent = r.tag || "🔥 Trending now";
+    c.querySelector("em").textContent = r.n > 0 ? r.n + (r.n === 1 ? " person" : " people") + " watching now · tap Join to see what's happening" : "Tap Join to watch";
   }
   async function refresh(k){
     const r=await top();
     if(k!==key||!B.classList.contains("group-on"))return;
-    if(!r||r.n<MIN){remove();return}
-    paint(r);
+    if(r&&r.n>=MIN){paint(r);return}
+    const h=(PF.hist||[])[0];
+    let s=null,tag="🕘 Recently played";
+    if(h)s=all.find(x=>x.url===h.url)||{id:h.sid||("p:"+h.key),type:h.type,cat:"world",name:h.name,url:h.url,icon:h.icon||"",meta:h.meta||""};
+    if(!s&&window.zLast&&!window.zLast.room)s=window.zLast;
+    if(!s&&r){s=r.s;tag="📺 Suggested for you"}
+    if(!s){remove();return}
+    paint({s,n:0,tag});
   }
   function show(k){
     if(k!==key||dismissed.has(k))return;
@@ -4908,6 +4921,7 @@ html[data-theme="dark"] .cr.me .vpb{background:#121418;color:#f1f3f6}
 window.zVoice=function(m){
   const box=document.createElement("div");box.className="vp";
   const a=document.createElement("audio");a.preload="metadata";a.src=m.v;
+a.addEventListener("play",()=>{window.zVA=(window.zVA||[]).filter(x=>!x.paused&&x!==a).concat(a)});
   const btn=document.createElement("button");
   btn.type="button";btn.className="vpb";btn.setAttribute("aria-label","Play voice message");
   const P='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
@@ -5152,6 +5166,84 @@ html[data-theme="dark"] #zst .ssend{background:#f1f3f6;color:#121418}
     if(document.body.classList.contains("group-on")&&window.zLoad)zLoad(0);
     return r;
   };
+})();
+</script>
+<script>
+/* ===== STOP VOICE MESSAGES WHEN YOU LEAVE THE ROOM ===== */
+(()=>{
+  const B=document.body;
+  const stopVoice=()=>{
+    window.zPend=null;
+    (window.zVA||[]).forEach(a=>{try{a.pause()}catch(e){}});
+    window.zVA=[];
+    document.querySelectorAll("#cmsgs audio").forEach(a=>{try{a.pause()}catch(e){}});
+  };
+  const inRoom=()=>B.classList.contains("group-on")&&B.classList.contains("chat-open")&&!B.classList.contains("prof-on")&&!B.classList.contains("set-on");
+  let was=inRoom();
+  new MutationObserver(()=>{const now=inRoom();if(was&&!now)stopVoice();was=now}).observe(B,{attributes:true,attributeFilter:["class"]});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&B.classList.contains("group-on"))stopVoice()});
+})();
+</script
+<script>
+/* ===== CLEAN SHORT LINKS: ONLY THE LINK, NO TEXT ===== */
+(()=>{
+  const code=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join("");
+
+  async function out(url){
+    try{
+      if(navigator.share){await navigator.share({url});return true}
+      await navigator.clipboard.writeText(url);notify("Link copied");return true;
+    }catch(e){
+      try{await navigator.clipboard.writeText(url);notify("Link copied");return true}catch(x){return false}
+    }
+  }
+
+  async function shortUrl(s){
+    const base=location.origin+location.pathname,k="sl_"+cid(s);
+    try{const c=localStorage.getItem(k);if(c)return base+"?s="+c}catch(e){}
+    if(db&&/^https:\/\//i.test(s.url||"")){
+      const c=code();
+      try{
+        await db.collection("links").doc(c).set({
+          type:s.type,name:String(s.name).slice(0,60),url:s.url,
+          sid:String(s.id).slice(0,200),
+          icon:/^https:\/\//i.test(s.icon||"")?String(s.icon).slice(0,400):"",
+          t:firebase.firestore.FieldValue.serverTimestamp()
+        });
+        try{localStorage.setItem(k,c)}catch(e){}
+        return base+"?s="+c;
+      }catch(e){}
+    }
+    return base+"?c="+cid(s);
+  }
+
+  /* every share now sends only the link */
+  zPublic=s=>shortUrl(s).then(out);
+  zShareRoom=(text,url)=>out(url);
+
+  /* open a short link */
+  (async()=>{
+    const c=new URLSearchParams(location.search).get("s");
+    if(!c||!/^[a-z0-9]{4,12}$/i.test(c))return;
+    try{history.replaceState(null,"",location.pathname)}catch(e){}
+    zLoad(1,"Opening channel…");
+    try{
+      for(let n=0;n<25&&!all.length;n++)await new Promise(r=>setTimeout(r,200));
+      await new Promise(r=>{const t=setTimeout(r,6000),u=firebase.auth().onAuthStateChanged(x=>{if(x){clearTimeout(t);u();r()}})});
+      const d=await db.collection("links").doc(c).get();
+      if(!d.exists){notify("This link is no longer available.");return}
+      const x=d.data();
+      if(!/^https:\/\//i.test(x.url||""))return;
+      let i=all.findIndex(s=>s.url===x.url);
+      if(i<0){
+        const s={id:x.sid||("s:"+x.url),type:x.type==="radio"?"radio":"tv",cat:x.type==="tv"?"world":undefined,
+          name:x.name||"Shared channel",url:x.url,icon:x.icon||"",meta:x.type==="tv"?"TV channel":"Radio"};
+        extra.push(s);all.push(s);i=all.length-1;
+      }
+      play(i);if(window.openStage)openStage(all[i]);
+    }catch(e){notify("Could not open this link.")}
+    finally{zLoad(0)}
+  })();
 })();
 </script>
 </body>
