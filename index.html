@@ -3,14 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#f6f7f9">
-<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.json?v=3">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
 <script>
-(function(){try{var t=localStorage.getItem("theme")||"light";var d=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?"#121418":"#f6f7f9"}catch(e){}})()
+(function(){try{var t=localStorage.getItem("theme")||"light";var d=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#ffffff"}catch(e){}})()
 </script>
 <style>
-html.app{background:var(--bg,#f6f7f9)}
+html,html.app{background:var(--bg,#ffffff);min-height:100%}
+body{min-height:100vh;min-height:100dvh;background:var(--bg,#ffffff)}
+
+html[data-theme="dark"],html[data-theme="dark"].app{background:#121418}
 /* ===== DARK MODE ===== */
 html[data-theme="dark"]{color-scheme:dark;
 --bg:#121418;--surface2:#23262d;--ink:#f1f3f6;--mute:#a3abb8;--tint:#23262d;--tint2:#2e323a;
@@ -59,14 +62,19 @@ html[data-theme="dark"] #pauth h2::before{filter:invert(1) hue-rotate(180deg)}
   #mbtn{margin-left:auto !important}
   .hdr > #pbtn,.hdr > #bell,.hdr > #rand2,.hdr > #install{display:none !important}
 }
-#splash{display:none;position:fixed;inset:0;z-index:99999;background:#000;align-items:center;justify-content:center;transition:opacity .4s}
+#splash{display:none;position:fixed;inset:0;z-index:99999;background:var(--bg,#ffffff);flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .4s}
 .app #splash{display:flex}
 #splash.hide{opacity:0;pointer-events:none}
-#splash img{width:96px;height:96px}
+#splash img{width:88px;height:88px;animation:splin .7s ease both}
+#splash b{font:600 22px/1 "Figtree",-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.02em;color:var(--ink,#0f1115);animation:splin .7s .1s ease both}
+html[data-theme="dark"] #splash img{content:url(logo-mark.png);filter:invert(1)}
+@keyframes splin{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 </style>
 <script>if(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)document.documentElement.classList.add("app")</script>
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-dark-192.png" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-dark-512.png" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="Menya">
 <meta name="mobile-web-app-capable" content="yes">
@@ -144,8 +152,8 @@ gtag("config","G-8KSBHHXKHQ");
 
 <style>
 :root{--font:"Figtree",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
---bg:#f6f7f9;--surface2:#eceef2;--ink:#1a1f2b;--mute:#4a5262;--tint:#e6e9ee;--tint2:#dde1e8;
---divider:#dadce0;--band:#e0e0e0;--accent:#1a1f2b;--accent-ink:#1a1f2b;--sel:#e6e9ee;--sel-ink:#1a1f2b;--live:#c5221f;
+--bg:#ffffff;--surface2:#f4f5f7;--ink:#0f1115;--mute:#5b6372;--tint:#f1f3f5;--tint2:#e7eaee;
+--divider:#e8eaee;--band:#eceef1;--accent:#0f1115;--accent-ink:#0f1115;--sel:#f1f3f5;--sel-ink:#0f1115;--live:#c5221f;
 --pad:16px;--r-card:12px;--r-chip:8px;--h-hdr:56px;--h-chip:32px}
 @media(min-width:900px){:root{--pad:28px}}
 *{box-sizing:border-box}
@@ -1300,9 +1308,23 @@ body.hub-on #hub{display:block}
 #sbody .zr{gap:12px}
 .zh0{position:static}
 </style>
+<style>
+/* ===== LIGHT MODE POLISH ===== */
+.blogo{width:26px;height:26px;display:block;flex:none}
+html[data-theme="dark"] .blogo{content:url(logo-mark.png);filter:invert(1)}
+.brand span{font-weight:600 !important;letter-spacing:-.02em !important}
+html:not([data-theme="dark"]) .top{border-bottom:1px solid var(--divider) !important}
+html:not([data-theme="dark"]) #bar{border-top:1px solid var(--divider);box-shadow:0 -6px 24px rgba(15,17,21,.05)}
+html:not([data-theme="dark"]) .st,
+html:not([data-theme="dark"]) .hc{border:1px solid var(--divider);box-shadow:0 1px 2px rgba(15,17,21,.04),0 6px 18px rgba(15,17,21,.05)}
+html:not([data-theme="dark"]) .search{background:var(--tint);border:1px solid transparent}
+html:not([data-theme="dark"]) .search:focus-within{background:#fff;border-color:var(--ink);box-shadow:none}
+html:not([data-theme="dark"]) #notes,
+html:not([data-theme="dark"]) #hmenu{border:1px solid var(--divider);box-shadow:0 12px 36px rgba(15,17,21,.12)}
+</style>
 </head>
 <body>
-  <div id="splash"><img src="icon-192.png" alt=""></div>
+  <div id="splash"><img src="logo-mark-preview.png" alt=""><b>Menya</b></div>
 <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Menya – Rwandan radio and TV live</h1>
 <noscript><p>Menya lets you listen to Rwandan radio stations and watch Rwandan TV channels live. Please turn on JavaScript to use it.</p></noscript>
 <div class="layout">
@@ -3221,8 +3243,8 @@ const bh=4+Math.pow(bin,1.6)*h*0.8*(on?1:0);
     var s=document.documentElement.style;
     s.setProperty("--vvh",vv.height+"px");
     s.setProperty("--vvt",vv.offsetTop+"px");
-    window.scrollTo(0, 0);
-var bd = document.body;
+    var bd = document.body;
+if (bd.classList.contains("stage-on") || bd.classList.contains("chat-open")) window.scrollTo(0, 0);
 bd.classList.toggle("kb", window.innerHeight - vv.height > 120);
 if (bd.classList.contains("chat-open")) {
   var cm = document.getElementById("cmsgs");
@@ -4217,7 +4239,7 @@ body.stage-on #hub{display:none}
   function apply(){
     const t=get(),d=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.setAttribute("data-theme",d?"dark":"light");
-    const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?"#121418":"#f6f7f9";
+    (function(c){document.querySelectorAll('meta[name="theme-color"]').forEach(x=>x.remove());var n=document.createElement("meta");n.name="theme-color";n.content=c;document.head.appendChild(n)})("#ffffff");
   }
   function mark(){
     document.querySelectorAll("#themeSec .zopt").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===get()));
