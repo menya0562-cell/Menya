@@ -1318,7 +1318,7 @@ body.hub-on #hub{display:block}
       <div class="hdr" id="hdr">
   <button class="ib" id="bell" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16v-5a6 6 0 0 0-5-5.9V4a1 1 0 0 0-2 0v1.1A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2z"/><path d="M10 21.5a2 2 0 0 0 4 0"/></svg><span class="badge" id="badge" hidden></span></button>
   <div class="brand" aria-label="Menya"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="6" fill="var(--accent)"/><rect x="7" y="7.5" width="14" height="9" rx="2" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M11 3.5l3 4 3-4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Menya</span></div>
-  <button class="ib" id="install" aria-label="Install Menya" title="Install Menya" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
+  <button class="ib" id="install" aria-label="Install Menya" title="Install Menya" hidden><svg data-n="1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
 <button class="ib" id="pbtn" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button>
 <button class="signin" id="rand2">Random</button>
 <button class="ib" id="mbtn" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16"/></svg></button>
@@ -5244,6 +5244,1766 @@ html[data-theme="dark"] #zst .ssend{background:#f1f3f6;color:#121418}
     }catch(e){notify("Could not open this link.")}
     finally{zLoad(0)}
   })();
+})();
+</script>
+<style>
+/* ===== RADIO RECORDER ===== */
+#recbtn{display:none;flex:none;height:44px;min-width:44px;padding:0 8px;border-radius:22px;align-items:center;justify-content:center;gap:6px;color:var(--ink)}
+body.stage-on[data-stype="radio"] #recbtn{display:inline-flex}
+#recbtn:active{background:var(--tint)}
+#recbtn svg{width:26px;height:26px;flex:none}
+#recbtn .rq,#recbtn .rt{display:none}
+#recbtn.on .ri{display:none}
+#recbtn.on .rq{display:block;animation:rcblink 1.1s ease-in-out infinite}
+#recbtn.on .rt{display:inline;font:500 14px/1 var(--font);font-variant-numeric:tabular-nums;color:var(--live)}
+@keyframes rcblink{50%{opacity:.45}}
+
+#reccard{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:200;width:min(380px,calc(100% - 96px));
+  display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);color:var(--ink);
+  border:1px solid var(--divider);border-radius:16px;box-shadow:0 10px 36px rgba(0,0,0,.3);animation:acf .15s ease}
+#reccard .rci{width:44px;height:44px;border-radius:12px;flex:none;background:var(--tint);display:grid;place-items:center}
+#reccard .rci svg{width:30px;height:30px}
+#reccard .rcb{flex:1;min-width:0;display:flex;flex-direction:column}
+#reccard .rcn{font:500 15px/20px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#reccard .rcm{font:400 13px/18px var(--font);color:var(--mute)}
+#reccard .rcgo{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:12px;background:var(--accent);color:#fff;font:500 14px/20px var(--font);text-decoration:none;flex:none}
+#reccard .rcgo svg{width:18px;height:18px}
+#reccard .rcx{width:32px;height:32px;flex:none;color:var(--mute);font-size:16px}
+html[data-theme="dark"] #reccard .rcgo{background:#f1f3f6;color:#121418}
+html[data-theme="dark"] #reccard .rci{background:#2e323a}
+</style>
+<script>
+/* ===== RADIO RECORDER (max 5 min, radio only) ===== */
+(()=>{
+  const B=document.body,$=id=>document.getElementById(id);
+  const MAX=300,MINS=2;
+  let rec=null,chunks=[],secs=0,tick=0,chk=0,meta=null,mime="",ctx=null,drop=false,url="";
+
+  const RING='<circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/>';
+  const btn=document.createElement("button");
+  btn.id="recbtn";btn.type="button";
+  btn.setAttribute("aria-label","Record this station (up to 5 minutes)");
+  btn.innerHTML='<svg class="ri" viewBox="0 0 24 24" aria-hidden="true">'+RING+'<circle cx="12" cy="12" r="4.8" fill="#e53935"/></svg>'
+    +'<svg class="rq" viewBox="0 0 24 24" aria-hidden="true">'+RING+'<rect x="8" y="8" width="8" height="8" rx="2" fill="#e53935"/></svg>'
+    +'<span class="rt">0:00</span>';
+  $("chead").insertBefore(btn,$("favbtn")||$("cshare"));
+
+  const CARD_ICON='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    +'<rect x="3" y="5" width="26" height="22" rx="6"/><path d="M8 16v0M11.5 13v6M15 10v12M18.5 14v4M22 12v8"/></svg>';
+  const DL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+
+  const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  const ext=m=>/mp4/.test(m)?"m4a":/ogg/.test(m)?"ogg":"webm";
+  const pickMime=()=>["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+  function ui(on){
+    btn.classList.toggle("on",on);
+    btn.querySelector(".rt").textContent=fmt(secs);
+    btn.setAttribute("aria-label",on?"Stop recording":"Record this station (up to 5 minutes)");
+  }
+
+  function hideCard(){
+    const c=$("reccard");if(c)c.hidden=true;
+    if(url){const u=url;url="";setTimeout(()=>URL.revokeObjectURL(u),1500)}
+  }
+  function showCard(blob,type,m,n){
+    if(url)URL.revokeObjectURL(url);
+    url=URL.createObjectURL(blob);
+    const d=new Date(),p=x=>String(x).padStart(2,"0");
+    const base=String(m.name).replace(/[^\w\u00C0-\u024F-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40)||"radio";
+    const file=base+"_"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"_"+p(d.getHours())+"-"+p(d.getMinutes())+"."+ext(type);
+    let c=$("reccard");
+    if(!c){
+      c=document.createElement("div");c.id="reccard";c.setAttribute("role","status");
+      c.innerHTML='<div class="rci">'+CARD_ICON+'</div><div class="rcb"><span class="rcn"></span><span class="rcm"></span></div>'
+        +'<a class="rcgo">'+DL_ICON+'Save</a><button type="button" class="rcx" aria-label="Dismiss">✕</button>';
+      B.appendChild(c);
+      c.querySelector(".rcx").onclick=hideCard;
+    }
+    c.querySelector(".rcn").textContent=m.name;
+    c.querySelector(".rcm").textContent="Recording · "+fmt(n)+" · "+(blob.size/1048576).toFixed(1)+" MB";
+    const a=c.querySelector(".rcgo");a.href=url;a.download=file;
+    c.hidden=false;
+  }
+
+  /* detects stations that block capture (silent stream) */
+  function watch(as){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      ctx=new AC();if(ctx.resume)ctx.resume();
+      const an=ctx.createAnalyser();an.fftSize=256;
+      ctx.createMediaStreamSource(as).connect(an);
+      const d=new Uint8Array(an.fftSize);let quiet=0;
+      chk=setInterval(()=>{
+        if(!rec||au.paused||!ctx||ctx.state!=="running")return;
+        an.getByteTimeDomainData(d);
+        for(let i=0;i<d.length;i++)if(Math.abs(d[i]-128)>1){clearInterval(chk);chk=0;return}
+        if(++quiet>=12){clearInterval(chk);chk=0;drop=true;stop();notify("This station does not allow recording.")}
+      },1000);
+    }catch(e){}
+  }
+
+  function start(){
+    const s=cur>=0?all[cur]:null;
+    if(!s||s.type!=="radio")return;
+    const cap=au.captureStream||au.mozCaptureStream;
+    if(!window.MediaRecorder||!cap){notify("Recording is not supported in this browser. Try Chrome.");return}
+    if(au.paused||au.readyState<2){notify("Wait until the station is playing, then tap record.");return}
+    let ms;try{ms=cap.call(au)}catch(e){notify("This station cannot be recorded.");return}
+    const tr=ms.getAudioTracks();
+    if(!tr.length){notify("This station cannot be recorded.");return}
+    const as=new MediaStream(tr);
+    mime=pickMime();chunks=[];drop=false;secs=0;
+    try{rec=new MediaRecorder(as,Object.assign({audioBitsPerSecond:96000},mime?{mimeType:mime}:{}))}
+    catch(e){rec=null;notify("Recording failed to start.");return}
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=done;
+    meta={id:s.id,name:s.name};
+    hideCard();
+    rec.start(1000);ui(true);
+    tick=setInterval(()=>{
+      if(rec&&rec.state==="recording"){
+        secs++;ui(true);
+        if(secs>=MAX){notify("5 minute limit reached. Recording ready.");stop()}
+      }
+    },1000);
+    watch(as);
+  }
+  function stop(){
+    if(rec&&rec.state!=="inactive"){try{rec.stop()}catch(e){done()}}
+  }
+  function done(){
+    clearInterval(tick);clearInterval(chk);chk=0;
+    try{if(ctx)ctx.close()}catch(e){}ctx=null;
+    const type=(rec&&rec.mimeType)||mime||"audio/webm",m=meta,n=secs,bad=drop,data=chunks;
+    rec=null;chunks=[];secs=0;ui(false);
+    if(bad||!data.length||!m)return;
+    if(n<MINS){notify("Recording too short, not saved.");return}
+    showCard(new Blob(data,{type}),type,m,n);
+  }
+
+  btn.onclick=()=>rec?stop():start();
+
+  /* pause the recording when you pause the radio, resume when it plays */
+  au.addEventListener("pause",()=>{if(rec&&rec.state==="recording"){try{rec.pause()}catch(e){}}});
+  au.addEventListener("playing",()=>{if(rec&&rec.state==="paused"){try{rec.resume()}catch(e){}}});
+
+  /* closing the player or switching station saves what was recorded */
+  new MutationObserver(()=>{if(rec&&!B.classList.contains("stage-on"))stop()})
+    .observe(B,{attributes:true,attributeFilter:["class"]});
+  setInterval(()=>{
+    if(!rec||!meta)return;
+    const s=cur>=0?all[cur]:null;
+    if(!s||s.id!==meta.id)stop();
+  },700);
+})();
+</script>
+<style>
+/* ===== REC BUTTON ON THE PULSE + LIVE FEEDBACK ===== */
+#stage #recbtn{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:66px;z-index:60;
+  width:44px;height:44px;min-width:0;padding:0;border-radius:22px;color:#fff;pointer-events:auto;
+  background:rgba(255,255,255,.14);backdrop-filter:blur(8px)}
+#stage #recbtn:active{background:rgba(255,255,255,.26)}
+#stage #recbtn.on{width:auto;padding:0 14px 0 10px}
+#stage #recbtn.on .rt{color:#ff8a85}
+
+#recfb{position:absolute;left:14px;top:calc(12px + env(safe-area-inset-top,0px));z-index:60;height:44px;
+  max-width:calc(100% - 150px);display:none;flex-direction:column;justify-content:center;gap:5px;
+  padding:0 14px;border-radius:22px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);color:#fff;
+  font:500 14px/18px var(--font);pointer-events:none}
+#recfb.show{display:flex}
+#recfb .fr{display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#recfb .dot{width:8px;height:8px;border-radius:50%;background:#e53935;flex:none;animation:rcblink 1.1s ease-in-out infinite}
+#recfb.pause .dot{background:#f5b301;animation:none}
+#recfb.ok .dot{background:#2ecc71;animation:none}
+#recfb.err .dot{background:#ff8a85;animation:none}
+#recfb .bar{display:none;height:3px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}
+#recfb.rec .bar,#recfb.pause .bar{display:block}
+#recfb .bar b{display:block;height:100%;width:0;background:#e53935;transition:width .3s linear}
+#recfb.pause .bar b{background:#f5b301}
+</style>
+<script>
+/* ===== 1) REC BUTTON MOVES ONTO THE PULSE, NEXT TO THE X ===== */
+/* ===== 2) LIVE FEEDBACK PILL ===== */
+(()=>{
+  const $=id=>document.getElementById(id);
+  const st=$("stage"),btn=$("recbtn");
+  if(!st||!btn)return;
+  st.appendChild(btn);                       /* now in front of the pulse, left of the X */
+
+  const fb=document.createElement("div");
+  fb.id="recfb";fb.setAttribute("role","status");fb.setAttribute("aria-live","polite");
+  fb.innerHTML='<div class="fr"><i class="dot"></i><span class="tx"></span></div><div class="bar"><b></b></div>';
+  st.appendChild(fb);
+  const tx=fb.querySelector(".tx"),bar=fb.querySelector(".bar b");
+
+  let fl=null,until=0,was=false;
+  const flash=(t,k,ms)=>{fl={t,k};until=Date.now()+(ms||4500)};
+
+  /* recorder messages also show on the pulse */
+  const _n=notify;
+  notify=function(t){
+    try{
+      if(/record|5 minute|does not allow/i.test(t))
+        flash(t,/not|cannot|fail|short|wait|allow|support/i.test(t)?"err":"ok");
+    }catch(e){}
+    return _n.apply(this,arguments);
+  };
+
+  setInterval(()=>{
+    const on=btn.classList.contains("on");
+    const p=(btn.querySelector(".rt").textContent||"0:00").split(":");
+    const secs=(+p[0]||0)*60+(+p[1]||0);
+
+    /* recording just ended and a file is ready */
+    if(was&&!on&&!(fl&&Date.now()<until)){
+      const c=$("reccard");
+      if(c&&!c.hidden)flash("Recording saved. Tap Save to download.","ok",6000);
+    }
+    was=on;
+
+    let k="",t="";
+    if(on){
+      const left=Math.max(0,300-secs),paused=au.paused;
+      k=paused?"pause":"rec";
+      t=(paused?"Paused":"Recording")+" · "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0")+" left";
+      bar.style.width=Math.min(100,secs/3)+"%";
+    }else if(fl&&Date.now()<until){k=fl.k;t=fl.t}
+    fb.className=k?"show "+k:"";
+    tx.textContent=t;
+  },300);
+})();
+
+/* ===== 3) NEW INSTALL APP SVG (header button + menu row) ===== */
+(()=>{
+  const INST='<svg data-n="1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+  const swap=()=>{
+    const b=document.getElementById("install");
+    if(b){const s=b.querySelector("svg");if(s&&!s.dataset.n)s.outerHTML=INST}
+    document.querySelectorAll("#hbody .hr").forEach(r=>{
+      if(r.textContent.trim()==="Install app"){const s=r.querySelector("svg");if(s&&!s.dataset.n)s.outerHTML=INST}
+    });
+  };
+  swap();
+  const hb=document.getElementById("hbody");if(hb)new MutationObserver(swap).observe(hb,{childList:true});setTimeout(swap,1500);
+  addEventListener("appinstalled",()=>{try{notify("Menya is installed on your phone.")}catch(e){}});
+})();
+</script>
+<style>
+/* ===== REC BUTTON = SAME STYLE AS X AND SHARE ===== */
+#stage #recbtn{width:44px;height:44px;border-radius:50%;color:#fff;background:rgba(255,255,255,.14);
+  backdrop-filter:blur(8px);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0}
+#stage #recbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#stage #recbtn.on{width:auto;border-radius:22px;padding:0 14px 0 11px;color:#ff8a85}
+#stage #recbtn.on .rt{color:#fff}
+
+/* ===== FEEDBACK PILL: FULL WIDTH, TEXT WRAPS, NOTHING CUT ===== */
+#recfb{left:14px !important;right:14px !important;top:calc(66px + env(safe-area-inset-top,0px)) !important;
+  width:fit-content;max-width:calc(100% - 28px) !important;height:auto !important;min-height:40px;
+  padding:10px 16px !important;border-radius:18px !important;gap:8px !important;justify-content:center}
+#recfb .fr{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;
+  align-items:flex-start !important;font:500 15px/21px var(--font)}
+#recfb .dot{margin-top:6px}
+#recfb .bar{width:100%}
+
+/* ===== SAVE CARD: BIG, CENTERED, TEXT WRAPS ===== */
+#reccard{top:50% !important;left:50% !important;transform:translate(-50%,-50%) !important;
+  width:min(420px,calc(100% - 32px)) !important;flex-wrap:wrap !important;gap:14px !important;
+  padding:18px !important;border-radius:20px !important;z-index:300 !important;
+  box-shadow:0 0 0 100vmax rgba(0,0,0,.45),0 12px 40px rgba(0,0,0,.4) !important}
+#reccard .rci{width:56px !important;height:56px !important;border-radius:16px !important}
+#reccard .rci svg{width:36px !important;height:36px !important}
+#reccard .rcb{flex:1 1 0 !important;min-width:0}
+#reccard .rcn{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;
+  font:500 18px/24px var(--font) !important;overflow-wrap:anywhere}
+#reccard .rcm{font:400 14px/20px var(--font) !important;white-space:normal}
+#reccard .rcx{order:2;width:36px !important;height:36px !important}
+#reccard .rcgo{order:3;flex:1 1 100% !important;justify-content:center;height:50px !important;
+  border-radius:14px !important;font:500 16px/20px var(--font) !important}
+#reccard .rcgo svg{width:22px !important;height:22px !important}
+#reccard .rcs{order:4;flex:1 1 100%;display:flex;align-items:flex-start;gap:8px;padding:12px 14px;
+  border-radius:12px;font:500 15px/21px var(--font);white-space:normal;overflow-wrap:anywhere}
+#reccard .rcs.ok{background:#e3f5ea;color:#14663a}
+#reccard .rcs.err{background:#fce8e6;color:#b3261e}
+html[data-theme="dark"] #reccard .rcs.ok{background:#1d3a2a;color:#7ee2a8}
+html[data-theme="dark"] #reccard .rcs.err{background:#4a2220;color:#ffb3af}
+</style>
+<script>
+(()=>{
+  const $=id=>document.getElementById(id);
+
+  /* 1) record icon: thin line style, same as the X and share icons */
+  const b=$("recbtn");
+  if(b){
+    b.innerHTML='<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none"/></svg>'
+      +'<svg class="rq" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.6" fill="currentColor" stroke="none"/></svg>'
+      +'<span class="rt">0:00</span>';
+  }
+
+  /* 2) Save button: checks the file, downloads it, and tells you what happened */
+  function say(card,t,k){
+    let s=card.querySelector(".rcs");
+    if(!s){s=document.createElement("div");s.className="rcs";s.setAttribute("role","status");card.appendChild(s)}
+    s.dataset.h=card.querySelector(".rcgo").href;
+    s.className="rcs "+k;s.textContent=t;
+  }
+  document.addEventListener("click",async e=>{
+    const a=e.target.closest("#reccard .rcgo");if(!a)return;
+    e.preventDefault();
+    const card=$("reccard"),href=a.href,name=a.download||"recording.webm";
+    if(!href||href.slice(-1)==="#"){say(card,"Save failed. There is no recording. Please record again.","err");return}
+    say(card,"Saving…","ok");
+    try{
+      const blob=await (await fetch(href)).blob();
+      if(!blob.size)throw new Error("empty");
+      const t=document.createElement("a");
+      t.href=href;t.download=name;t.style.display="none";
+      document.body.appendChild(t);t.click();t.remove();
+      say(card,"Saved. Check your phone: open Downloads, or look in the notification bar. File: "+name,"ok");
+      try{notify("Recording saved. Check your Downloads.")}catch(x){}
+    }catch(err){
+      try{
+        const blob=await (await fetch(href)).blob();
+        const f=new File([blob],name,{type:blob.type});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){
+          await navigator.share({files:[f],title:name});
+          say(card,"Shared. Choose Save to Files or Drive to keep it.","ok");return;
+        }
+      }catch(x){}
+      say(card,"Save failed. Your browser blocked the download. Open Menya in Chrome and try again.","err");
+    }
+  });
+
+  /* clear the old message when a new recording appears */
+  setInterval(()=>{
+    const c=$("reccard"),s=c&&c.querySelector(".rcs");
+    if(s&&(c.hidden||s.dataset.h!==c.querySelector(".rcgo").href))s.remove();
+  },500);
+})();
+</script>
+<style>
+/* ===== REC BUTTON: PLAIN SVG, NO GREY BACKGROUND ===== */
+#stage #recbtn,
+#stage #recbtn:active,
+#stage #recbtn.on{
+  background:none !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  box-shadow:none !important;
+  border:0 !important;
+}
+#stage #recbtn{width:44px;height:44px;padding:0;color:#fff}
+#stage #recbtn.on{width:auto;padding:0 6px 0 4px;gap:6px}
+#stage #recbtn svg{
+  width:30px !important;height:30px !important;
+  fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.65));
+}
+#stage #recbtn .rt{
+  color:#fff !important;
+  font:600 15px/1 var(--font);
+  text-shadow:0 1px 3px rgba(0,0,0,.7);
+}
+#stage #recbtn:active svg{transform:scale(.9)}
+</style>
+<script>
+/* new icon: white ring, red dot (idle) and red stop square (recording) */
+(()=>{
+  const b=document.getElementById("recbtn");
+  if(!b)return;
+  b.innerHTML=
+    '<svg class="ri" viewBox="0 0 32 32" aria-hidden="true">'
+   +'<circle cx="16" cy="16" r="12.5"/>'
+   +'<circle cx="16" cy="16" r="6" fill="#ff3b30" stroke="none"/></svg>'
+   +'<svg class="rq" viewBox="0 0 32 32" aria-hidden="true">'
+   +'<circle cx="16" cy="16" r="12.5" stroke="#ff8a85"/>'
+   +'<rect x="11" y="11" width="10" height="10" rx="2.5" fill="#ff3b30" stroke="none"/></svg>'
+   +'<span class="rt">0:00</span>';
+})();
+</script>
+<script>
+  /* record button now uses the curved share-arrow icon (Facebook style) */
+  (() => {
+    const b = document.getElementById("recbtn");
+    if (!b) return;
+    const ARROW = '<path d="M14 4.5l7 7-7 7v-4.3c-5.2 0-8.6 1.6-11 5.3.6-6 4-10.4 11-11.2z"/>';
+    b.innerHTML =
+      '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true">' + ARROW + '</svg>' +
+      '<svg class="rq" viewBox="0 0 24 24" aria-hidden="true" style="color:#ff3b30">' + ARROW.replace('<path', '<path fill="#ff3b30"') + '</svg>' +
+      '<span class="rt">0:00</span>';
+  })();
+</script>
+<script>
+/* ===== KEEP THE RADIO + PULSE PLAYING AFTER SAVE / SHARE / DOWNLOAD ===== */
+(()=>{
+  const B=document.body,$=id=>document.getElementById(id);
+  let until=0,iv=0;
+
+  const radioOn=()=>{
+    const s=cur>=0?all[cur]:null;
+    return !!s&&s.type==="radio"&&B.classList.contains("stage-on");
+  };
+
+  /* start a guard window: if the phone pauses the audio, bring it back */
+  function guard(ms){
+    until=Date.now()+(ms||20000);
+    clearInterval(iv);
+    iv=setInterval(()=>{
+      if(Date.now()>until||!radioOn()){clearInterval(iv);return}
+      if(au.paused){
+        au.play().then(()=>{
+          /* re-connect the pulse to the sound */
+          setTimeout(()=>au.dispatchEvent(new Event("playing")),400);
+        }).catch(()=>{});
+      }
+    },700);
+  }
+
+  /* when you tap Save, the recorder card, or the stop button */
+  document.addEventListener("click",e=>{
+    
+  },true);
+
+  /* when the download finishes or the phone gives focus back */
+  ["visibilitychange","focus","pageshow"].forEach(ev=>{
+    addEventListener(ev,()=>{
+      if(Date.now()<until)guard(15000);
+    });
+  });
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden&&Date.now()<until)guard(15000);
+  });
+
+  /* if you pause the radio yourself, do not fight it */
+  $("ppb")&&$("ppb").addEventListener("click",()=>{until=0;clearInterval(iv)},true);
+  $("sx")&&$("sx").addEventListener("click",()=>{until=0;clearInterval(iv)},true);
+
+  /* an automatic pause right after Save is undone at once */
+  au.addEventListener("pause",()=>{
+    if(Date.now()<until&&radioOn()&&!document.hidden){
+      setTimeout(()=>{if(Date.now()<until&&au.paused)au.play().catch(()=>{})},250);
+    }
+  });
+})();
+</script>
+<script>
+/* ===== RADIO RECORDING = 16:9 VIDEO (white card + audio) ===== */
+(()=>{
+  const Real=window.MediaRecorder;
+  return;
+  const W=1280,H=720;
+  const VM=["video/webm;codecs=vp8,opus","video/webm"];
+  const vmime=()=>VM.find(t=>Real.isTypeSupported(t))||"";
+
+  function paint(g,tracks,s){
+    const t0=Date.now();
+    let ctx=null,an=null,fd=null;
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      ctx=new AC();if(ctx.resume)ctx.resume();
+      an=ctx.createAnalyser();an.fftSize=128;an.smoothingTimeConstant=0.7;
+      ctx.createMediaStreamSource(new MediaStream(tracks)).connect(an);
+      fd=new Uint8Array(an.frequencyBinCount);
+    }catch(e){ctx=null;an=null}
+
+    let logo=null;
+    if(s.icon&&/^https:\/\//i.test(s.icon)){
+      const im=new Image();im.crossOrigin="anonymous";im.referrerPolicy="no-referrer";
+      im.onload=()=>{if(im.naturalWidth>24)logo=im};
+      im.src=s.icon;
+    }
+
+    const name=String(s.name||"Radio"),meta=String(s.meta||"Radio");
+    const F='"Figtree",-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+    const mmss=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
+
+    function draw(){
+      const t=(Date.now()-t0)/1000;
+      g.fillStyle="#fff";g.fillRect(0,0,W,H);
+
+      /* top bar */
+      g.textBaseline="middle";g.textAlign="left";
+      g.fillStyle="#1a1f2b";g.font="600 38px "+F;g.fillText("Menya",56,62);
+      g.textAlign="right";g.fillStyle="#6b7280";g.font="500 28px "+F;g.fillText(mmss(Math.floor(t)),W-56,62);
+      const blink=(Math.floor(t*1.6)%2===0);
+      g.fillStyle=blink?"#e53935":"#f3b4b2";
+      g.beginPath();g.arc(W-56-g.measureText(mmss(Math.floor(t))).width-70,62,9,0,7);g.fill();
+      g.fillStyle="#e53935";g.font="700 24px "+F;
+      g.fillText("LIVE",W-56-g.measureText(mmss(Math.floor(t))).width-30,62);
+
+      /* logo with pulse rings */
+      const cx=W/2,cy=215,r=72;
+      for(let k=0;k<3;k++){
+        const p=((t*0.5+k/3)%1);
+        g.strokeStyle="rgba(26,115,232,"+(0.35*(1-p))+")";g.lineWidth=4;
+        g.beginPath();g.arc(cx,cy,r+8+p*60,0,7);g.stroke();
+      }
+      g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.closePath();g.fillStyle="#eef1f5";g.fill();g.clip();
+      if(logo){
+        const sc=Math.min(r*2/logo.naturalWidth,r*2/logo.naturalHeight)*0.82;
+        const w=logo.naturalWidth*sc,h=logo.naturalHeight*sc;
+        try{g.drawImage(logo,cx-w/2,cy-h/2,w,h)}catch(e){logo=null}
+      }else{
+        g.fillStyle="#1a1f2b";g.textAlign="center";g.font="700 60px "+F;
+        g.fillText(name.split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase(),cx,cy+3);
+      }
+      g.restore();
+      g.strokeStyle="#dadce0";g.lineWidth=2;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();
+
+      /* radio name (shrinks to fit) */
+      g.textAlign="center";g.fillStyle="#1a1f2b";
+      let fs=76;g.font="700 "+fs+"px "+F;
+      while(g.measureText(name).width>W-140&&fs>34){fs-=2;g.font="700 "+fs+"px "+F}
+      g.fillText(name,W/2,360);
+      g.fillStyle="#6b7280";g.font="500 30px "+F;
+      g.fillText(meta.length>60?meta.slice(0,58)+"…":meta,W/2,414);
+
+      /* moving bars that follow the sound */
+      if(an){an.getByteFrequencyData(fd)}
+      const N=48,bw=14,gap=10,x0=(W-N*(bw+gap)+gap)/2,base=520;
+      for(let i=0;i<N;i++){
+        let v;
+        if(fd){const k=Math.floor(Math.abs(i-N/2)/(N/2)*fd.length*0.7);v=fd[Math.min(fd.length-1,k)]/255}
+        else v=0;
+        v=Math.max(v,0.1+0.08*Math.sin(t*3+i*0.5));
+        const h=10+Math.pow(v,1.3)*110;
+        g.fillStyle="hsl("+(215+i*0.8)+",85%,"+(52+v*8)+"%)";
+        const x=x0+i*(bw+gap);
+        g.beginPath();
+        if(g.roundRect)g.roundRect(x,base-h/2,bw,h,7);else g.rect(x,base-h/2,bw,h);
+        g.fill();
+      }
+
+      /* bottom: where to watch */
+      g.fillStyle="#f1f3f6";g.fillRect(0,H-112,W,112);
+      g.fillStyle="#1a73e8";g.fillRect(0,H-112,W,4);
+      const parts=[["You can watch ","#4a5262",500],[name,"#1a1f2b",700],[" on ","#4a5262",500],["www.menya.site","#1a73e8",700]];
+      let f2=38,tot;
+      do{
+        tot=0;parts.forEach(p=>{g.font=p[2]+" "+f2+"px "+F;tot+=g.measureText(p[0]).width});
+        if(tot>W-100)f2-=2;
+      }while(tot>W-100&&f2>20);
+      g.textAlign="left";let x=(W-tot)/2;
+      parts.forEach(p=>{g.font=p[2]+" "+f2+"px "+F;g.fillStyle=p[1];g.fillText(p[0],x,H-52);x+=g.measureText(p[0]).width});
+    }
+    draw();
+    const iv=setInterval(draw,100);
+    return()=>{clearInterval(iv);try{if(ctx)ctx.close()}catch(e){}};
+  }
+
+  class MR extends Real{
+    constructor(stream,opts){
+      const a=stream.getAudioTracks(),mt=vmime(),s=cur>=0?all[cur]:null;
+      if(stream.getVideoTracks().length||!a.length||!mt||!s){super(stream,opts);return}
+      const cv=document.createElement("canvas");cv.width=960;cv.height=540;
+      const g=cv.getContext("2d"),vs=cv.captureStream(10);g.scale(.75,.75);
+      super(new MediaStream(a.concat(vs.getVideoTracks())),
+        {mimeType:mt,audioBitsPerSecond:64000,videoBitsPerSecond:140000});
+      const stop=paint(g,a,s);
+      this.addEventListener("stop",()=>{stop();vs.getTracks().forEach(x=>x.stop())});
+    }
+  }
+  MR.__menya=true;
+  window.MediaRecorder=MR;
+
+  /* correct file name (.mp4) and wording on the save card */
+  setInterval(()=>{
+    const c=document.getElementById("reccard");if(!c||c.hidden)return;
+    const a=c.querySelector(".rcgo");
+    if(a&&/\.m4a$/i.test(a.download||""))a.download=a.download.replace(/\.m4a$/i,".mp4");
+    const m=c.querySelector(".rcm");
+    if(m&&/^Recording/.test(m.textContent))m.textContent=m.textContent.replace(/^Recording/,"Video");
+  },300);
+})();
+</script>
+<script>
+/* ===== SAVE STAYS ON THE SAME PAGE ===== */
+(()=>{
+  const $=id=>document.getElementById(id);
+  const wv=/; wv\)|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+
+  function say(card,t,k){
+    let s=card.querySelector(".rcs");
+    if(!s){s=document.createElement("div");s.setAttribute("role","status");card.appendChild(s)}
+    s.dataset.h=card.querySelector(".rcgo").href;
+    s.className="rcs "+k;s.textContent=t;
+  }
+
+  /* runs before the old Save handler and replaces it */
+  document.addEventListener("click",async e=>{
+    const a=e.target.closest("#reccard .rcgo");if(!a)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    const card=$("reccard"),href=a.href,name=a.download||"menya-recording.mp4";
+    if(a.dataset.busy)return;
+    if(!href||href.slice(-1)==="#"){say(card,"Save failed. There is no recording. Please record again.","err");return}
+    a.dataset.busy="1";say(card,"Saving…","ok");
+    try{
+      const blob=await (await fetch(href)).blob();
+      if(!blob.size)throw new Error("empty");
+      const file=new File([blob],name,{type:blob.type||"video/mp4"});
+      const canShare=navigator.canShare&&navigator.canShare({files:[file]});
+
+      /* in-app browsers cannot download: use the phone's share sheet (stays on this page) */
+      if(wv&&canShare){
+        await navigator.share({files:[file],title:name});
+        say(card,"Done. Choose Save to Files or Gallery to keep the video.","ok");
+        return;
+      }
+
+      /* normal browsers: real download, no new tab, no new screen */
+      const t=document.createElement("a");
+      t.href=URL.createObjectURL(blob);t.download=name;t.target="_self";t.rel="noopener";
+      t.style.display="none";document.body.appendChild(t);t.click();
+      setTimeout(()=>{URL.revokeObjectURL(t.href);t.remove()},4000);
+      say(card,"Done. Saved to your Downloads. Check your phone. File: "+name,"ok");
+      try{notify("Recording saved. Check your Downloads.")}catch(x){}
+    }catch(err){
+      if(err&&err.name==="AbortError"){say(card,"Save cancelled. Tap Save to try again.","err")}
+      else say(card,"Save failed. Open Menya in Chrome and try again.","err");
+    }finally{delete a.dataset.busy}
+  },true);
+
+  /* make sure the Save link can never open a page by itself */
+  setInterval(()=>{
+    const a=document.querySelector("#reccard .rcgo");
+    if(a){a.target="_self";a.rel="noopener"}
+  },500);
+})();
+</script>
+<script>
+/* ===== RECORD TAP STAYS ON THIS PAGE ===== */
+(()=>{
+  const $=id=>document.getElementById(id);
+  const b=$("recbtn");if(!b)return;
+  b.type="button";
+
+  /* the tap only runs the recorder: it cannot trigger a link, form, history step or other handler */
+  b.addEventListener("click",e=>{
+    e.preventDefault();
+    e.stopPropagation();
+    /* clear anything that could look like a new screen */
+    const c=$("reccard");if(c&&!b.classList.contains("on"))c.hidden=true;
+    const s=document.querySelector("#reccard .rcs");if(s&&!b.classList.contains("on"))s.remove();
+    document.body.classList.remove("vfull");
+  });
+  ["pointerdown","pointerup","touchstart","touchend"].forEach(ev=>
+    b.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
+
+  /* the Save card must never cover the player while recording */
+  setInterval(()=>{
+    const c=$("reccard");
+    if(c&&b.classList.contains("on"))c.hidden=true;
+  },300);
+
+  /* if the page was asked to open something else, undo it */
+  const keep=history.state;
+  addEventListener("popstate",e=>{
+    if(b.classList.contains("on")&&!document.body.classList.contains("stage-on")){
+      try{history.pushState(keep,"")}catch(x){}
+    }
+  });
+})();
+</script>
+<script>
+/* ===== CRASH GUARD: video only where it is safe, audio otherwise ===== */
+(()=>{
+  const VideoMR=window.MediaRecorder;
+  const Real=Object.getPrototypeOf(VideoMR);
+  if(!VideoMR.__menya||!Real)return;
+
+  const wv=/; wv\)|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+  let crashed=false;
+  try{crashed=localStorage.getItem("vcrash")==="1"}catch(e){}
+  if(crashed){try{localStorage.setItem("vno","1");localStorage.removeItem("vcrash")}catch(e){}}
+  let blocked=false;
+  try{blocked=localStorage.getItem("vno")==="1"}catch(e){}
+  const useVideo=!wv&&!blocked;
+
+  function Guard(stream,opts){
+    if(!useVideo)return new Real(stream,opts);          /* audio only, no crash risk */
+    let r;
+    try{
+      localStorage.setItem("vcrash","1");               /* remembered if the page dies */
+      r=new VideoMR(stream,opts);
+    }catch(e){
+      try{localStorage.removeItem("vcrash")}catch(x){}
+      return new Real(stream,opts);
+    }
+    r.addEventListener("stop",()=>{try{localStorage.removeItem("vcrash")}catch(x){}});
+    return r;
+  }
+  Guard.isTypeSupported=t=>Real.isTypeSupported(t);
+  Guard.__menya=true;
+  window.MediaRecorder=Guard;
+})();
+</script>
+<script>
+/* ===== KEEP THE PULSE ALIVE WHILE RECORDING ===== */
+(()=>{
+  const $=id=>document.getElementById(id);
+  const b=$("recbtn");if(!b)return;
+  const radioOn=()=>{
+    const s=cur>=0?all[cur]:null;
+    return !!s&&s.type==="radio"&&document.body.classList.contains("stage-on");
+  };
+
+  /* asks the pulse to reconnect to the sound (same thing it does on "playing") */
+  function rehook(){
+    if(!radioOn()||au.paused)return;
+    au.dispatchEvent(new Event("playing"));
+  }
+
+  /* right after the record tap: let the page see a normal tap, then reconnect */
+  b.addEventListener("click",()=>{
+    document.body.dispatchEvent(new Event("click",{bubbles:true}));   /* wakes the pulse's audio engine */
+    [400,1200,2500,5000].forEach(t=>setTimeout(rehook,t));
+  });
+
+  /* while recording, keep reconnecting every 4 seconds */
+  setInterval(()=>{
+    if(b.classList.contains("on")){
+      document.dispatchEvent(new Event("click"));
+      rehook();
+    }
+  },4000);
+
+  /* when recording stops, reconnect once more */
+  new MutationObserver(()=>{
+    if(!b.classList.contains("on"))[300,1500].forEach(t=>setTimeout(rehook,t));
+  }).observe(b,{attributes:true,attributeFilter:["class"]});
+})();
+</script>
+<script>
+/* ===== HONEST CARD: real type, real size, empty-file warning ===== */
+(()=>{
+  const wv=/; wv\)|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+  try{
+    if(!wv&&!localStorage.getItem("vreset1")){
+      localStorage.setItem("vreset1","1");
+      localStorage.removeItem("vno");localStorage.removeItem("vcrash");
+    }
+  }catch(e){}
+
+  const info={};
+  setInterval(async()=>{
+    const c=document.getElementById("reccard");if(!c||c.hidden)return;
+    const a=c.querySelector(".rcgo"),m=c.querySelector(".rcm");
+    if(!a||!m||!a.href||a.href.slice(-1)==="#")return;
+    if(!info[a.href]){
+      try{const b=await (await fetch(a.href)).blob();info[a.href]={t:b.type||"",s:b.size}}catch(e){return}
+    }
+    const i=info[a.href],kind=/^video/i.test(i.t)?"Video":"Audio";
+    const p=(m.textContent.match(/(\d+):(\d{2})/)||[0,0,0]);
+    const secs=(+p[1])*60+(+p[2]),dur=p[1]+":"+p[2];
+    const size=i.s>=1048576?(i.s/1048576).toFixed(1)+" MB":Math.max(1,Math.round(i.s/1024))+" KB";
+    m.textContent=kind+" · "+dur+" · "+size;
+
+    /* too small for its length = almost empty */
+    const low=secs>=3&&i.s/secs<3000;
+    let w=c.querySelector(".rcw");
+    if(low&&!w){
+      w=document.createElement("div");w.className="rcs err rcw";
+      w.textContent="This file is almost empty, so it may have no sound. The station may block recording. Try another station.";
+      c.appendChild(w);
+    }
+    if(!low&&w)w.remove();
+  },400);
+})();
+</script>
+<script>
+  /* never crash if an event's target is not an element */
+  (() => {
+    if (!Document.prototype.closest) Document.prototype.closest = function() { return null };
+    if (!Window.prototype.closest) Window.prototype.closest = function() { return null };
+  })();
+</script>
+<style>
+/* radio only: hidden on TV and when no player is open */
+body[data-stype="tv"] #recbtn,body:not(.stage-on) #recbtn{display:none !important}
+#reccard{display:none !important}
+#rc2{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:400;width:min(420px,calc(100% - 32px));
+  display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:20px;background:var(--bg);color:var(--ink);
+  box-shadow:0 0 0 100vmax rgba(0,0,0,.45),0 12px 40px rgba(0,0,0,.4)}
+#rc2 .h{display:flex;align-items:center;gap:12px}
+#rc2 .i{width:52px;height:52px;border-radius:14px;background:var(--tint);display:grid;place-items:center;flex:none}
+#rc2 .i svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#rc2 .t{flex:1;min-width:0}
+#rc2 .n{font:500 18px/24px var(--font);overflow-wrap:anywhere}
+#rc2 .m{font:400 14px/20px var(--font);color:var(--mute)}
+#rc2 .x{width:36px;height:36px;flex:none;color:var(--mute);font-size:16px}
+#rc2 audio{width:100%;height:44px}
+#rc2 .sv{height:50px;border-radius:14px;background:var(--accent);color:#fff;font:500 16px/20px var(--font)}
+html[data-theme="dark"] #rc2 .sv{background:#f1f3f6;color:#121418}
+#rc2 .s{padding:12px 14px;border-radius:12px;font:500 15px/21px var(--font);overflow-wrap:anywhere}
+#rc2 .s.ok{background:#e3f5ea;color:#14663a}
+#rc2 .s.err{background:#fce8e6;color:#b3261e}
+html[data-theme="dark"] #rc2 .s.ok{background:#1d3a2a;color:#7ee2a8}
+html[data-theme="dark"] #rc2 .s.err{background:#4a2220;color:#ffb3af}
+</style>
+<script>
+/* ===== NEW SIMPLE RADIO RECORDER (sound only, max 5 min) ===== */
+(()=>{
+  const $=id=>document.getElementById(id),B=document.body,MAX=300;
+  const wv=/; wv\)|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+
+  /* a clean MediaRecorder, not the video one from earlier */
+  let MR=window.MediaRecorder;
+  try{
+    const f=document.createElement("iframe");f.style.display="none";B.appendChild(f);
+    if(f.contentWindow&&f.contentWindow.MediaRecorder)MR=f.contentWindow.MediaRecorder;
+  }catch(e){}
+
+  /* fresh button: removes every old listener */
+  const old=$("recbtn");if(!old)return;
+  const b=old.cloneNode(false);b.id="recbtn";b.type="button";
+  const ARROW='<path d="M14 4.5l7 7-7 7v-4.3c-5.2 0-8.6 1.6-11 5.3.6-6 4-10.4 11-11.2z"/>';
+  b.innerHTML='<svg class="ri" viewBox="0 0 24 24" aria-hidden="true">'+ARROW+'</svg>'
+    +'<svg class="rq" viewBox="0 0 24 24" aria-hidden="true">'+ARROW.replace("<path",'<path fill="#ff3b30" stroke="#ff3b30"')+'</svg>'
+    +'<span class="rt">0:00</span>';
+  b.setAttribute("aria-label","Record this radio (up to 5 minutes)");
+  old.replaceWith(b);
+
+  let rec=null,chunks=[],t0=0,tick=0,sid=null,nm="",type="",url="";
+  const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  const ui=(on,s)=>{b.classList.toggle("on",on);b.querySelector(".rt").textContent=fmt(s||0)};
+
+  function closeCard(){
+    const c=$("rc2");if(c)c.remove();
+    if(url){const u=url;url="";setTimeout(()=>URL.revokeObjectURL(u),2000)}
+  }
+  function card(blob,mt,n,name){
+    closeCard();
+    url=URL.createObjectURL(blob);
+    const ext=/mp4/.test(mt)?"m4a":/ogg/.test(mt)?"ogg":"webm";
+    const d=new Date(),p=x=>String(x).padStart(2,"0");
+    const fname=(name.replace(/[^\w\u00C0-\u024F-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40)||"radio")
+      +"_"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"_"+p(d.getHours())+"-"+p(d.getMinutes())+"."+ext;
+    const size=blob.size>=1048576?(blob.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(blob.size/1024))+" KB";
+    const c=document.createElement("div");c.id="rc2";
+    c.innerHTML='<div class="h"><div class="i"><svg viewBox="0 0 32 32"><path d="M6 16v0M10 12v8M14 8v16M18 12v8M22 10v12M26 15v2"/></svg></div>'
+      +'<div class="t"><div class="n"></div><div class="m"></div></div><button type="button" class="x" aria-label="Close">✕</button></div>'
+      +'<audio controls preload="metadata"></audio><button type="button" class="sv">Save to phone</button><div class="s" hidden></div>';
+    c.querySelector(".n").textContent=name;
+    c.querySelector(".m").textContent="Audio · "+fmt(n)+" · "+size;
+    const au2=c.querySelector("audio");au2.src=url;
+    const msg=(t,k)=>{const s=c.querySelector(".s");s.hidden=false;s.className="s "+k;s.textContent=t};
+    /* the radio waits while you listen to your recording, then continues */
+    let was=false;
+    au2.addEventListener("play",()=>{if(!au.paused){was=true;au.pause()}});
+    const back=()=>{if(was){was=false;au.play().catch(()=>{})}};
+    au2.addEventListener("pause",back);au2.addEventListener("ended",back);
+    c.querySelector(".x").onclick=()=>{au2.pause();closeCard();back()};
+    c.querySelector(".sv").onclick=async()=>{
+      msg("Saving…","ok");
+      try{
+        const file=new File([blob],fname,{type:mt});
+        if(wv&&navigator.canShare&&navigator.canShare({files:[file]})){
+          await navigator.share({files:[file],title:fname});
+          msg("Done. Choose Save to Files or Drive to keep it.","ok");return;
+        }
+        const a=document.createElement("a");a.href=url;a.download=fname;a.style.display="none";
+        B.appendChild(a);a.click();setTimeout(()=>a.remove(),3000);
+        msg("Done. Saved to your Downloads. Check your phone. File: "+fname,"ok");
+      }catch(e){
+        msg(e&&e.name==="AbortError"?"Save cancelled. Tap Save to try again.":"Save failed. Open Menya in Chrome and try again.","err");
+      }
+    };
+    B.appendChild(c);
+  }
+
+  function start(){
+    const s=cur>=0?all[cur]:null;
+    if(!s||s.type!=="radio")return;
+    if(au.paused||au.readyState<2){notify("Wait until the radio is playing, then tap record.");return}
+    const cap=au.captureStream||au.mozCaptureStream;
+    if(!cap||!MR){notify("Recording is not supported in this browser. Open Menya in Chrome.");return}
+    let ms;try{ms=cap.call(au)}catch(e){notify("This station cannot be recorded.");return}
+    const tr=ms.getAudioTracks();
+    if(!tr.length){notify("This station cannot be recorded.");return}
+    type=["audio/mp4;codecs=mp4a.40.2","audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MR.isTypeSupported(t))||"";
+    chunks=[];
+    try{rec=new MR(new MediaStream(tr),Object.assign({audioBitsPerSecond:96000},type?{mimeType:type}:{}))}
+    catch(e){rec=null;notify("Recording failed to start.");return}
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=finish;
+    sid=s.id;nm=s.name;closeCard();
+    rec.start(1000);t0=Date.now();ui(true,0);
+    tick=setInterval(()=>{
+      const n=Math.floor((Date.now()-t0)/1000);ui(true,n);
+      if(n>=MAX){notify("5 minute limit reached. Recording ready.");stop()}
+    },500);
+  }
+  function stop(){if(rec&&rec.state!=="inactive"){try{rec.stop()}catch(e){finish()}}}
+  function finish(){
+    clearInterval(tick);
+    const n=Math.round((Date.now()-t0)/1000),mt=(rec&&rec.mimeType)||type||"audio/webm",name=nm;
+    rec=null;ui(false,0);
+    const blob=new Blob(chunks,{type:mt});chunks=[];
+    if(n<3){notify("Recording too short, not saved.");return}
+    if(blob.size<n*1500){notify("This station gives no sound to record, so nothing was saved. Try another station.");return}
+    card(blob,mt,n,name);
+  }
+
+  b.onclick=e=>{e.stopPropagation();rec?stop():start()};
+
+  /* stop and save when the player closes or the station changes */
+  setInterval(()=>{
+    if(!rec)return;
+    const s=cur>=0?all[cur]:null;
+    if(!B.classList.contains("stage-on")||!s||s.id!==sid)stop();
+  },700);
+})();
+</script>
+<style>
+body[data-stype="tv"] #recbtn,body:not(.stage-on) #recbtn{display:none !important}
+#rc2,#reccard{display:none !important}
+#rc3{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:400;width:min(440px,calc(100% - 24px));
+  max-height:calc(100vh - 24px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:20px;
+  background:var(--bg);color:var(--ink);box-shadow:0 0 0 100vmax rgba(0,0,0,.5),0 12px 40px rgba(0,0,0,.4);font-family:var(--font)}
+#rc3 .h{display:flex;align-items:center;gap:10px}
+#rc3 .t{flex:1;min-width:0}
+#rc3 .n{font:500 18px/24px var(--font);overflow-wrap:anywhere}
+#rc3 .m{font:400 14px/20px var(--font);color:var(--mute)}
+#rc3 .x{width:36px;height:36px;flex:none;color:var(--mute);font-size:16px}
+#rc3 video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:block}
+#rc3 audio{width:100%}
+#rc3 .sv{height:50px;border-radius:14px;background:var(--accent);color:#fff;font:500 16px/20px var(--font)}
+html[data-theme="dark"] #rc3 .sv{background:#f1f3f6;color:#121418}
+#rc3 .s{padding:12px 14px;border-radius:12px;font:500 15px/21px var(--font);overflow-wrap:anywhere}
+#rc3 .s.ok{background:#e3f5ea;color:#14663a}
+#rc3 .s.err{background:#fce8e6;color:#b3261e}
+html[data-theme="dark"] #rc3 .s.ok{background:#1d3a2a;color:#7ee2a8}
+html[data-theme="dark"] #rc3 .s.err{background:#4a2220;color:#ffb3af}
+</style>
+<script>
+/* ===== FINAL RADIO RECORDER: photo card + sound, light and safe ===== */
+(()=>{
+  const $=id=>document.getElementById(id),B=document.body,MAX=300;
+  return;const PREFER_MP4=false;                 /* change to true to save .mp4 where the phone allows it */
+  const wv=/; wv\)|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+  try{localStorage.removeItem("vno");localStorage.removeItem("vcrash")}catch(e){}
+  document.querySelectorAll("body>iframe").forEach(f=>{if(!f.getAttribute("src")&&f.style.display==="none")f.remove()});
+
+  /* fresh button: drops every old listener, nothing else changes */
+  const old=$("recbtn");if(!old)return;
+  const b=old.cloneNode(false);b.id="recbtn";b.className="";b.type="button";
+  const ARROW='<path d="M14 4.5l7 7-7 7v-4.3c-5.2 0-8.6 1.6-11 5.3.6-6 4-10.4 11-11.2z"/>';
+  b.innerHTML='<svg class="ri" viewBox="0 0 24 24" aria-hidden="true">'+ARROW+'</svg>'
+    +'<svg class="rq" viewBox="0 0 24 24" aria-hidden="true">'+ARROW.replace("<path",'<path fill="#ff3b30" stroke="#ff3b30"')+'</svg>'
+    +'<span class="rt">0:00</span>';
+  b.setAttribute("aria-label","Record this radio (up to 5 minutes)");
+  old.replaceWith(b);
+
+  const W=640,H=360,F='"Figtree",-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  let rec=null,chunks=[],secs=0,tick=0,drawIv=0,cvs=null,sid=null,nm="",isVid=false,url="";
+
+  /* ---------- the white 16:9 card (light: 2 frames per second) ---------- */
+  function makeCard(s){
+    const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+    const g=cv.getContext("2d");let logo=null;
+    if(s.icon&&/^https:\/\//i.test(s.icon)){
+      const im=new Image();im.crossOrigin="anonymous";im.referrerPolicy="no-referrer";
+      im.onload=()=>{if(im.naturalWidth>24)logo=im};im.src=s.icon;
+    }
+    const name=String(s.name||"Radio"),meta=String(s.meta||"Radio"),t0=Date.now();
+    function draw(){
+      const t=0,n=0;
+      g.fillStyle="#fff";g.fillRect(0,0,W,H);
+      g.textBaseline="middle";g.textAlign="left";
+      g.fillStyle="#1a1f2b";g.font="600 22px "+F;g.fillText("Menya",24,30);
+      g.textAlign = "right";
+const tw = 0;
+      g.fillStyle=(n%2)?"#f3b4b2":"#e53935";g.beginPath();g.arc(W-24-tw-52,30,5,0,7);g.fill();
+      g.fillStyle="#e53935";g.font="700 14px "+F;g.fillText("LIVE",W-24-tw-16,30);
+      const cx=W/2,cy=100,r=40;
+      g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.closePath();g.fillStyle="#eef1f5";g.fill();g.clip();
+      let ok=false;
+      if(logo){try{
+        const sc=Math.min(r*2/logo.naturalWidth,r*2/logo.naturalHeight)*0.82,w=logo.naturalWidth*sc,h=logo.naturalHeight*sc;
+        g.drawImage(logo,cx-w/2,cy-h/2,w,h);ok=true;
+      }catch(e){logo=null}}
+      if(!ok){g.fillStyle="#1a1f2b";g.textAlign="center";g.font="700 32px "+F;
+        g.fillText(name.split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase(),cx,cy+2)}
+      g.restore();
+      g.strokeStyle="#dadce0";g.lineWidth=2;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();
+      g.textAlign="center";g.fillStyle="#1a1f2b";
+      let fs=42;g.font="700 "+fs+"px "+F;
+      while(g.measureText(name).width>W-60&&fs>20){fs-=2;g.font="700 "+fs+"px "+F}
+      g.fillText(name,W/2,182);
+      g.fillStyle="#6b7280";g.font="500 17px "+F;g.fillText(meta.length>50?meta.slice(0,48)+"…":meta,W/2,214);
+      const N=28,bw=8,gap=8,x0=(W-N*(bw+gap)+gap)/2;
+      for(let i=0;i<N;i++){
+        const h=8+Math.abs(Math.sin(t*2.2+i*0.55))*30*(0.5+0.5*Math.sin(t*0.9+i*0.2));
+        g.fillStyle="hsl("+(215+i*1.2)+",85%,56%)";
+        g.fillRect(x0+i*(bw+gap),262-h/2,bw,h);
+      }
+      g.fillStyle="#f1f3f6";g.fillRect(0,H-62,W,62);
+      g.fillStyle="#1a73e8";g.fillRect(0,H-62,W,3);
+      const parts=[["You can watch ","#4a5262",500],[name,"#1a1f2b",700],[" on ","#4a5262",500],["www.menya.site","#1a73e8",700]];
+      let f2=22,tot;
+      do{tot=0;parts.forEach(p=>{g.font=p[2]+" "+f2+"px "+F;tot+=g.measureText(p[0]).width});if(tot>W-40)f2-=1}while(tot>W-40&&f2>12);
+      g.textAlign="left";let x=(W-tot)/2;
+      parts.forEach(p=>{g.font=p[2]+" "+f2+"px "+F;g.fillStyle=p[1];g.fillText(p[0],x,H-30);x+=g.measureText(p[0]).width});
+    }
+    draw();
+    return{cv,draw};
+  }
+
+  /* ---------- result card ---------- */
+  function closeCard(){
+    const c=$("rc3");if(c)c.remove();
+    if(url){const u=url;url="";setTimeout(()=>URL.revokeObjectURL(u),2000)}
+  }
+  function showCard(blob,mt,n,name,video){
+    closeCard();
+    url=URL.createObjectURL(blob);
+    const ext=/mp4/.test(mt)?(video?"mp4":"m4a"):/ogg/.test(mt)?"ogg":"webm";
+    const d=new Date(),p=x=>String(x).padStart(2,"0");
+    const fname=(name.replace(/[^\w\u00C0-\u024F-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40)||"radio")
+      +"_"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"_"+p(d.getHours())+"-"+p(d.getMinutes())+"."+ext;
+    const size=blob.size>=1048576?(blob.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(blob.size/1024))+" KB";
+    const c=document.createElement("div");c.id="rc3";
+    c.innerHTML='<div class="h"><div class="t"><div class="n"></div><div class="m"></div></div><button type="button" class="x" aria-label="Close">✕</button></div>'
+      +(video?'<video controls playsinline preload="metadata"></video>':'<audio controls preload="metadata"></audio>')
+      +'<button type="button" class="sv">Save to phone</button><div class="s" hidden></div>';
+    c.querySelector(".n").textContent=name;
+    c.querySelector(".m").textContent=(video?"Video":"Audio")+" · "+fmt(n)+" · "+size;
+    const pl=c.querySelector(video?"video":"audio");pl.src=url;
+    const msg=(t,k)=>{const s=c.querySelector(".s");s.hidden=false;s.className="s "+k;s.textContent=t};
+    let was=false;
+    pl.addEventListener("play",()=>{if(!au.paused){was=true;au.pause()}});
+    const back=()=>{if(was){was=false;au.play().catch(()=>{})}};
+    pl.addEventListener("pause",back);pl.addEventListener("ended",back);
+    c.querySelector(".x").onclick=()=>{try{pl.pause()}catch(e){}closeCard();back()};
+    c.querySelector(".sv").onclick=async()=>{
+      msg("Saving…","ok");
+      try{
+        const file=new File([blob],fname,{type:mt.split(";")[0]});
+        if(wv&&navigator.canShare&&navigator.canShare({files:[file]})){
+          await navigator.share({files:[file],title:fname});
+          msg("Done. Choose Save to Files or Gallery to keep it.","ok");return;
+        }
+        const a=document.createElement("a");a.href=url;a.download=fname;a.style.display="none";
+        B.appendChild(a);a.click();setTimeout(()=>a.remove(),3000);
+        msg("Done. Saved to your Downloads. Check your phone. File: "+fname,"ok");
+      }catch(e){
+        msg(e&&e.name==="AbortError"?"Save cancelled. Tap Save to try again.":"Save failed. Open Menya in Chrome and try again.","err");
+      }
+    };
+    B.appendChild(c);
+  }
+
+  /* ---------- record ---------- */
+  const ui=on=>{b.classList.toggle("on",on);b.querySelector(".rt").textContent=fmt(secs)};
+  function start(){
+    const s=cur>=0?all[cur]:null;
+    if(!s||s.type!=="radio")return;
+    if(au.paused||au.readyState<2){notify("Wait until the radio is playing, then tap record.");return}
+    const cap=au.captureStream||au.mozCaptureStream;
+    if(!window.MediaRecorder||!cap){notify("Recording is not supported in this browser. Open Menya in Chrome.");return}
+    let ms;try{ms=cap.call(au)}catch(e){notify("This station cannot be recorded.");return}
+    const at=ms.getAudioTracks();
+    if(!at.length){notify("This station cannot be recorded.");return}
+    const MR=window.MediaRecorder;
+    const VM=(PREFER_MP4?["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4"]:[]).concat(["video/webm;codecs=vp8,opus","video/webm"]);
+    const AM=["audio/mp4;codecs=mp4a.40.2","audio/mp4","audio/webm;codecs=opus","audio/webm"];
+    chunks=[];isVid=false;cvs=null;let r=null;
+    try{
+      const vm=VM.find(t=>MR.isTypeSupported(t));
+      if(vm&&HTMLCanvasElement.prototype.captureStream){
+        cvs=makeCard(s);
+        const vt=cvs.cv.captureStream(2).getVideoTracks();
+        if(vt.length){
+          r=new MR(new MediaStream(at.concat(vt)),{mimeType:vm,audioBitsPerSecond:64000,videoBitsPerSecond:150000});
+          isVid=true;
+        }
+      }
+    }catch(e){r=null;isVid=false;cvs=null}
+    if(!r){
+      try{const am=AM.find(t=>MR.isTypeSupported(t))||"";
+        r=new MR(new MediaStream(at),Object.assign({audioBitsPerSecond:64000},am?{mimeType:am}:{}))}
+      catch(e){notify("Recording failed to start.");return}
+    }
+    rec=r;sid=s.id;nm=s.name;secs=0;closeCard();
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=finish;
+    at.forEach(t=>t.addEventListener("ended",()=>{if(rec)stop()}));
+    rec.start(1000);ui(true);
+    if(cvs)drawIv=setInterval(()=>{try{cvs.draw()}catch(e){}},500);
+    tick=setInterval(()=>{
+      if(!rec)return;
+      if(rec.state==="recording"){secs++;ui(true);if(secs>=MAX){notify("5 minute limit reached. Recording ready.");stop()}}
+    },1000);
+  }
+  function stop(){if(rec&&rec.state!=="inactive"){try{rec.stop()}catch(e){finish()}}}
+  function finish(){
+    clearInterval(tick);clearInterval(drawIv);
+    const mt=(rec&&rec.mimeType)||(isVid?"video/webm":"audio/webm"),n=secs,name=nm,v=isVid;
+    rec=null;cvs=null;secs=0;ui(false);
+    const blob=new Blob(chunks,{type:mt});chunks=[];
+    if(n<3){notify("Recording too short, not saved.");return}
+    if(blob.size<n*1500){notify("This station gives no sound to record, so nothing was saved. Try another station.");return}
+    showCard(blob,mt,n,name,v);
+  }
+
+  b.onclick=()=>{rec?stop():start()};
+
+  /* pause the radio = pause the recording, play = continue */
+  au.addEventListener("pause",()=>{if(rec&&rec.state==="recording"){try{rec.pause()}catch(e){}}});
+  au.addEventListener("playing",()=>{if(rec&&rec.state==="paused"){try{rec.resume()}catch(e){}}});
+
+  /* closing the player or changing station saves what was recorded */
+  setInterval(()=>{
+    if(!rec)return;
+    const s=cur>=0?all[cur]:null;
+    if(!B.classList.contains("stage-on")||!s||s.id!==sid)stop();
+  },700);
+})();
+</script>
+<style>
+#rc4{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:500;width:min(440px,calc(100% - 24px));max-height:calc(100vh - 24px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:20px;background:var(--bg);color:var(--ink);box-shadow:0 0 0 100vmax rgba(0,0,0,.5),0 12px 40px rgba(0,0,0,.4);font-family:var(--font)}
+#rc4 .h{display:flex;align-items:center;gap:10px}
+#rc4 .t{flex:1;min-width:0}
+#rc4 .n{font:500 18px/24px var(--font);overflow-wrap:anywhere}
+#rc4 .m{font:400 14px/20px var(--font);color:var(--mute)}
+#rc4 .x{width:36px;height:36px;flex:none;color:var(--mute);font-size:16px}
+#rc4 img{width:100%;aspect-ratio:16/9;border-radius:12px;display:block;border:1px solid var(--divider);background:#fff}
+#rc4 audio{width:100%}
+#rc4 .sv{height:48px;border-radius:14px;background:var(--accent);color:#fff;font:500 16px/20px var(--font)}
+#rc4 .sv.alt{background:var(--tint);color:var(--ink)}
+html[data-theme="dark"] #rc4 .sv:not(.alt){background:#f1f3f6;color:#121418}
+#rc4 .s{padding:12px 14px;border-radius:12px;font:500 15px/21px var(--font);overflow-wrap:anywhere}
+#rc4 .s.ok{background:#e3f5ea;color:#14663a}
+#rc4 .s.err{background:#fce8e6;color:#b3261e}
+html[data-theme="dark"] #rc4 .s.ok{background:#1d3a2a;color:#7ee2a8}
+html[data-theme="dark"] #rc4 .s.err{background:#4a2220;color:#ffb3af}
+</style>
+<script>
+/* ===== RADIO RECORDER v2: direct stream capture + 16:9 card picture ===== */
+(()=>{
+  const $=id=>document.getElementById(id),B=document.body,MAX=300,MAXB=12*1024*1024;
+  const wv=/; wv\)|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+  const old=$("recbtn");if(!old)return;
+  const b=old.cloneNode(false);b.id="recbtn";b.className="";b.type="button";
+  b.innerHTML=old.innerHTML;old.replaceWith(b);
+
+  const F='"Figtree",-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  let rec=null,tick=0,t0=0,secs=0,urls=[];
+  const ui=on=>{b.classList.toggle("on",on);const r=b.querySelector(".rt");if(r)r.textContent=fmt(secs)};
+
+  /* ---------- recording ---------- */
+  async function viaFetch(job){
+    const parts=[];let size=0,type="audio/mpeg";
+    try{
+      const res=await fetch(job.s.url,{signal:job.ctl.signal,cache:"no-store"});
+      const ct=(res.headers.get("content-type")||"").split(";")[0].toLowerCase();
+      if(!res.ok||!res.body||/mpegurl|html|json|text|xml/.test(ct)||/\.m3u8/i.test(job.s.url))return null;
+      type=ct||"audio/mpeg";
+      const rd=res.body.getReader();
+      for(;;){
+        const x=await rd.read();if(x.done)break;
+        parts.push(x.value);size+=x.value.length;
+        if(size>=MAXB)break;
+      }
+      try{rd.cancel()}catch(e){}
+    }catch(e){}
+    return size?{blob:new Blob(parts,{type}),type}:null;
+  }
+  function viaMR(job){
+    return new Promise(res=>{
+      const cap=au.captureStream||au.mozCaptureStream;
+      if(!window.MediaRecorder||!cap||au.paused){res(null);return}
+      let ms;try{ms=cap.call(au)}catch(e){res(null);return}
+      const tr=ms.getAudioTracks();if(!tr.length){res(null);return}
+      const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+      const ch=[];let r;
+      try{r=new MediaRecorder(new MediaStream(tr),Object.assign({audioBitsPerSecond:64000},mt?{mimeType:mt}:{}))}catch(e){res(null);return}
+      r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+      r.onstop=()=>{const t=r.mimeType||mt||"audio/webm";res(ch.length?{blob:new Blob(ch,{type:t}),type:t}:null)};
+      job.stop=()=>{job.stopped=true;try{r.stop()}catch(e){res(null)}};
+      r.start(1000);
+    });
+  }
+  async function grab(job){
+    const r=await viaFetch(job);
+    if(r)return r;
+    if(job.stopped)return null;
+    return viaMR(job);
+  }
+  function begin(){
+    const s=cur>=0?all[cur]:null;
+    if(!s||s.type!=="radio"||rec)return;
+    const job={s,stopped:false,ctl:new AbortController()};
+    job.stop=()=>{job.stopped=true;job.ctl.abort()};
+    rec=job;t0=Date.now();secs=0;closeCard();ui(true);
+    tick=setInterval(()=>{
+      secs=Math.floor((Date.now()-t0)/1000);ui(true);
+      if(secs>=MAX){notify("5 minute limit reached. Recording ready.");stopRec()}
+    },500);
+    grab(job).then(r=>finish(job,r)).catch(()=>finish(job,null));
+  }
+  function stopRec(){if(rec){try{rec.stop()}catch(e){}}}
+  function finish(job,r){
+    clearInterval(tick);
+    const n=Math.max(secs,Math.round((Date.now()-t0)/1000));
+    if(rec===job)rec=null;
+    secs=0;ui(false);
+    if(!r){notify("This station does not allow recording. Try another station.");return}
+    if(n<3){notify("Recording too short, not saved.");return}
+    makeImg(job.s).then(img=>showCard(r.blob,r.type,n,job.s,img));
+  }
+  b.onclick=e=>{e.stopPropagation();rec?stopRec():begin()};
+
+  /* closing the player or changing station saves what was recorded */
+  setInterval(()=>{
+    if(!rec)return;
+    const s=cur>=0?all[cur]:null;
+    if(!B.classList.contains("stage-on")||!s||s.id!==rec.s.id)stopRec();
+  },700);
+
+  /* ---------- the 16:9 card picture ---------- */
+  function makeImg(s){
+    return new Promise(res=>{
+      const W=1280,H=720,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+      const g=cv.getContext("2d"),name=String(s.name||"Radio"),meta=String(s.meta||"Radio");
+      let done=false;
+      const paint=logo=>{
+        g.fillStyle="#fff";g.fillRect(0,0,W,H);
+        g.textBaseline="middle";g.textAlign="left";
+        g.fillStyle="#1a1f2b";g.font="600 40px "+F;g.fillText("Menya",56,62);
+        g.textAlign="right";g.fillStyle="#e53935";g.font="700 26px "+F;g.fillText("● LIVE RADIO",W-56,62);
+        const cx=W/2,cy=215,r=84;
+        g.strokeStyle="rgba(26,115,232,.25)";g.lineWidth=4;
+        g.beginPath();g.arc(cx,cy,r+22,0,7);g.stroke();
+        g.strokeStyle="rgba(26,115,232,.12)";g.beginPath();g.arc(cx,cy,r+44,0,7);g.stroke();
+        g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.closePath();g.fillStyle="#eef1f5";g.fill();g.clip();
+        let ok=false;
+        if(logo){try{
+          const sc=Math.min(r*2/logo.naturalWidth,r*2/logo.naturalHeight)*0.85,w=logo.naturalWidth*sc,h=logo.naturalHeight*sc;
+          g.drawImage(logo,cx-w/2,cy-h/2,w,h);ok=true;
+        }catch(e){}}
+        if(!ok){g.fillStyle="#1a1f2b";g.textAlign="center";g.font="700 64px "+F;
+          g.fillText(name.split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase(),cx,cy+3)}
+        g.restore();
+        g.strokeStyle="#dadce0";g.lineWidth=2;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();
+        g.textAlign="center";g.fillStyle="#1a1f2b";
+        let fs=84;g.font="700 "+fs+"px "+F;
+        while(g.measureText(name).width>W-140&&fs>34){fs-=2;g.font="700 "+fs+"px "+F}
+        g.fillText(name,W/2,375);
+        g.fillStyle="#6b7280";g.font="500 32px "+F;
+        g.fillText(meta.length>60?meta.slice(0,58)+"…":meta,W/2,435);
+        for(let i=0;i<41;i++){
+          const h=14+Math.abs(Math.sin(i*0.7))*70*(0.5+0.5*Math.sin(i*0.23+1));
+          g.fillStyle="hsl("+(215+i*1.1)+",85%,56%)";
+          g.fillRect(W/2-41*12+i*24,535-h/2,14,h);
+        }
+        g.fillStyle="#f1f3f6";g.fillRect(0,H-110,W,110);
+        g.fillStyle="#1a73e8";g.fillRect(0,H-110,W,5);
+        const parts=[["You can watch ","#4a5262",500],[name,"#1a1f2b",700],[" on ","#4a5262",500],["www.menya.site","#1a73e8",700]];
+        let f2=40,tot;
+        do{tot=0;parts.forEach(p=>{g.font=p[2]+" "+f2+"px "+F;tot+=g.measureText(p[0]).width});if(tot>W-100)f2-=2}while(tot>W-100&&f2>20);
+        g.textAlign="left";let x=(W-tot)/2;
+        parts.forEach(p=>{g.font=p[2]+" "+f2+"px "+F;g.fillStyle=p[1];g.fillText(p[0],x,H-50);x+=g.measureText(p[0]).width});
+        try{cv.toBlob(bl=>res(bl),"image/png")}catch(e){res(null)}
+      };
+      const go=l=>{if(done)return;done=true;paint(l)};
+      if(s.icon&&/^https:\/\//i.test(s.icon)){
+        const im=new Image();im.crossOrigin="anonymous";im.referrerPolicy="no-referrer";
+        im.onload=()=>go(im.naturalWidth>24?im:null);im.onerror=()=>go(null);im.src=s.icon;
+        setTimeout(()=>go(null),2500);
+      }else go(null);
+    });
+  }
+
+  /* ---------- result card ---------- */
+  function closeCard(){
+    const c=$("rc4");if(c)c.remove();
+    urls.forEach(u=>setTimeout(()=>URL.revokeObjectURL(u),2000));urls=[];
+  }
+  const extOf=t=>/mpeg|mp3/.test(t)?"mp3":/aac/.test(t)?"aac":/ogg/.test(t)?"ogg":/mp4/.test(t)?"m4a":"webm";
+  function showCard(blob,type,n,s,img){
+    closeCard();
+    const d=new Date(),p=x=>String(x).padStart(2,"0");
+    const base=(String(s.name).replace(/[^\w\u00C0-\u024F-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40)||"radio")
+      +"_"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"_"+p(d.getHours())+"-"+p(d.getMinutes());
+    const size=blob.size>=1048576?(blob.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(blob.size/1024))+" KB";
+    const ua=URL.createObjectURL(blob);urls.push(ua);
+    let ui2="";if(img){ui2=URL.createObjectURL(img);urls.push(ui2)}
+    const c=document.createElement("div");c.id="rc4";
+    c.innerHTML='<div class="h"><div class="t"><div class="n"></div><div class="m"></div></div><button type="button" class="x" aria-label="Close">✕</button></div>'
+      +(img?'<img alt="">':'')
+      +'<audio controls preload="metadata"></audio>'
+      +'<button type="button" class="sv" id="sva">Save audio</button>'
+      +(img?'<button type="button" class="sv alt" id="svi">Save picture</button>':'')
+      +'<div class="s" hidden></div>';
+    c.querySelector(".n").textContent=s.name;
+    c.querySelector(".m").textContent="Audio · "+fmt(n)+" · "+size;
+    if(img)c.querySelector("img").src=ui2;
+    const pl=c.querySelector("audio");pl.src=ua;
+    const msg=(t,k)=>{const e=c.querySelector(".s");e.hidden=false;e.className="s "+k;e.textContent=t};
+    let was=false;
+    pl.addEventListener("play",()=>{if(!au.paused){was=true;au.pause()}});
+    const back=()=>{if(was){was=false;au.play().catch(()=>{})}};
+    pl.addEventListener("pause",back);pl.addEventListener("ended",back);
+    c.querySelector(".x").onclick=()=>{try{pl.pause()}catch(e){}closeCard();back()};
+    async function save(bl,fname,mt){
+      msg("Saving…","ok");
+      try{
+        const file=new File([bl],fname,{type:mt});
+        if(wv&&navigator.canShare&&navigator.canShare({files:[file]})){
+          await navigator.share({files:[file],title:fname});
+          msg("Done. Choose Save to Files or Gallery to keep it.","ok");return;
+        }
+        const u=URL.createObjectURL(bl),a=document.createElement("a");
+        a.href=u;a.download=fname;a.style.display="none";B.appendChild(a);a.click();
+        setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000);
+        msg("Done. Saved to your Downloads. Check your phone. File: "+fname,"ok");
+      }catch(e){
+        msg(e&&e.name==="AbortError"?"Save cancelled. Tap Save to try again.":"Save failed. Open Menya in Chrome and try again.","err");
+      }
+    }
+    c.querySelector("#sva").onclick=()=>save(blob,base+"."+extOf(type),type.split(";")[0]);
+    const vi=c.querySelector("#svi");if(vi)vi.onclick=()=>save(img,base+".png","image/png");
+    B.appendChild(c);
+  }
+})();
+</script>
+<style>
+/* hide the card I added, show the original Save card again */
+#rc4{display:none !important}
+#reccard{display:flex !important}
+#reccard .rcgo2{order:3;flex:1 1 100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:50px;border-radius:14px;background:var(--accent);color:#fff;font:500 16px/20px var(--font)}
+#reccard .rcgo2 svg{width:22px;height:22px}
+#reccard .rcgo2.alt{background:var(--tint);color:var(--ink)}
+html[data-theme="dark"] #reccard .rcgo2:not(.alt){background:#f1f3f6;color:#121418}
+</style>
+<script>
+/* original Save card, fed by the new recorder */
+(()=>{
+  const ICON='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="6"/><path d="M8 16v0M11.5 13v6M15 10v12M18.5 14v4M22 12v8"/></svg>';
+  const DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+  const drop=()=>{const c=document.getElementById("reccard");if(c)c.remove()};
+
+  new MutationObserver(()=>{
+    const r=document.getElementById("rc4");
+    if(!r||r.dataset.m)return;
+    r.dataset.m="1";
+    drop();
+    const hasImg=!!r.querySelector("#svi");
+    const c=document.createElement("div");c.id="reccard";
+    c.innerHTML='<div class="rci">'+ICON+'</div><div class="rcb"><span class="rcn"></span><span class="rcm"></span></div>'
+      +'<button type="button" class="rcx" aria-label="Dismiss">✕</button>'
+      +'<button type="button" class="rcgo2" id="rcs1">'+DL+'Save</button>'
+      +(hasImg?'<button type="button" class="rcgo2 alt" id="rcs2">Save picture</button>':'');
+    c.querySelector(".rcn").textContent=r.querySelector(".n").textContent;
+    c.querySelector(".rcm").textContent=r.querySelector(".m").textContent;
+    document.body.appendChild(c);
+
+    c.querySelector("#rcs1").onclick=()=>r.querySelector("#sva").click();
+    const p=c.querySelector("#rcs2");if(p)p.onclick=()=>r.querySelector("#svi").click();
+    c.querySelector(".rcx").onclick=()=>{try{r.querySelector(".x").click()}catch(e){}drop()};
+
+    /* copy the result message ("Done. Saved to your Downloads…" / "Save failed…") onto the card */
+    const iv=setInterval(()=>{
+      if(!document.body.contains(r)){clearInterval(iv);return}
+      const s=r.querySelector(".s");if(!s||s.hidden)return;
+      let m=c.querySelector(".rcs");
+      if(!m){m=document.createElement("div");m.setAttribute("role","status");c.appendChild(m)}
+      m.className="rcs "+(s.classList.contains("err")?"err":"ok");
+      m.textContent=s.textContent;
+    },250);
+  }).observe(document.body,{childList:true});
+})();
+</script>
+<script>
+/* keep old timers happy: every Save card gets a hidden .rcgo link */
+(()=>{
+  const fix=()=>{
+    const c=document.getElementById("reccard");
+    if(!c||c.querySelector(".rcgo"))return;
+    const a=document.createElement("a");
+    a.className="rcgo";a.href="#";a.hidden=true;a.style.display="none";
+    c.appendChild(a);
+  };
+  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
+  fix();
+})();
+</script>
+<style>
+/* hide every older recorder card / pill */
+#rc4,#rc3,#rc2,#reccard,#recfb{display:none !important}
+
+/* feedback pill on the player */
+#rvfb{position:fixed;left:14px;right:14px;top:calc(70px + env(safe-area-inset-top,0px));z-index:900;display:none;align-items:flex-start;gap:8px;max-width:calc(100% - 28px);padding:10px 14px;border-radius:16px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);color:#fff;font:500 15px/21px var(--font);pointer-events:none}
+#rvfb.show{display:flex}
+#rvfb .d{width:8px;height:8px;margin-top:6px;border-radius:50%;background:#fff;flex:none}
+#rvfb.rec .d{background:#e53935;animation:rcblink 1.1s ease-in-out infinite}
+#rvfb.pause .d{background:#f5b301}
+#rvfb.ok .d{background:#2ecc71}
+#rvfb.err .d{background:#ff8a85}
+
+/* test card */
+#rv .s.ok{display:none !important}
+#rv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:500;width:min(440px,calc(100% - 24px));max-height:calc(100vh - 24px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:20px;background:var(--bg);color:var(--ink);box-shadow:0 0 0 100vmax rgba(0,0,0,.55),0 12px 40px rgba(0,0,0,.4);font-family:var(--font)}
+#rv .h{display:flex;align-items:center;gap:10px}
+#rv .t{flex:1;min-width:0}
+#rv .n{font:500 18px/24px var(--font);overflow-wrap:anywhere}
+#rv .m{font:400 14px/20px var(--font);color:var(--mute)}
+#rv .x{width:36px;height:36px;flex:none;color:var(--mute);font-size:16px}
+#rv video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:block}
+#rv .hint{font:400 14px/20px var(--font);color:var(--mute)}
+#rv .sv{height:50px;border-radius:14px;background:var(--accent);color:#fff;font:500 16px/20px var(--font)}
+#rv .sv.alt{background:var(--tint);color:var(--ink)}
+html[data-theme="dark"] #rv .sv:not(.alt){background:#f1f3f6;color:#121418}
+#rv .s{padding:12px 14px;border-radius:12px;font:500 15px/21px var(--font);overflow-wrap:anywhere}
+#rv .s.ok{background:#e3f5ea;color:#14663a}
+#rv .s.err{background:#fce8e6;color:#b3261e}
+html[data-theme="dark"] #rv .s.ok{background:#1d3a2a;color:#7ee2a8}
+html[data-theme="dark"] #rv .s.err{background:#4a2220;color:#ffb3af}
+</style>
+<script>
+/* ===== RADIO RECORDER (VIDEO ONLY): photo card + sound, test card, feedback ===== */
+(()=>{
+  const $=id=>document.getElementById(id),B=document.body,MAX=300;
+  const F='"Figtree",-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  const wv=/; wv\)|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+  const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  const st=$("stage"),old=$("recbtn");if(!st||!old)return;
+
+  /* fresh button: drops every older listener */
+  const b=old.cloneNode(false);b.id="recbtn";b.className="";b.type="button";b.innerHTML=old.innerHTML;old.replaceWith(b);
+  b.setAttribute("aria-label","Record this radio as a video (up to 5 minutes)");
+
+  /* crash guard: if the page died while recording last time, pause video recording for 24h */
+  try{if(localStorage.getItem("vrc")){localStorage.removeItem("vrc");localStorage.setItem("vrcb",String(Date.now()))}}catch(e){}
+  const blocked=()=>{try{return Date.now()-(+localStorage.getItem("vrcb")||0)<864e5}catch(e){return false}};
+  addEventListener("pagehide",()=>{try{localStorage.removeItem("vrc")}catch(e){}});
+
+  /* feedback pill on the player */
+  const pill=document.createElement("div");
+  pill.id="rvfb";pill.setAttribute("role","status");pill.setAttribute("aria-live","polite");
+  pill.innerHTML='<i class="d"></i><span></span>';st.appendChild(pill);
+  let pt=0;
+  function fb(t,k,ms,quiet){
+    clearTimeout(pt);pill.className="show "+(k||"");pill.lastChild.textContent=t;
+    if(ms)pt=setTimeout(()=>{pill.className=""},ms);
+    if(!quiet){try{notify(t)}catch(e){}}
+  }
+
+  window._rf=0;let rec=null,chunks=[],secs=0,tick=0,drawIv=0,cvs=null,job=null,ac=null,an=null,buf=null,heard=true,quiet=0,dropped=false,urls=[],wasOn=false;
+  const ui=on=>{b.classList.toggle("on",on);const r=b.querySelector(".rt");if(r)r.textContent=fmt(secs)};
+
+  /* ---------- NEW CARD: black, snow, small waves ---------- */
+  function makeCard(s){
+    const W=960,H=540,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+{
+  const gg=cv.getContext("2d"),nm=String(s.name||"Radio");
+  const FF='"Figtree",-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  try{document.fonts.load('700 48px "Figtree"');document.fonts.load('400 30px "Figtree"')}catch(e){}
+  const draw2=()=>{
+    gg.fillStyle="#000";gg.fillRect(0,0,W,H);
+    gg.textBaseline="alphabetic";gg.textAlign="left";
+    /* radio name */
+    let fs=52;gg.fillStyle="#fff";gg.font="700 "+fs+"px "+FF;
+    while(gg.measureText(nm).width>W-240&&fs>26){fs-=2;gg.font="700 "+fs+"px "+FF}
+    gg.fillText(nm,60,150);
+    /* big highlighted web address */
+    const t1="Listen to",t2="www.menya.site";
+    gg.textAlign="left";gg.font="500 30px "+FF;gg.fillStyle="#b9bfca";gg.fillText(t1,60,205);
+    let f2=56;gg.font="800 "+f2+"px "+FF;
+    while(gg.measureText(t2).width>W-340&&f2>28){f2-=2;gg.font="800 "+f2+"px "+FF}
+    const pw=gg.measureText(t2).width+56,ph=76,px=60,py=222;
+    gg.fillStyle="#fff";gg.beginPath();
+    if(gg.roundRect)gg.roundRect(px,py,pw,ph,38);else gg.rect(px,py,pw,ph);
+    gg.fill();
+    gg.fillStyle="#000";gg.textBaseline="middle";gg.fillText(t2,px+28,py+ph/2+2);
+    gg.textBaseline="alphabetic";
+    /* heart */
+    gg.fillStyle="#fff";gg.beginPath();
+    gg.moveTo(880,232);
+    gg.bezierCurveTo(838,200,846,160,872,160);
+    gg.bezierCurveTo(882,160,880,168,880,172);
+    gg.bezierCurveTo(880,168,878,160,888,160);
+    gg.bezierCurveTo(914,160,922,200,880,232);
+    gg.fill();
+    /* progress bar */
+    gg.fillStyle="#fff";gg.fillRect(60,322,840,7);
+    gg.beginPath();gg.arc(260,325.5,15,0,7);gg.fill();
+    /* labels */
+    gg.fillStyle="#fff";gg.font="500 28px "+FF;
+    gg.textAlign="left";gg.fillText("LIVE",60,385);
+    gg.textAlign="right";gg.fillText("RADIO",900,385);
+    /* controls */
+    gg.lineWidth=5;gg.lineCap="round";gg.lineJoin="round";gg.strokeStyle="#fff";
+    gg.beginPath();gg.moveTo(54,432);gg.lineTo(94,468);gg.moveTo(54,468);gg.lineTo(94,432);gg.stroke();
+    gg.fillRect(215,436,9,40);
+    gg.beginPath();gg.moveTo(262,436);gg.lineTo(262,476);gg.lineTo(230,456);gg.closePath();gg.fill();
+    gg.beginPath();gg.arc(480,456,50,0,7);gg.fill();
+    gg.fillStyle="#000";gg.beginPath();gg.moveTo(463,432);gg.lineTo(463,480);gg.lineTo(505,456);gg.closePath();gg.fill();
+    gg.fillStyle="#fff";
+    gg.fillRect(736,436,9,40);
+    gg.beginPath();gg.moveTo(698,436);gg.lineTo(698,476);gg.lineTo(730,456);gg.closePath();gg.fill();
+    gg.beginPath();
+    gg.moveTo(860,452);gg.lineTo(860,446);gg.quadraticCurveTo(860,436,870,436);gg.lineTo(910,436);
+    gg.moveTo(920,462);gg.lineTo(920,468);gg.quadraticCurveTo(920,478,910,478);gg.lineTo(870,478);
+    gg.stroke();
+    gg.beginPath();gg.moveTo(900,426);gg.lineTo(914,436);gg.lineTo(900,446);gg.closePath();gg.fill();
+    gg.beginPath();gg.moveTo(880,468);gg.lineTo(866,478);gg.lineTo(880,488);gg.closePath();gg.fill();
+  };
+  draw2();
+  return{cv,draw:draw2};
+}
+    const g=cv.getContext("2d"),name=String(s.name||"Radio");
+    const FF='"Figtree",-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+    try{document.fonts.load('700 40px "Figtree"');document.fonts.load('500 24px "Figtree"')}catch(e){}
+    let sd=12345;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
+    const flakes=[];
+    for(let i=0;i<170;i++)flakes.push({x:rnd()*W,y:rnd()*H,r:.8+rnd()*2.4,a:.25+rnd()*.65});
+    const N=57,bars=[];
+    for(let i=0;i<N;i++){
+      const m=1-Math.abs(i-(N-1)/2)/((N-1)/2);
+      bars.push(6+Math.abs(Math.sin(i*.9)*.6+Math.sin(i*.37+1)*.4)*38*(.35+.65*m));
+    }
+    function draw(){
+      const bg=g.createRadialGradient(W/2,H*.45,40,W/2,H*.45,W*.7);
+      bg.addColorStop(0,"#0b1018");bg.addColorStop(1,"#000");
+      g.fillStyle=bg;g.fillRect(0,0,W,H);
+      flakes.forEach(f=>{g.globalAlpha=f.a;g.fillStyle="#fff";g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()});
+      g.globalAlpha=1;
+      /* playlist icon + label */
+      g.fillStyle="#8fa3bf";
+      g.fillRect(48,40,24,3);g.fillRect(48,49,24,3);g.fillRect(48,58,14,3);
+      g.beginPath();g.arc(69,61,4.5,0,7);g.fill();g.fillRect(72,46,2.5,15);
+      g.textBaseline="alphabetic";g.textAlign="left";
+      g.font='600 20px '+FF;g.fillText("NOW PLAYING",88,60);
+      /* station name, upper left */
+      let fs=48;g.fillStyle="#fff";g.font='700 '+fs+'px '+FF;
+      while(g.measureText(name).width>W*.72&&fs>24){fs-=2;g.font='700 '+fs+'px '+FF}
+      g.fillText(name,48,64+fs+14);
+      /* small waves */
+      const bw=8,gap=7,x0=(W-N*(bw+gap)+gap)/2,cy=320;
+      bars.forEach((h,i)=>{
+        g.fillStyle="hsla("+(200+i*.6)+",90%,78%,.92)";
+        const x=x0+i*(bw+gap);
+        g.beginPath();
+        if(g.roundRect)g.roundRect(x,cy-h/2,bw,h,4);else g.rect(x,cy-h/2,bw,h);
+        g.fill();
+      });
+      /* big text */
+      g.textAlign="center";
+      g.fillStyle="#b8c4d6";g.font='500 40px '+FF;g.fillText("Hear it on",W/2,430);
+      let f2=88;g.font='700 '+f2+'px '+FF;
+      while(g.measureText("www.menya.site").width>W-120&&f2>40){f2-=2;g.font='700 '+f2+'px '+FF}
+      g.shadowColor="rgba(120,180,255,.55)";g.shadowBlur=24;
+      g.fillStyle="#fff";g.fillText("www.menya.site",W/2,510);
+      g.shadowBlur=0;
+    }
+    draw();
+    return{cv,draw};
+  }
+  /* ---------- the old white card (not used) ---------- */
+  function makeCardOld(s) {
+    const W=640,H=360,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+    const g=cv.getContext("2d");let logo=null;
+    if(s.icon&&/^https:\/\//i.test(s.icon)){
+      const im=new Image();im.crossOrigin="anonymous";im.referrerPolicy="no-referrer";
+      im.onload=()=>{if(im.naturalWidth>24)logo=im};im.src=s.icon;
+    }
+    const name=String(s.name||"Radio"),meta=String(s.meta||"Radio"),t0=Date.now();
+    function draw(){
+      const t=0,n=0;
+      g.fillStyle="#fff";g.fillRect(0,0,W,H);
+      g.textBaseline="middle";g.textAlign="left";
+      g.fillStyle="#1a1f2b";g.font="600 22px "+F;g.fillText("Menya",24,30);
+      g.textAlign="right";
+      const tw=0;
+      g.fillStyle=(n%2)?"#f3b4b2":"#e53935";g.beginPath();g.arc(W-24-tw-52,30,5,0,7);g.fill();
+      g.fillStyle="#e53935";g.font="700 14px "+F;g.fillText("LIVE",W-24-tw-16,30);
+      const cx=W/2,cy=100,r=40;
+      g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.closePath();g.fillStyle="#eef1f5";g.fill();g.clip();
+      let ok=false;
+      if(logo){try{
+        const sc=Math.min(r*2/logo.naturalWidth,r*2/logo.naturalHeight)*0.85,w=logo.naturalWidth*sc,h=logo.naturalHeight*sc;
+        g.drawImage(logo,cx-w/2,cy-h/2,w,h);ok=true;
+      }catch(e){logo=null}}
+      if(!ok){g.fillStyle="#1a1f2b";g.textAlign="center";g.font="700 32px "+F;
+        g.fillText(name.split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase(),cx,cy+2)}
+      g.restore();
+      g.strokeStyle="#dadce0";g.lineWidth=2;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();
+      g.textAlign="center";g.fillStyle="#1a1f2b";
+      let fs=42;g.font="700 "+fs+"px "+F;
+      while(g.measureText(name).width>W-60&&fs>20){fs-=2;g.font="700 "+fs+"px "+F}
+      g.fillText(name,W/2,182);
+      g.fillStyle="#6b7280";g.font="500 17px "+F;g.fillText(meta.length>50?meta.slice(0,48)+"…":meta,W/2,214);
+      const N=28,bw=8,gap=8,x0=(W-N*(bw+gap)+gap)/2;
+      for(let i=0;i<N;i++){
+        const h=8+Math.abs(Math.sin(t*2.2+i*0.55))*30*(0.5+0.5*Math.sin(t*0.9+i*0.2));
+        g.fillStyle="hsl("+(215+i*1.2)+",85%,56%)";
+        g.fillRect(x0+i*(bw+gap),262-h/2,bw,h);
+      }
+      g.fillStyle="#f1f3f6";g.fillRect(0,H-62,W,62);
+      g.fillStyle="#1a73e8";g.fillRect(0,H-62,W,3);
+      const parts=[["You can watch ","#4a5262",500],[name,"#1a1f2b",700],[" on ","#4a5262",500],["www.menya.site","#1a73e8",700]];
+      let f2=22,tot;
+      do{tot=0;parts.forEach(p=>{g.font=p[2]+" "+f2+"px "+F;tot+=g.measureText(p[0]).width});if(tot>W-40)f2-=1}while(tot>W-40&&f2>12);
+      g.textAlign="left";let x=(W-tot)/2;
+      parts.forEach(p=>{g.font=p[2]+" "+f2+"px "+F;g.fillStyle=p[1];g.fillText(p[0],x,H-30);x+=g.measureText(p[0]).width});
+    }
+    draw();
+    return{cv,draw};
+  }
+
+  /* ---------- silence check (station blocks recording) ---------- */
+  function watch(at){
+    heard=true;quiet=0;
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      ac=new AC();if(ac.resume)ac.resume();
+      an=ac.createAnalyser();an.fftSize=256;
+      ac.createMediaStreamSource(new MediaStream(at)).connect(an);
+      buf=new Uint8Array(an.fftSize);heard=false;
+    }catch(e){ac=null;an=null;heard=true}
+  }
+  function listen(){
+    if(!an||heard||au.paused||!ac||ac.state!=="running")return;
+    an.getByteTimeDomainData(buf);
+    for(let i=0;i<buf.length;i++)if(Math.abs(buf[i]-128)>1){heard=true;quiet=0;return}
+    quiet++;
+  }
+
+  /* ---------- record ---------- */
+  function start(){
+    const s=cur>=0?all[cur]:null;
+    if(!s||s.type!=="radio"||rec)return;
+    if(wv){fb("Video recording needs Chrome. Open menya.site in Chrome and try again.","err",7000);return}
+    if(blocked()){fb("Video recording is paused on this phone because it crashed the page last time. Try again tomorrow or in Chrome.","err",8000);return}
+    if(au.paused||au.readyState<2){fb("Wait until the radio is playing, then tap record.","err",5000);return}
+    const cap=au.captureStream||au.mozCaptureStream;
+    if(!window.MediaRecorder||!cap||!HTMLCanvasElement.prototype.captureStream){fb("Video recording is not supported in this browser. Open Menya in Chrome.","err",7000);return}
+    let ms;try{ms=cap.call(au)}catch(e){fb("This station cannot be recorded.","err",6000);return}
+    const at=ms.getAudioTracks();
+    if(!at.length){fb("This station cannot be recorded.","err",6000);return}
+    const MR=window.MediaRecorder;
+    const mt=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp8,opus","video/webm"].find(t=>MR.isTypeSupported(t));
+    if(!mt){fb("This browser cannot make a video. Open Menya in Chrome.","err",7000);return}
+    let r;
+    try{
+      cvs=makeCard(s);
+      const vt=cvs.cv.captureStream(10).getVideoTracks();
+      if(!vt.length)throw 0;
+      try{localStorage.setItem("vrc",String(Date.now()))}catch(e){}
+      let aTracks=at;
+try{
+  const AC2=window.AudioContext||window.webkitAudioContext;
+  window._rac=new AC2();if(window._rac.resume)window._rac.resume();
+  const src2=window._rac.createMediaStreamSource(new MediaStream(at));
+  const dst2=window._rac.createMediaStreamDestination();
+  src2.connect(dst2);
+  aTracks=dst2.stream.getAudioTracks();
+}catch(e){aTracks=at}
+r=new MR(new MediaStream(aTracks.concat(vt)),{mimeType:mt,audioBitsPerSecond:64000,videoBitsPerSecond:200000});
+    }catch(e){
+      try{localStorage.removeItem("vrc")}catch(x){}
+      cvs=null;fb("Recording failed to start.","err",6000);return;
+    }
+    closeCard();
+    rec=r;job=s;chunks=[];secs=0;dropped=false;wasOn=false;
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=finish;
+    at.forEach(t=>t.addEventListener("ended",()=>{if(rec)stopRec()}));
+    watch(at);
+    rec.start(1000);ui(true);
+    fb("Recording · "+fmt(MAX)+" left","rec",0,true);
+    drawIv=setInterval(()=>{try{if(cvs){cvs.draw();const g2=cvs.cv.getContext("2d");g2.fillStyle=(++window._rf%2)?"#fefefe":"#fdfdfd";g2.fillRect(0,0,2,2)}}catch(e){}},200);
+    tick=setInterval(()=>{
+      if(!rec)return;
+      if(rec.state==="recording"){
+        secs++;ui(true);listen();
+        const left=Math.max(0,MAX-secs);
+        fb("Recording · "+fmt(left)+" left","rec",0,true);
+        
+        if(secs>=MAX){fb("5 minute limit reached. Preparing your video…","ok",0,false);stopRec()}
+      }else if(rec.state==="paused"){fb("Paused · radio is paused","pause",0,true)}
+    },1000);
+  }
+  function stopRec(){if(rec&&rec.state!=="inactive"){try{rec.stop()}catch(e){finish()}}}
+  function finish(){
+    clearInterval(tick);clearInterval(drawIv);
+    try { if (ac) ac.close() } catch (e) {} ac = an = null;
+try { if (window._rac) window._rac.close() } catch (e) {} window._rac = null;
+    try{localStorage.removeItem("vrc")}catch(e){}
+    const mt=(rec&&rec.mimeType)||"video/webm",n=secs,s=job,bad=dropped,ok=heard,data=chunks;
+    rec=null;cvs=null;chunks=[];secs=0;ui(false);
+    if(false){fb("This station gives no sound to record, so nothing was saved. Try another station.","err",8000);return}
+    if(n<3){fb("Recording too short, not saved.","err",6000);return}
+    const blob=new Blob(data,{type:mt});
+    if(!blob.size){fb("The video came out empty, so nothing was saved. Try again.","err",7000);return}
+    wasOn=!au.paused;
+    try{au.pause()}catch(e){}
+    fb("Video ready. The radio is stopped so you can test it.","ok",6000);
+    showCard(blob,mt,n,s);
+  }
+  b.onclick=e=>{e.stopPropagation();rec?stopRec():start()};
+
+  /* pause the radio = pause the recording, play = continue */
+  au.addEventListener("pause",()=>{if(rec&&rec.state==="recording"){try{rec.pause()}catch(e){}}});
+  au.addEventListener("playing",()=>{if(rec&&rec.state==="paused"){try{rec.resume();fb("Recording · continued","rec",0,true)}catch(e){}}});
+
+  /* closing the player or changing station saves what was recorded */
+  setInterval(()=>{
+    if(!rec||!job)return;
+    const s=cur>=0?all[cur]:null;
+    if(!B.classList.contains("stage-on")||!s||s.id!==job.id)stopRec();
+  },700);
+
+  /* ---------- test card ---------- */
+  function closeCard(){
+    const c=$("rv");if(c){const v=c.querySelector("video");try{v&&v.pause()}catch(e){}c.remove()}
+    urls.forEach(u=>setTimeout(()=>URL.revokeObjectURL(u),2000));urls=[];
+  }
+  function showCard(blob,type,n,s){
+    closeCard();
+    const ext=/mp4/.test(type)?"mp4":"webm";
+    const d=new Date(),p=x=>String(x).padStart(2,"0");
+    const fname=(String(s.name).replace(/[^\w\u00C0-\u024F-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40)||"radio")
+      +"_"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"_"+p(d.getHours())+"-"+p(d.getMinutes())+"."+ext;
+    const size=blob.size>=1048576?(blob.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(blob.size/1024))+" KB";
+    const url=URL.createObjectURL(blob);urls.push(url);
+    const c=document.createElement("div");c.id="rv";c.setAttribute("role","dialog");c.setAttribute("aria-label","Test your video");
+    c.innerHTML='<div class="h"><div class="t"><div class="n"></div><div class="m"></div></div><button type="button" class="x" aria-label="Close">✕</button></div>'
+      +'<video controls playsinline preload="metadata"></video>'
+      +'<div class="hint">Tap play to test the picture and sound. If it is good, tap Save video.</div>'
+      +'<button type="button" class="sv">Save to phone</button><button type="button" class="sv alt" id="rvc">Close</button><div class="s" hidden></div>';
+    c.querySelector(".n").textContent=s.name;
+    c.querySelector(".m").textContent="Video · "+fmt(n)+" · "+size;
+    c.querySelector("video").src=url;
+    const msg=(t,k)=>{const e=c.querySelector(".s");e.hidden=false;e.className="s "+k;e.textContent=t};
+    const close=()=>{
+      closeCard();
+      if(wasOn&&B.classList.contains("stage-on")&&cur>=0){wasOn=false;au.play().catch(()=>{})}
+    };
+    c.querySelector(".x").onclick=close;c.querySelector("#rvc").onclick=close;
+    c.querySelector(".sv").onclick=async()=>{
+      msg("Saving…","ok");
+      try{
+        const a=document.createElement("a");a.href=url;a.download=fname;a.style.display="none";
+        B.appendChild(a);a.click();setTimeout(()=>a.remove(),3000);
+        msg("Done. Saved to your Downloads. Check your phone. File: "+fname,"ok");
+        fb("Congratulations! Your video is saved.","ok",5000);
+      }catch(e){
+        try{
+          const file=new File([blob],fname,{type:type.split(";")[0]});
+          if(navigator.canShare&&navigator.canShare({files:[file]})){
+            await navigator.share({files:[file],title:fname});
+            msg("Done. Choose Save to Files or Gallery to keep it.","ok");return;
+          }
+        }catch(x){}
+        msg("Save failed. Open Menya in Chrome and try again.","err");
+      }
+    };
+    B.appendChild(c);
+  }
 })();
 </script>
 </body>
