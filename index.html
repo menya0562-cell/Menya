@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#f6f7f9">
 <meta name="color-scheme" content="light dark">
@@ -6653,6 +6653,12 @@ html[data-theme="dark"] #reccard .rcgo2:not(.alt){background:#f1f3f6;color:#1214
 #rv .m{font:400 14px/20px var(--font);color:var(--mute)}
 #rv .x{width:36px;height:36px;flex:none;color:var(--mute);font-size:16px}
 #rv video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:block}
+#rv video::-webkit-media-controls-mute-button,
+#rv video::-webkit-media-controls-volume-slider,
+#rv video::-webkit-media-controls-volume-control-container,
+#rv video::-webkit-media-controls-fullscreen-button,
+#rv video::-webkit-media-controls-overflow-button,
+#rv video::-webkit-media-controls-toggle-closed-captions-button{display:none !important}
 #rv .hint{font:400 14px/20px var(--font);color:var(--mute)}
 #rv .sv{height:50px;border-radius:14px;background:var(--accent);color:#fff;font:500 16px/20px var(--font)}
 #rv .sv.alt{background:var(--tint);color:var(--ink)}
@@ -7027,7 +7033,7 @@ try { if (window._rac) window._rac.close() } catch (e) {} window._rac = null;
     const url=URL.createObjectURL(blob);urls.push(url);
     const c=document.createElement("div");c.id="rv";c.setAttribute("role","dialog");c.setAttribute("aria-label","Test your video");
     c.innerHTML='<div class="h"><div class="t"><div class="n"></div><div class="m"></div></div><button type="button" class="x" aria-label="Close">✕</button></div>'
-      +'<video controls playsinline preload="metadata"></video>'
+      +'<video controls controlslist="nofullscreen nodownload noremoteplayback noplaybackrate" disablepictureinpicture playsinline preload="metadata"></video>'
       +'<div class="hint">Tap play to test the picture and sound. If it is good, tap Save video.</div>'
       +'<button type="button" class="sv">Save to phone</button><button type="button" class="sv alt" id="rvc">Close</button><div class="s" hidden></div>';
     c.querySelector(".n").textContent=s.name;
