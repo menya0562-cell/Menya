@@ -2208,6 +2208,7 @@ function chatSwitch(s){
 
 function chatDo(n,m){
   $("cin").value="";csendState();
+  try{window.menyaBot&&menyaBot(chatId,m,n)}catch(e){}
   try{
     db.collection("chats").doc(chatId).collection("msgs")
       .add({n,m,t:firebase.firestore.FieldValue.serverTimestamp()})
@@ -7195,6 +7196,76 @@ try { if (window._rac) window._rac.close() } catch (e) {} window._rac = null;
     });
   }
   setInterval(sync,5000);
+})();
+</script>
+<script>
+  /* ===== MENYA KINYARWANDA BOTS (11) ===== */
+(()=>{
+  const NAMES=["Uwase","Mugisha","Keza","Habimana","Gasore","Ingabire","Mutesi","Niyonsenga","Uwimana","Nshuti","Eric"];
+  const T=".";
+  const R=(b,re,a)=>[NAMES[b]+T,re,a];
+  const RULES=[
+    R(0, /(ninde uhari|nde uhari|ninde uri hano|ninde uri aha|who is there|who is here|anyone here)/, ["Ndahari", "Ndahari {n}!"]),
+      R(10, /(tv|radio).*imeze ute|imeze ute.*(tv|radio)/,["Nge ndabona ari sawa nanyuzwe kabisa","Ntago ndi kukumva neza kabisa"]),
+    R(0, /(witwa nde|witwa iki|wiyita nde|izina ryawe|uri nde)/, ["Nitwa {b}.", "Nitwa {b}, wowe se witwa nde?"]),
+      R(0, /^(hy|hi|hey)\W*$/, ["Hy"]),
+    R(0,/\b(muraho|hello)\b/,["Muraho neza {n}! Murakaza neza hano.","Muraho {n}! Amakuru yawe?","Wowe umeze ute?"]),
+    R(0,/\b(amakuru|bite|byagenze ute|umeze ute|mumeze mute|ni amahoro)\b/,["Ni meza, wowe se amakuru?","Ni amahoro, murakoze. Wowe umeze ute?","Ni meza cyane, wowe umeze ute?"]),
+    R(1,/\b(mwaramutse|mwaramutseho|waramutse|burakeye)\b/,["Naramutse neza, wowe umeze ute?","Twaramutse neza {n}!"]),
+    R(1,/\b(mwiriwe|wiriwe|mwiriweho)\b/,["Niriwe neza cyane, wowe se?","Twiriwe neza {n}!"]),
+    R(1,/(ijoro ryiza|usinzire|wasinziriye|waraye|wagonye)/,["Nawe ijoro ryiza, usinzire neza.","Naraye neza, nawe se?"]),
+    R(2,/(amagara|urarembye|ubuzima|uri muzima|urakomeye)/,["Amagara ni yose, Imana ishimwe.","Ndi muzima, ni amahoro."]),
+    R(3,/(abana|umugore|umugabo|ababyeyi|mu rugo|iwanyu|muhira|inshuti)/,["Bose ni bazima, murakoze.","Mu rugo ni amahoro."]),
+    R(4,/(hashize igihe|warakuze|warahindutse|wari waragiye)/,["Ni byo koko, hashize igihe kirekire!","Nari mfite akazi kenshi, ariko ndagarutse."]),
+    R(5,/(murabeho|tuzabonana|tuzongera|genda amahoro|mwitonde|ndagiye|\bbye\b|tuzaganira)/,["Murabeho {n}! Tuzongera tubonane.","Genda amahoro, mwitonde."]),
+    R(6,/(murakoze|urakoze|\bmerci\b|thanks|umugisha)/,["Ntacyo, murakaza neza.","Murakoze nawe, Imana iguhe umugisha."]),
+    R(7,/(umupira|ikipe|rayon|\bapr\b|igitego|umukino|ruhago|amavubi|football)/,["Ufana iyihe kipe?","Umukino uraryoshye! Utekereza ko ikipe yawe iri butsinde?"]),
+    R(8,/(indirimbo|filime|umuziki).*(nziza|iraryoshye)|(nziza|iraryoshye).*(indirimbo|filime|umuziki)|\bni nziza\b/,["Yego nibyo"]),     R(8,/(indirimbo|umuhanzi|igitaramo|filime|bruce|the ben|meddy)/,["Iyi ndirimbo iraryoshye cyane!","Umuhanzi nyarwanda ukunda ni nde?"]),
+    R(9,/(guverinoma|ubukungu|iterambere|umutekano|inama|amakuru y)/,["Ni ingingo ikomeye. Wowe ubitekerezaho iki?","Mwumvise iki mu makuru y'uyu munsi?"]),
+    R(10,/(amajwi|ishusho|ntibyumvikana|buffer|ntikora|ntabwo ikora)/,["Ongera ugerageze cyangwa uhindure umuyoboro.","Reba internet yawe, hanyuma ugerageze nanone."])
+  ];
+  /* when the message is not understood */
+  const FALL=["Thanks","Urakoze brother/sister","Ibihe byiza reka mbe nkukwepye","hhhh","Waretse tugashyiramo abandi bantu","Ndakumva {n}! Mbwira byinshi.","Ni byiza uri gukora iki?","Urakoze kutwandikira irungu ryari ritwishe"];
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’`]/g,"'");
+  let busy=0,last=0,miss=0;
+
+  async function alone(id){
+    try{
+      const me=firebase.auth().currentUser;
+      const q=await db.collection("chats").doc(id).collection("presence")
+        .where("t",">",new Date(Date.now()-150000)).limit(10).get();
+      return q.docs.filter(d=>!me||d.id!==me.uid).length===0;
+    }catch(e){return false}
+  }
+
+  window.menyaBot=async function(id,text,name){
+    if(!id||String(id).indexOf("r_")===0)return;
+    if(busy||Date.now()-last<4000)return;
+    const t=norm(text);
+    const m=RULES.find(r=>r[1].test(t));
+let hit;
+if(m){miss=0;hit=m}
+else{
+miss++;if(miss>3)return;
+let e="🤷";
+if(/\b(hy|hi|hey)\b/.test(t))e="👋";
+else if(/\b(bad|worse|bibi|mbi)\b/.test(t))e="😞";
+else if(/(good|byiza)/.test(t))e="👍";
+hit=[pick(NAMES)+T,null,[miss===3?"Bye bro":e]];
+}
+    if(!await alone(id))return;
+    busy=1;last=Date.now();
+    setTimeout(async()=>{
+      try{
+        if(chatId!==id||!await alone(id))return;
+        await db.collection("chats").doc(id).collection("msgs").add({
+          n:hit[0],m:pick(hit[2]).replace("{n}",name||"").replace("{b}",hit[0].replace(/\.$/,"")),bot:1,
+          t:firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }catch(e){}finally{busy=0}
+    },1500+Math.random()*2000);
+  };
 })();
 </script>
 </body>
