@@ -2208,7 +2208,7 @@ function chatSwitch(s){
 
 function chatDo(n,m){
   $("cin").value="";csendState();
-  try{window.menyaBot&&menyaBot(chatId,m,n)}catch(e){}
+  
   try{
     db.collection("chats").doc(chatId).collection("msgs")
       .add({n,m,t:firebase.firestore.FieldValue.serverTimestamp()})
@@ -7266,6 +7266,201 @@ hit=[pick(NAMES)+T,null,[miss===3?"Bye bro":e]];
       }catch(e){}finally{busy=0}
     },1500+Math.random()*2000);
   };
+})();
+</script>
+<style>
+#mbot{display:none;align-items:center;gap:10px;margin:8px 16px 0;padding:10px 12px;border-radius:14px;background:var(--tint);color:var(--ink);flex:none}
+#mbot.show{display:flex}
+#mbot .mi{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--tint2);font-size:20px}
+#mbot .mb{flex:1;min-width:0;display:flex;flex-direction:column}
+#mbot b{font:500 15px/20px var(--font)}
+#mbot em{font:400 13px/18px var(--font);font-style:normal;color:var(--mute)}
+#mbot .mgo{height:40px;padding:0 14px;border-radius:12px;background:var(--accent);color:#fff;font:500 14px var(--font);flex:none}
+html[data-theme="dark"] #mbot .mgo{background:#f1f3f6;color:#121418}
+/* banner covers the live chat */
+#chat #mbot{position:relative;display:none;margin:0;padding:24px;border-radius:0;background:var(--bg);flex:1 1 auto;min-height:0;align-items:center;justify-content:center;text-align:center}
+#chat #mbot.show{display:flex}
+#chat #mbot{overflow:hidden}
+#chat:has(#cin:focus) #mbot.show{display:none}
+#chat:has(#cin:focus).mcover #cmsgs{display:flex !important}
+#chat.mcover #cmsgs{display:none !important}
+#mbot .mcard{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:320px}
+#mbot .mx{position:absolute;top:10px;right:12px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--ink)}
+#mbot b{font:600 18px/24px var(--font)}
+#mbot em{font:400 14px/20px var(--font);font-style:normal;color:var(--mute)}
+#mbot .mgo{margin-top:10px}
+.btag{margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--tint2);color:var(--mute);font:600 11px/16px var(--font);vertical-align:middle}
+</style>
+<script>
+/* ===== MENYA BOT: private chat for you only, public channels, only when nobody else is active ===== */
+(()=>{
+  const B=document.body,$=id=>document.getElementById(id);
+  const BOT={on:false,id:null,msgs:[],alone:false,checked:0,busy:false};
+  const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’`]/g,"'");
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const who=()=>localStorage.getItem("cname")||(PF.doc&&PF.doc.username)||"";
+  const BOT_SVG='<svg class="mbsvg" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><ellipse class="mbsh" cx="60" cy="112" rx="26" ry="4" fill="#000" opacity=".12"/><g class="mbf"><g class="mbt"><path d="M88 84c16 2 24-8 22-24" fill="none" stroke="#fb923c" stroke-width="6" stroke-linecap="round"/><circle cx="110" cy="58" r="6" fill="#fdba74"/></g><line x1="60" y1="22" x2="60" y2="34" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/><circle class="mbb" cx="60" cy="18" r="6" fill="#f472b6"/><rect x="40" y="96" width="14" height="10" rx="5" fill="#1d4ed8"/><rect x="66" y="96" width="14" height="10" rx="5" fill="#1d4ed8"/><rect x="26" y="34" width="68" height="64" rx="26" fill="#3b82f6"/><rect x="18" y="56" width="8" height="20" rx="4" fill="#1d4ed8"/><rect x="94" y="56" width="8" height="20" rx="4" fill="#1d4ed8"/><rect x="34" y="44" width="52" height="40" rx="18" fill="#0f1e46"/><ellipse class="mbe" cx="49" cy="61" rx="6" ry="7" fill="#67e8f9"/><ellipse class="mbe" cx="71" cy="61" rx="6" ry="7" fill="#67e8f9"/><path d="M51 74q9 8 18 0" fill="none" stroke="#67e8f9" stroke-width="4" stroke-linecap="round"/></g></svg>';
+  const BOT_AV='<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><line x1="24" y1="5" x2="24" y2="11" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="5" r="3" fill="#f472b6"/><rect x="7" y="11" width="34" height="30" rx="13" fill="#3b82f6"/><rect x="11" y="16" width="26" height="20" rx="9" fill="#0f1e46"/><circle cx="18.5" cy="25" r="3" fill="#67e8f9"/><circle cx="29.5" cy="25" r="3" fill="#67e8f9"/><path d="M19 31q5 4 10 0" fill="none" stroke="#67e8f9" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
+  const RULES=[
+    [/(witwa nde|witwa iki|uri nde|izina ryawe|who are you)/,["Nitwa Menya Bot 🤖. Ndi robo, ariko nishimiye kuganira nawe!"]],
+    [/\b(muraho|hello|hi|hey|hy)\b/,["Muraho {n}! Amakuru yawe?","Muraho neza {n}! Umeze ute?"]],
+    [/\b(mwaramutse|waramutse|mwaramutseho)\b/,["Mwaramutse neza {n}! Wiriwe ute?"]],
+    [/\b(mwiriwe|wiriwe|mwiriweho)\b/,["Mwiriwe neza {n}! Umeze ute?"]],
+    [/(amakuru|bite|umeze ute|mumeze mute|ni amahoro)/,["Ni meza, murakoze! Wowe se?","Ndi muzima 🤖, wowe se umeze ute?"]],
+    [/\b(meze neza|ni meza|ndumva meze neza|ni byiza|nibyiza)\b/,["Birashimishije! Uyu munsi wakoze iki?"]],
+    [/(ijoro ryiza|usinzire)/,["Nawe ijoro ryiza {n}, uruhuke neza."]],
+    [/(murakoze|urakoze|merci|thanks)/,["Ntacyo, murakaza neza!"]],
+    [/(umupira|ikipe|rayon|\bapr\b|igitego|umukino|amavubi|football)/,["Ufana iyihe kipe?","Umukino uraryoshye! Utekereza ko ikipe yawe iri butsinde?"]],
+    [/(indirimbo|umuhanzi|igitaramo|umuziki|filime)/,["Umuhanzi nyarwanda ukunda ni nde?","Indirimbo ukunda cyane ni iyihe?"]],
+    [/(amakuru y|ubukungu|iterambere|umutekano)/,["Ni ingingo ikomeye. Wowe ubitekerezaho iki?"]],
+    [/(ntikora|ntibyumvikana|buffer|amajwi|ishusho)/,["Gerageza kongera gufungura umuyoboro, cyangwa uhitemo undi. Reba na internet yawe."]],
+    [/(murabeho|ndagiye|bye|tuzabonana)/,["Murabeho {n}! Mwisubireho vuba 👋"]]
+  ];
+  const TOPICS=["Ufana iyihe kipe y'umupira?","Indirimbo ukunda cyane ni iyihe?","Uyu munsi wakoze iki?","Ukunda radiyo cyangwa televiziyo cyane?","Ni umuhanzi nyarwanda ki ukunda?"];
+  let CUST=[];
+  async function loadCust(){
+    try{const c=JSON.parse(localStorage.getItem("botC")||"null");if(c&&Date.now()-c.t<300000){CUST=c.l;return}}catch(e){}
+    try{
+      const q=await db.collection("botrules").get();
+      CUST=q.docs.map(d=>d.data()).filter(x=>x&&x.on!==false&&Array.isArray(x.k)&&Array.isArray(x.a)&&x.a.length).map(x=>({k:x.k.map(norm),a:x.a}));
+      localStorage.setItem("botC",JSON.stringify({t:Date.now(),l:CUST}));
+    }catch(e){}
+  }
+  loadCust();
+  function custMatch(t){
+    let best=null,len=0;
+    for(const r of CUST)for(const k of r.k){
+      if(k&&k.length>len&&new RegExp("(^|[^a-z0-9])"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z0-9])").test(t)){best=r;len=k.length}
+    }
+    return best;
+  }
+  function reply(text){
+    const t=norm(text),n=who(),m=RULES.find(r=>r[0].test(t));
+    const cm=custMatch(t);
+    if(cm)return pick(cm.a).replace("{n}",n);
+    if(m)return pick(m[1]).replace("{n}",n);
+    return "Sorry, ntago ndi mo kukumva 🙏. Twahindura topic: "+pick(TOPICS);
+  }
+
+  /* ---------- banner ---------- */
+  const bar=document.createElement("div");bar.id="mbot";
+  bar.innerHTML='<button type="button" class="mx" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><div class="mcard"><b></b><em></em><button type="button" class="mgo"></button></div>';
+  $("chat").insertBefore(bar,$("cmsgs"));
+  const bt=bar.querySelector("b"),be=bar.querySelector("em"),bg=bar.querySelector(".mgo");
+
+  function paintBar(){
+if(BOT.hide&&BOT.hide!==chatId)BOT.hide=null;
+const s=cur>=0?all[cur]:null,was=!!BOT.cover;
+const cover=!BOT.on&&eligible()&&BOT.alone&&!!s&&BOT.hide!==chatId;
+bar.classList.toggle("show",cover);
+$("chat").classList.toggle("mcover",cover);
+if(cover){
+bt.textContent="No one else is in the "+s.name+" chat";
+be.textContent="Want to talk to Menya Bot? Send /startbot in the message box below.";
+bg.textContent="Type /startbot";
+}
+if(was&&!cover&&!BOT.on){const m=$("cmsgs");m.scrollTop=m.scrollHeight}
+BOT.cover=cover;
+}
+  const eligible=()=>{
+    const s=cur>=0?all[cur]:null;
+    return !!s&&!s.room&&B.classList.contains("stage-on")&&!B.classList.contains("group-on")
+      &&typeof chatId==="string"&&chatId.indexOf("r_")!==0&&chatId.indexOf("g:")!==0;
+  };
+
+  /* ---------- rendering (same look as normal chat) ---------- */
+  function draw(){
+    const box=$("cmsgs");box.innerHTML="";
+    BOT.msgs.forEach(m=>{
+      const row=document.createElement("div");row.className="cr"+(m.me?" me":"");
+      if(!m.me){const av=document.createElement("div");av.className="cav";av.textContent="🤖";row.appendChild(av)}
+      const col=document.createElement("div");col.className="cc";
+      if(!m.me){const nm=document.createElement("div");nm.className="cn";nm.textContent="Menya Bot";
+        const tg=document.createElement("span");tg.className="btag";tg.textContent="BOT";nm.appendChild(tg);col.appendChild(nm)}
+      const b=document.createElement("div");b.className="cb";
+      const tx=document.createElement("span");tx.textContent=m.t;
+      const tm=document.createElement("small");tm.textContent=m.at.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+      b.append(tx,tm);col.appendChild(b);row.appendChild(col);box.appendChild(row);
+    });
+    box.scrollTop=box.scrollHeight;
+  }
+  const say=(t,me)=>{BOT.msgs.push({t,me,at:new Date()});draw()};
+
+  function startBot(){
+BOT.on=true;BOT.id=chatId;BOT.msgs=[];
+const s=all[cur];
+$("cin").placeholder="/stopbot to exit";
+say("Muraho"+(who()?" "+who():"")+"! Ndi Menya Bot 🤖. Nta wundi uri kuri "+s.name+" ubu, reka tuganire. Mbwira amakuru yawe!",false);
+say("Send /stopbot any time to go back to the live chat.",false);
+paintBar();
+}
+function leave(quiet){
+if(!BOT.on)return;
+BOT.on=false;BOT.msgs=[];BOT.alone=false;
+if(cur>=0&&all[cur]){try{chatSwitch(all[cur])}catch(e){}}
+paintBar();
+if(!quiet)notify("Back to the live chat.");
+}
+bg.onclick=()=>{const i=$("cin");i.value="/startbot";i.focus();csendState()};
+bar.querySelector(".mx").onclick=()=>{BOT.hide=chatId;paintBar()};
+
+  /* ---------- do not let live messages overwrite the bot chat ---------- */
+  const _dc=drawChat;
+  drawChat=function(){if(BOT.on)return;return _dc.apply(this,arguments)};
+
+  /* ---------- sending goes to the bot, not to Firebase ---------- */
+  const _cd=chatDo;
+  chatDo=function(n,m){
+const cmd=m.trim().toLowerCase();
+if(cmd==="/startbot"){
+$("cin").value="";csendState();
+if(BOT.on)return;
+if(eligible()&&BOT.alone)startBot();
+else notify("Menya Bot is only available in a public chat when no one else is in it.");
+return;
+}
+if(BOT.on&&cmd==="/stopbot"){
+$("cin").value="";csendState();
+BOT.hide=chatId;leave();
+return;
+}
+if(!BOT.on){
+if(BOT.cover){BOT.hide=chatId;paintBar()}
+return _cd.apply(this,arguments);
+}
+$("cin").value="";csendState();
+say(m,true);
+setTimeout(()=>{if(BOT.on)say(reply(m),false)},700+Math.random()*900);
+};
+
+  /* ---------- are we alone on this public channel? ---------- */
+  async function check(){
+    if(BOT.busy||!eligible())return;
+    BOT.busy=true;
+    try{
+      const me=firebase.auth().currentUser,id=chatId;
+      const q=await db.collection("chats").doc(id).collection("presence")
+        .where("t",">",new Date(Date.now()-150000)).limit(10).get();
+      if(id!==chatId)return;
+      const others=q.docs.filter(d=>!me||d.id!==me.uid).length;
+      BOT.alone=others===0;
+      if(others>0&&BOT.on){notify("Someone joined. Switching to the live chat.");leave(true)}
+    }catch(e){BOT.alone=false}
+    finally{BOT.busy=false;BOT.checked=Date.now()}
+  }
+  setInterval(()=>{
+    if(BOT.on&&(!B.classList.contains("stage-on")||chatId!==BOT.id)){BOT.on=false;BOT.msgs=[];BOT.alone=false}
+    if(!eligible()){BOT.alone=false}
+    else if(Date.now()-BOT.checked>20000)check();
+    paintBar();
+  },3000);
+  /* first check a few seconds after you enter, so your own presence is registered */
+  let lastId=null;
+  setInterval(()=>{
+    if(eligible()&&chatId!==lastId){lastId=chatId;BOT.alone=false;setTimeout(check,7000)}
+    if(!eligible())lastId=null;
+  },1000);
 })();
 </script>
 </body>
