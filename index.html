@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.json?v=3">
+<link rel="manifest" href="manifest.json?v=4">
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
 <script>
@@ -1386,7 +1386,7 @@ html:not([data-theme="dark"]) #hmenu{border:1px solid var(--divider);box-shadow:
   <div id="chead"><button id="cback" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cwho"><b id="ctitle">Chat</b><span id="csub">Live chat</span></div><button id="cshare" aria-label="Share this chat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button></div>
 <div id="cmedia"><div class="cinfo"><span class="clive">LIVE</span><b id="cnow"></b><small class="chint">Tap the video to enlarge</small></div><div class="cwave" aria-hidden="true"></div></div>
   <div id="cmsgs"></div>
-  <div id="cform"><input id="cin" maxlength="300" placeholder="Message" autocomplete="off" disabled><button id="csend" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></div>
+  <div id="cform"><textarea id="cin" rows="1" maxlength="300" placeholder="Message" autocomplete="off" autocapitalize="sentences" aria-label="Message" disabled></textarea><button id="csend" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></div>
 </div>
 <div id="under" aria-hidden="true">
   <div class="uh">
@@ -2254,7 +2254,36 @@ $("cback").onclick=()=>closeChat();
 $("cin").oninput=csendState;
 $("cin").onkeydown=e=>{if(e.key==="Enter")chatSend()};
 $("csend").onclick=chatSend;
-/* ===== END CHAT PAGE ===== */
+/* ===== PRO MESSAGE BOX: grows with the text, Enter sends on computers, keyboard stays open ===== */
+(()=>{
+  const inp=$("cin"),form=$("cform"),btn=$("csend");
+  if(!inp||inp.tagName!=="TEXTAREA")return;
+  const MAX=300,PHONE_ENTER_SENDS=false,phone=matchMedia("(pointer:coarse)").matches;
+  const cnt=document.createElement("span");cnt.id="ccount";cnt.hidden=true;form.appendChild(cnt);
+  function grow(){
+    if(!inp.offsetParent)return;
+    const box=$("cmsgs"),near=box&&box.scrollHeight-box.scrollTop-box.clientHeight<160;
+    inp.style.height="auto";
+    inp.style.height=Math.min(inp.scrollHeight,124)+"px";
+    if(near&&box)box.scrollTop=box.scrollHeight;
+    const left=MAX-inp.value.length;
+    cnt.hidden=left>40;cnt.textContent=left;cnt.classList.toggle("lo",left<=10);
+  }
+  const base=csendState;
+  csendState=function(){base();grow()};
+  inp.oninput=()=>{
+    const v=inp.value;
+    if(/\n{3,}/.test(v)){const p=inp.selectionStart,n=v.replace(/\n{3,}/g,"\n\n");inp.value=n;inp.setSelectionRange(p-(v.length-n.length),p-(v.length-n.length))}
+    csendState();
+  };
+  inp.onkeydown=e=>{
+    if(e.key!=="Enter"||e.shiftKey||e.isComposing)return;
+    if(phone&&!PHONE_ENTER_SENDS)return;
+    e.preventDefault();if(!btn.disabled)chatSend();
+  };
+  btn.addEventListener("pointerdown",e=>e.preventDefault());
+  grow();
+})();
 
 setTimeout(async () => {
   if (navigator.connection && navigator.connection.saveData) return;
@@ -4788,6 +4817,20 @@ body.vrec #cin,body.vrec #csend,body.vrec #cmic{display:none !important}
 #crec button.go{background:var(--accent);color:#fff}
 html[data-theme="dark"] #crec button.go{background:#f1f3f6;color:#121418}
 .cb audio{width:min(240px,60vw);height:40px}
+/* ===== PRO MESSAGE BOX ===== */
+#cform{position:relative;align-items:flex-end !important;gap:8px !important;padding:8px 12px 12px !important;border-top:1px solid var(--divider) !important}
+#cin{display:block;resize:none;overflow-y:auto;box-sizing:border-box;height:48px;min-height:48px;max-height:124px;padding:12px 18px !important;border-radius:24px !important;scrollbar-width:none}
+#cin::-webkit-scrollbar{display:none}
+#cin::placeholder{color:var(--mute)}
+#cin:disabled{opacity:.6}
+#csend,#cmic{width:48px;height:48px;border-radius:50% !important;align-self:flex-end}
+#csend{transition:transform .12s,opacity .15s}
+#csend:not(:disabled):active{transform:scale(.92)}
+#csend svg{transform:translateX(1px)}
+#ccount{position:absolute;right:68px;top:-20px;font:500 12px/16px var(--font);color:var(--mute);background:var(--bg);padding:0 6px;border-radius:8px}
+#ccount.lo{color:var(--live)}
+#ccount[hidden],body.vrec #ccount{display:none}
+.cb>span{white-space:pre-wrap}
 </style>
 <script>
 /* ===== VOICE MESSAGES (private rooms) ===== */
