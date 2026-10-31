@@ -3668,7 +3668,7 @@ try{zDraw()}catch(e){}
   }
   const tab=n=>{pfOpen();const b=document.querySelector('[data-p="'+n+'"]');if(b)b.click();pfView()};
   function shareApp(row){
-    const d={url:location.origin+"/"};
+    const d={url:location.origin+"/"+(PF.u?"?ref="+PF.u.uid.slice(0,8):"")};
     if(navigator.share){navigator.share(d).catch(()=>{});return}
     try{navigator.clipboard.writeText(d.url)}catch(e){}
     const s=row.querySelector("span");s.textContent="Link copied";setTimeout(()=>s.textContent="Share Menya",1800);
@@ -5337,8 +5337,9 @@ html[data-theme="dark"] #zst .ssend{background:#f1f3f6;color:#121418}
   }
 
   /* every share now sends only the link */
-  zPublic=s=>shortUrl(s).then(out);
-  zShareRoom=(text,url)=>out(url);
+  const withRef = u => PF.u ? u + (u.indexOf("?") > -1 ? "&" : "?") + "ref=" + PF.u.uid.slice(0, 8) : u;
+zPublic = s => shortUrl(s).then(u => out(withRef(u)));
+  zShareRoom = (text, url) => out(withRef(url)); { const cb = document.getElementById("cshare"); if (cb) cb.onclick = () => { const s = all[cur]; if (!s) return; if (s.room) { shareChat(); return } zPublic(s) } }
 
   /* open a short link */
   (async()=>{
@@ -7519,7 +7520,7 @@ async function load(){
   if(!db||!E.mk)return;
   try{const s=await db.collection("comp_"+E.mk).orderBy("mp","desc").limit(20).get();
     E.board=s.docs.map(x=>({id:x.id,un:x.data().un||"member",mp:x.data().mp||0}))}catch(e){}
-  if(PF.u)try{const r=await db.collection("referrals").where("ref","==",PF.u.uid).where("mk","==",E.mk).get();E.refs=r.size}catch(e){}
+  if(PF.u)try{const r=await db.collection("referrals").where("ref","==",PF.u.uid.slice(0,8)).where("mk","==",E.mk).get();E.refs=r.size}catch(e){}
   if(B.classList.contains("set-on")&&ZR.tab==="ea")zDraw()}
 
 function view(){
@@ -7615,18 +7616,22 @@ setInterval(()=>{try{tick()}catch(e){}},30000);
 
 /* ---- referral: my share links carry my id ---- */
 const oSU=shareUrl;
-shareUrl=function(s){let u=oSU.apply(this,arguments);if(PF.u)u+="&ref="+PF.u.uid;return u};
+shareUrl=function(s){let u=oSU.apply(this,arguments);if(PF.u)u+="&ref="+PF.u.uid.slice(0,8);return u};
 
 /* ---- referral: remember who sent me (first link wins) ---- */
-try{const q=SH.get("ref");if(q&&/^[A-Za-z0-9]{10,40}$/.test(q)&&!localStorage.getItem("mRef"))localStorage.setItem("mRef",q)}catch(e){}
+try{const q=SH.get("ref");if(q&&/^[A-Za-z0-9]{6,40}$/.test(q)&&!localStorage.getItem("mRef")){localStorage.setItem("mRef",q.slice(0,8));localStorage.setItem("mRefT",String(Date.now()))}}catch(e){}
 
 /* ---- referral: count me once I am logged in, never for my own link ---- */
 async function claim(){
   const r=localStorage.getItem("mRef");if(!r||!PF.u||!db||E.cl)return;
-  if(r===PF.u.uid){localStorage.removeItem("mRef");return}
+  const t=+localStorage.getItem("mRefT")||0,made=new Date(PF.u.metadata.creationTime).getTime();
+  if(r===PF.u.uid.slice(0,8)||!t||made<t-6e4||Date.now()-t>6048e5){localStorage.removeItem("mRef");localStorage.removeItem("mRefT");return}
   E.cl=1;
-  try{await db.collection("referrals").doc(PF.u.uid).set({ref:r,mk:mkey(),at:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){}
-  try{localStorage.removeItem("mRef")}catch(e){}
+  try{
+    const rf=db.collection("referrals").doc(PF.u.uid);
+    if(!(await rf.get()).exists)await rf.set({ref:r.slice(0,8),mk:mkey(),at:firebase.firestore.FieldValue.serverTimestamp()});
+  }catch(e){}
+  try{localStorage.removeItem("mRef");localStorage.removeItem("mRefT")}catch(e){}
   E.cl=0;
 }
 setInterval(()=>{try{claim()}catch(e){}},8000);
