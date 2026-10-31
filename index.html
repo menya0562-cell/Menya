@@ -1325,6 +1325,18 @@ html:not([data-theme="dark"]) .search:focus-within{background:#fff;border-color:
 html:not([data-theme="dark"]) #notes,
 html:not([data-theme="dark"]) #hmenu{border:1px solid var(--divider);box-shadow:0 12px 36px rgba(15,17,21,.12)}
 </style>
+<style>
+.ze-bal{display:flex;align-items:center;gap:15px;padding:8px 0 4px}
+.ze-bal svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ze-bal small{display:block;font:400 14px/20px var(--font);color:var(--mute)}
+.ze-bal b{display:block;font:500 32px/38px var(--font);letter-spacing:-.02em}
+.ze-r{display:flex;align-items:center;gap:15px;padding:10px 0}
+.ze-r>svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ze-r .zgrow small{white-space:normal}
+.ze-n{width:24px;flex:none;text-align:center;font:500 16px/22px var(--font);color:var(--mute)}
+.ze-r.w .ze-n{color:var(--ink)}
+.ze-v{font:500 16px/22px var(--font);flex:none}
+</style>
 </head>
 <body>
   <div id="splash"><img src="logo-mark-preview.png" alt=""><b>Menya</b></div>
@@ -2185,7 +2197,7 @@ if(newDay){lastDay=dk;const sp=document.createElement("div");sp.className="dsep"
     if(!mine&&!grp){const n=document.createElement("div");n.className="cn";n.textContent=m.n;col.appendChild(n)}
     const b=document.createElement("div");b.className="cb";
     const tx=document.createElement("span");
-if(m.v){tx.appendChild(window.zVoice?zVoice(m):document.createElement("span"))}else tx.textContent=m.m;
+tx.textContent=m.m;
     const tm=document.createElement("small");tm.textContent=t.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
     b.append(tx,tm);col.appendChild(b);row.appendChild(col);box.appendChild(row);
     prev={n:m.n,t};
@@ -3639,7 +3651,8 @@ try{zDraw()}catch(e){}
   inst: SV('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),
     share:SV('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>'),
     out:SV('<path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/>'),
-    login:SV('<path d="M15 3h4v18h-4M10 17l5-5-5-5M15 12H3"/>')
+    login: SV('<path d="M15 3h4v18h-4M10 17l5-5-5-5M15 12H3"/>'),
+      earn: SV('<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5h.01M18 14.5h.01"/>')
   };
   const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
   let once=null;
@@ -3664,7 +3677,7 @@ try{zDraw()}catch(e){}
   function draw(){
     const real=!!(typeof PF!=="undefined"&&PF.u),li=true,G=[];
     if(li){
-      G.push(["Account",[["pi","Personal information",()=>zOpen("pi")],["fr","Friends & rooms",()=>zOpen("fr")],["nt","Notifications",()=>zOpen("nt")],["pr","What you can do",()=>zOpen("pr")]]]);
+      G.push(["Account",[["pi","Personal information",()=>zOpen("pi")],["earn","Your earnings",()=>zOpen("ea")],["fr","Friends & rooms",()=>zOpen("fr")],["nt","Notifications",()=>zOpen("nt")],["pr","What you can do",()=>zOpen("pr")]]]);
       G.push(["Library",[["hist","Watch history",()=>tab("hist")],["fav","Favorites",()=>tab("fav")]]]);
     }
     const app=[];
@@ -4834,8 +4847,8 @@ html[data-theme="dark"] #crec button.go{background:#f1f3f6;color:#121418}
 .cb>span{white-space:pre-wrap}
 </style>
 <script>
-/* ===== VOICE MESSAGES (private rooms) ===== */
-(()=>{
+/* voice recording removed */
+(()=>{return;
   const MAX=30;let rec=null,chunks=[],tick=0,t0=0,stream=null,send=false;
   const f=document.getElementById("cform");
   const mic=document.createElement("button");
@@ -5023,8 +5036,8 @@ html[data-theme="dark"] .cr.me .vpb{background:#121418;color:#f1f3f6}
 .vpt{font:500 12px/16px var(--font);font-variant-numeric:tabular-nums;opacity:.75;min-width:30px;text-align:right}
 </style>
 <script>
-/* ===== VOICE MESSAGE PLAYER ===== */
-window.zVoice=function(m){
+/* ===== VOICE MESSAGE PLAYER (removed) ===== */
+window.zVoice = function(m) { return document.createElement("span");
   const box=document.createElement("div");box.className="vp";
   const a=document.createElement("audio");a.preload="metadata";a.src=m.v;
 a.addEventListener("play",()=>{window.zVA=(window.zVA||[]).filter(x=>!x.paused&&x!==a).concat(a)});
@@ -7461,6 +7474,472 @@ setTimeout(()=>{if(BOT.on)say(reply(m),false)},700+Math.random()*900);
     if(eligible()&&chatId!==lastId){lastId=chatId;BOT.alone=false;setTimeout(check,7000)}
     if(!eligible())lastId=null;
   },1000);
+})();
+</script>
+<script>
+/* ===== SETTINGS > YOUR EARNINGS ===== */
+(()=>{
+const B=document.body,$=id=>document.getElementById(id);
+const SV=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
+const CASH=SV('<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5h.01M18 14.5h.01"/>');
+const POOL=10000,SPLIT=[35,25,18,12,7,3]; /* 6 winners, % of 10,000 FRW (never shown) */
+const E={board:[],mk:"",t:0,st:0,sent:-1,bs:0,busy:0};
+const kg=()=>new Date(Date.now()+72e5); /* Kigali time */
+const today=()=>{const t=kg();return{y:t.getUTCFullYear(),m:t.getUTCMonth(),d:t.getUTCDate()}};
+function mkey(){const t=today();if(Date.UTC(t.y,t.m,t.d)<Date.UTC(2026,10,1))return"2026-11";return t.y+"-"+String(t.m+1).padStart(2,"0")}
+function isPay(){const t=today(),n=new Date(Date.UTC(t.y,t.m+1,0)).getUTCDate();return t.d===n&&t.y+"-"+String(t.m+1).padStart(2,"0")===E.mk}
+function endInfo(){const[y,m]=E.mk.split("-").map(Number),e=Date.UTC(y,m,0),t=today();
+  return{label:new Date(e).toLocaleDateString(undefined,{day:"numeric",month:"long",timeZone:"UTC"}),days:Math.max(0,Math.round((e-Date.UTC(t.y,t.m,t.d))/864e5))}}
+
+/* points: 1 per minute watched, 20 per share, 2 per chat message, 1 per 5 likes */
+function parts(d){const b=d.eb;if(!b||b.k!==E.mk)return null;
+  const w=Math.max(0,Math.floor(((d.watchSec||0)-b.w)/60)),s=(E.refs||0)*20,
+  m=Math.max(0,(d.msgs||0)-b.m)*2,l=Math.floor(Math.max(0,(d.likes||0)-b.l)/5);
+  return{w,s,m,l,t:w+s+m+l}}
+function ranking(d){const p=parts(d),me=PF.u?PF.u.uid:"",mp=p?p.t:0;
+  let L=E.board.filter(x=>x.id!==me&&x.mp>0);
+  if(mp>0)L.push({id:me,un:d.username||"You",mp});
+  L.sort((a,b)=>b.mp-a.mp);
+  return{L,p,mp,rank:mp>0?L.findIndex(x=>x.id===me)+1:0}}
+function calc(){const d=PF.doc||{},R=ranking(d),pay=isPay();
+  const prize=(pay&&R.rank>0&&R.rank<=6&&d.ecl!==E.mk)?Math.round(POOL*SPLIT[R.rank-1]/100):0;
+  return{d,R,pay,bal:(d.earnings||0)+prize}}
+
+/* keep my points synced so others can see the points board */
+function tick(){
+  E.mk=mkey();if(!PF.u||!PF.doc||!db)return;const d=PF.doc;
+  if(!d.eb||d.eb.k!==E.mk){
+    if(!E.bs){E.bs=1;pfRef().update({eb:{k:E.mk,w:d.watchSec||0,s:d.shares||0,m:d.msgs||0,l:d.likes||0}}).catch(()=>{}).then(()=>{E.bs=0})}
+    return}
+  const p=parts(d);
+  if(p&&p.t!==E.sent&&Date.now()-E.st>15e3){E.st=Date.now();E.sent=p.t;
+    db.collection("comp_"+E.mk).doc(PF.u.uid).set({un:d.username||"member",mp:p.t},{merge:true}).catch(()=>{E.sent=-1})}
+}
+async function load(){
+  if(!db||!E.mk)return;
+  try{const s=await db.collection("comp_"+E.mk).orderBy("mp","desc").limit(20).get();
+    E.board=s.docs.map(x=>({id:x.id,un:x.data().un||"member",mp:x.data().mp||0}))}catch(e){}
+  if(PF.u)try{const r=await db.collection("referrals").where("ref","==",PF.u.uid).where("mk","==",E.mk).get();E.refs=r.size}catch(e){}
+  if(B.classList.contains("set-on")&&ZR.tab==="ea")zDraw()}
+
+function view(){
+  E.mk=mkey();
+  if(!PF.u)return'<div class="zhero"><b>Your earnings</b><span>Log in to join the monthly competition.</span></div><button class="zbtn" data-ea="login">Log in</button>';
+  const{d,R,pay,bal}=calc(),en=endInfo(),p=R.p||{w:0,s:0,m:0,l:0,t:0};
+  let h='<div class="ze-bal">'+CASH+'<div><small>Your balance</small><b>'+bal.toLocaleString()+' FRW</b></div></div>';
+  h+=pay?(bal>0?'<button class="zbtn" data-ea="wd">Withdraw</button>'
+    :'<p class="zsub" style="margin-top:8px">You are not eligible to withdraw this month. Finish in the top 6 to earn.</p>')
+    :'<p class="zsub" style="margin-top:8px">Withdrawals open on '+en.label+', the last day of the month.</p>';
+
+  h+='<h3 class="zh">Monthly competition<span>'+en.days+' day'+(en.days===1?'':'s')+' left</span></h3>'
+   +'<p class="zsub">The top 6 people earn at the end of the month. The higher you rank, the bigger your share.</p>'
+   +'<div class="ze-r"><span class="zgrow"><b>Your points</b></span><span class="ze-v">'+R.mp+'</span></div>'
+   +'<div class="ze-r"><span class="zgrow"><b>Your rank</b><small>'+(R.rank?(R.rank<=6?'You are in the winning 6':'Outside the top 6'):'Earn points to get ranked')+'</small></span><span class="ze-v">'+(R.rank?'#'+R.rank:'-')+'</span></div>';
+
+  h+='<h3 class="zh">Top leaders</h3>';
+  if(!R.L.length)h+='<p class="zsub">No points yet. Be the first.</p>';
+  const me=PF.u.uid,row=(x,i)=>'<div class="ze-r'+(i<6?' w':'')+'"><span class="ze-n">'+(i+1)+'</span><span class="zgrow"><b>'+esc(x.un)+'</b>'+(x.id===me?'<small>You</small>':'')+'</span><span class="ze-v">'+x.mp+' pts</span></div>';
+  h+=R.L.slice(0,10).map(row).join('');
+  if(R.rank>10)h+=row(R.L[R.rank-1],R.rank-1);
+
+  h+='<h3 class="zh">Your stats</h3>';
+  [[SV('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),'Watch and listen',p.w],
+   [I_SH,'Friends who joined',p.s],
+   [SV('<path d="M4 5h16v11H9l-5 4z"/>'),'Chat',p.m],
+   [SV('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),'Likes',p.l]
+  ].forEach(([ic,t,v])=>{h+='<div class="ze-r">'+ic+'<span class="zgrow"><b>'+t+'</b></span><span class="ze-v">'+v+' pts</span></div>'});
+
+  h+='<h3 class="zh">How to improve</h3>';
+  let gap;
+  if(!R.rank)gap='Earn your first points to enter the ranking.';
+  else if(R.rank>6)gap=(R.L[5].mp-R.mp+1)+' more points to enter the top 6.';
+  else if(R.rank>1)gap=(R.L[R.rank-2].mp-R.mp+1)+' more points to reach #'+(R.rank-1)+'.';
+  else gap='You lead. Keep going to stay on top.';
+  h+='<div class="ze-r">'+SV('<path d="M5 19V9M12 19V5M19 19v-7"/>')+'<span class="zgrow"><b>Your next goal</b><small>'+gap+'</small></span></div>';
+  [[p.s,I_SH,'Share a channel with friends','+20 points per friend who joins'],
+   [p.m,SV('<path d="M4 5h16v11H9l-5 4z"/>'),'Join the live chat','+2 points per message'],
+   [p.w,SV('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>'),'Keep watching or listening','+1 point per minute'],
+   [p.l,SV('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),'Send likes while you watch','+1 point per 5 likes']
+  ].sort((a,b)=>a[0]-b[0]).slice(0,3).forEach(([v,ic,t,s])=>{h+='<div class="ze-r">'+ic+'<span class="zgrow"><b>'+t+'</b><small>'+s+'</small></span></div>'});
+  return h;
+}
+
+function sheet(amount){
+  const pd=(PF.doc||{}).pay||{},net=E.net||pd.net||"mtn";
+  zSheet('<h3>Withdraw '+amount.toLocaleString()+' FRW</h3><p class="zsub">'+(E.mk==="2026-11"?'This is the first payout. Enter your mobile money details.':'Check where we should send your money.')+'</p>'
+   +'<button class="zopt" data-ea="net" data-v="mtn" aria-pressed="'+(net==="mtn")+'"><i></i><span><b>MTN Mobile Money</b></span></button>'
+   +'<button class="zopt" data-ea="net" data-v="airtel" aria-pressed="'+(net==="airtel")+'"><i></i><span><b>Airtel Money</b></span></button>'
+   +'<input class="zin" id="ze-ph" inputmode="tel" placeholder="Phone number (07...)" value="'+esc(pd.phone||"")+'">'
+   +'<input class="zin" id="ze-nm" placeholder="Account names" value="'+esc(pd.name||"")+'">'
+   +'<p class="zsub" id="ze-er" style="margin-top:8px"></p>'
+   +'<button class="zbtn" id="ze-go">Withdraw</button><button class="zbtn alt" id="zno">Cancel</button>');
+  $("zno").onclick=zClose;
+  $("ze-go").onclick=async()=>{
+    const er=t=>{$("ze-er").textContent=t};
+    const net=(document.querySelector('#zsheet [data-ea="net"][aria-pressed="true"]')||{dataset:{v:"mtn"}}).dataset.v;
+    const ph=$("ze-ph").value.replace(/[\s-]/g,"").replace(/^\+?250/,"0"),nm=$("ze-nm").value.trim();
+    if(!(net==="mtn"?/^07[89]\d{7}$/:/^07[23]\d{7}$/).test(ph))return er("Enter a valid "+(net==="mtn"?"MTN (078 or 079)":"Airtel (072 or 073)")+" number.");
+    if(nm.length<3)return er("Enter the account names.");
+    const c=calc();if(!c.pay||c.bal<=0)return er("Withdrawals are not open for you right now.");
+    if(E.busy)return;E.busy=1;$("ze-go").disabled=true;
+    try{
+      await db.collection("payouts").doc(E.mk+"_"+PF.u.uid).set({uid:PF.u.uid,un:c.d.username||"",mk:E.mk,amount:c.bal,net,phone:ph,name:nm,status:"pending",at:firebase.firestore.FieldValue.serverTimestamp()});
+      await pfRef().update({earnings:0,ecl:E.mk,pay:{net,phone:ph,name:nm}});
+      zClose();notify("Withdrawal sent. You will receive your money soon.");
+    }catch(e){er("Could not send. Try again.");$("ze-go").disabled=false}
+    E.busy=0;
+  };
+}
+
+/* hook into Settings */
+const oZ=zDraw;
+zDraw=function(){
+  if(!B.classList.contains("set-on"))return;
+  if(ZR.tab!=="ea")return oZ.apply(this,arguments);
+  const h=document.querySelector("#set .zh0 b");if(h)h.textContent="Your earnings";
+  const a=document.activeElement;if(a&&a.classList&&a.classList.contains("zin"))return;
+  E.mk=mkey();tick();
+  if(Date.now()-E.t>45e3){E.t=Date.now();load()}
+  $("sbody").innerHTML=view();
+};
+$("sbody").addEventListener("click",e=>{
+  const b=e.target.closest("[data-ea]");if(!b)return;
+  if(b.dataset.ea==="login"){closeSet();pfMode("in");pfOpen("Log in to join the competition.")}
+  else if(b.dataset.ea==="wd"){const c=calc();if(c.pay&&c.bal>0)sheet(c.bal)}
+});
+$("zsheet").addEventListener("click",e=>{
+  const b=e.target.closest('[data-ea="net"]');if(!b)return;
+  E.net=b.dataset.v;document.querySelectorAll('#zsheet [data-ea="net"]').forEach(x=>x.setAttribute("aria-pressed",x===b));
+});
+setInterval(()=>{try{tick()}catch(e){}},30000);
+
+/* ---- referral: my share links carry my id ---- */
+const oSU=shareUrl;
+shareUrl=function(s){let u=oSU.apply(this,arguments);if(PF.u)u+="&ref="+PF.u.uid;return u};
+
+/* ---- referral: remember who sent me (first link wins) ---- */
+try{const q=SH.get("ref");if(q&&/^[A-Za-z0-9]{10,40}$/.test(q)&&!localStorage.getItem("mRef"))localStorage.setItem("mRef",q)}catch(e){}
+
+/* ---- referral: count me once I am logged in, never for my own link ---- */
+async function claim(){
+  const r=localStorage.getItem("mRef");if(!r||!PF.u||!db||E.cl)return;
+  if(r===PF.u.uid){localStorage.removeItem("mRef");return}
+  E.cl=1;
+  try{await db.collection("referrals").doc(PF.u.uid).set({ref:r,mk:mkey(),at:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){}
+  try{localStorage.removeItem("mRef")}catch(e){}
+  E.cl=0;
+}
+setInterval(()=>{try{claim()}catch(e){}},8000);
+setInterval(()=>{if(PF.u)load()},90000);
+setTimeout(()=>{if(PF.u)load()},4000);
+})();
+</script>
+<style>
+/* ===== PREDICT & WIN ===== */
+.pw-sum{padding:8px 0 4px}
+.pw-sum small{display:block;font:400 14px/20px var(--font);color:var(--mute)}
+.pw-sum .pw-amt{color:var(--ink);font:600 40px/48px var(--font);letter-spacing:-.02em}
+.pw-sum .pw-amt span{font:500 16px/20px var(--font);color:var(--mute)}
+.pw-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 0 4px}
+.pw-stats div{display:flex;flex-direction:column;gap:2px}
+.pw-stats b{font:500 22px/28px var(--font);letter-spacing:-.01em}
+.pw-stats span{font:400 14px/20px var(--font);color:var(--mute)}
+.pw-hero{position:relative;border-radius:20px;overflow:hidden;color:#fff;min-height:196px;background:#0b1230}
+.pw-bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pw-in{position:relative;padding:20px 18px;display:flex;flex-direction:column;gap:4px;max-width:66%}
+.pw-in small{font:600 12px/16px var(--font);letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.pw-amt{font:700 38px/44px var(--font);letter-spacing:-.02em}
+.pw-amt span{font:500 16px/20px var(--font);opacity:.8;margin-left:2px}
+.pw-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pw-chips span{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);font:600 12px/16px var(--font)}
+.pw-live{display:inline-flex;align-items:center;gap:6px;font:500 13px/18px var(--font);color:var(--mute)}
+.pw-live i{width:8px;height:8px;border-radius:50%;background:#1faa59;animation:upulse 1.8s infinite}
+.pw-seg{display:flex;gap:6px;margin:10px 0 2px;flex-wrap:wrap}
+.pw-seg button{height:36px;padding:0 16px;border-radius:999px;background:var(--tint);color:var(--mute);font:500 14px/20px var(--font)}
+.pw-seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pw-info{margin:10px 0 8px;padding:12px 14px;border-radius:14px;background:var(--tint);font:400 14px/20px var(--font);color:var(--mute)}
+.pw-info b{color:var(--ink);font-weight:600}
+.pw-info{min-height:130px;box-sizing:border-box}
+.pw-lk{display:block;margin-top:6px;font-variant-numeric:tabular-nums}
+.pw-lk b{display:inline-block;min-width:84px}
+.pw-row{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;margin:2px 0;border-radius:14px;text-align:left}
+.pw-row:hover{background:var(--tint)}
+.pw-row.on{background:var(--tint);box-shadow:inset 0 0 0 2px var(--ink)}
+.pw-row .ze-n{width:22px}
+.pw-dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--tint2);flex:none;display:grid;place-items:center}
+.pw-row.on .pw-dot{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pw-dot svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.pw-row.on .pw-dot svg{opacity:1}
+.pw-tag{flex:none;padding:3px 10px;border-radius:999px;font:600 12px/16px var(--font);background:var(--tint2);color:var(--mute)}
+.pw-tag.w{background:#e3f5ea;color:#14663a}
+.pw-tag.l{background:#fce8e6;color:#b3261e}
+html[data-theme="dark"] .pw-tag.w{background:#1d3a2a;color:#7ee2a8}
+html[data-theme="dark"] .pw-tag.l{background:#4a2220;color:#ffb3af}
+.pw-rules{margin:0;padding:0;list-style:none}
+.pw-rules li{display:flex;gap:10px;padding:6px 0;font:400 14px/20px var(--font);color:var(--mute)}
+.pw-rules li::before{content:"";width:6px;height:6px;margin-top:7px;border-radius:50%;background:var(--ink);flex:none}
+</style>
+<script>
+/* ===== PREDICT & WIN (Settings) ===== */
+(()=>{
+const B=document.body,$=id=>document.getElementById(id);
+const PTS={h:10,d:30},POOL=3000,SPLIT=[50,30,20],TOP=20;
+const P2=n=>String(n).padStart(2,"0");
+const kg=o=>new Date(Date.now()+72e5+(o||0));                 /* Kigali clock */
+const hk=d=>""+d.getUTCFullYear()+P2(d.getUTCMonth()+1)+P2(d.getUTCDate())+P2(d.getUTCHours());
+const dk=d=>hk(d).slice(0,8);
+const startMs=p=>Date.UTC(+p.slice(0,4),+p.slice(4,6)-1,+p.slice(6,8),p.length>8?+p.slice(8,10):0)-72e5;
+const endMs=p=>startMs(p)+(p.length>8?36e5:864e5);
+const mkOf=p=>{const ym=p.slice(0,4)+"-"+p.slice(4,6);return ym<"2026-11"?"2026-11":ym};   /* first month = November 2026 */
+const mkNow=()=>mkOf(dk(kg()));
+function isPay(mk){const t=kg(),y=t.getUTCFullYear(),m=t.getUTCMonth(),last=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  return t.getUTCDate()===last&&(y+"-"+P2(m+1))===mk}
+function endInfo(mk){const[y,m]=mk.split("-").map(Number),e=Date.UTC(y,m,0),t=kg();
+  return{label:new Date(e).toLocaleDateString(undefined,{day:"numeric",month:"long",timeZone:"UTC"}),
+    days:Math.max(0,Math.round((e-Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()))/864e5))}}
+const SV=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
+const CHK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+const num=n=>(Number(n)||0).toLocaleString();
+
+const S={type:"radio",mode:"h",pick:{},top:{radio:[],tv:[]},board:[],mine:0,preds:[],subs:[],uid:null,day:"",mk:"",on:false,busy:0,cdTo:0,net:"mtn",rt:0};
+
+/* ---------- 1) count visits (feeds the "most visited" lists + results) ---------- */
+const seen=new Map();
+au.addEventListener("playing",()=>{
+  const s=cur>=0?all[cur]:null;if(!s||s.room||!db)return;
+  const d=kg(),k=cid(s),mark=k+hk(d);
+  if(seen.has(mark))return;if(seen.size>200)seen.clear();seen.set(mark,1);
+  const n=firebase.firestore.FieldValue.increment(1),b=db.batch();
+  b.set(db.collection("pwv_all").doc(k),{type:s.type,name:String(s.name).slice(0,60),icon:/^https:\/\//i.test(s.icon||"")?String(s.icon).slice(0,400):"",n},{merge:true});
+  b.set(db.collection("pwv_h_"+hk(d)).doc(k),{type:s.type,n},{merge:true});
+  b.set(db.collection("pwv_d_"+dk(d)).doc(k),{type:s.type,n},{merge:true});
+  b.commit().catch(()=>{seen.delete(mark)});
+});
+
+/* ---------- 2) live data ---------- */
+const rd=()=>{clearTimeout(S.rt);S.rt=setTimeout(()=>{if(S.on&&B.classList.contains("set-on")&&ZR.tab==="pw")zDraw()},150)};
+function unsub(){S.subs.forEach(f=>{try{f()}catch(e){}});S.subs=[];S.uid=null}
+function sub(){
+  const u=PF.u,uid=u?u.uid:"",day=dk(kg());
+  if(S.subs.length&&S.uid===uid&&S.day===day)return;
+  unsub();S.uid=uid;S.day=day;S.mk=mkNow();S.mine=0;S.preds=[];
+  S.subs.push(db.collection("pwv_all").orderBy("n","desc").limit(120).onSnapshot(q=>{
+    const r=[],t=[];
+    q.docs.forEach(x=>{const o=Object.assign({id:x.id},x.data());(o.type==="tv"?t:r).push(o)});
+    S.top.radio=r.slice(0,TOP);S.top.tv=t.slice(0,TOP);rd()},()=>{}));
+  S.subs.push(db.collection("pwm_"+S.mk).orderBy("pts","desc").limit(20).onSnapshot(q=>{
+    S.board=q.docs.map(x=>({id:x.id,un:x.data().un||"member",pts:x.data().pts||0}));rd()},()=>{}));
+  if(u){
+    S.subs.push(db.collection("pwm_"+S.mk).doc(uid).onSnapshot(s=>{S.mine=(s.exists&&s.data().pts)||0;rd()},()=>{}));
+    const days=[dk(kg(-864e5)),day,dk(kg(864e5))];
+    S.subs.push(db.collection("pw_preds").where("uid","==",uid).where("dy","in",days).onSnapshot(q=>{
+      S.preds=q.docs.map(x=>Object.assign({id:x.id},x.data({serverTimestamps:"estimate"})));rd()},()=>{}));
+  }
+}
+
+/* ---------- 3) candidates: 20 most visited (padded with Rwanda channels while the counters warm up) ---------- */
+function cands(type){
+  const base=(S.top[type]||[]).slice(0,TOP),have=new Set(base.map(x=>x.id));
+  if(base.length<TOP)all.filter(s=>s.type===type&&!s.room&&(type==="radio"||s.cat==="rw")&&/^https:/i.test(s.url||"")).forEach(s=>{
+    const id=cid(s);if(base.length<TOP&&!have.has(id)){have.add(id);base.push({id,type,name:s.name,icon:s.icon||"",n:0})}});
+  return base;
+}
+
+/* ---------- 4) lock a prediction ---------- */
+async function lock(){
+  const u=PF.u;if(!u||!db)return;
+  const key=S.mode+S.type,sel=S.pick[key];if(!sel)return;
+  const per=S.mode==="h"?hk(kg(36e5)):dk(kg(864e5));
+  if(startMs(per)<=Date.now()){notify("This round just started. Pick for the next one.");rd();return}
+  const c=cands(S.type).find(x=>x.id===sel);if(!c)return;
+  if(S.preds.some(p=>p.per===per&&p.mode===S.mode&&p.type===S.type)){notify("You already predicted this round. It cannot be changed.");rd();return}
+  try{
+    const rf = db.collection("pw_preds").doc(S.mode + per + "_" + S.type + "_" + u.uid);
+if ((await rf.get()).exists) { notify("You already predicted this round. It cannot be changed."); return }
+await rf.set({
+      uid:u.uid,un:(PF.doc&&PF.doc.username)||"member",mode:S.mode,type:S.type,per,dy:per.slice(0,8),mk:mkOf(per),
+      cid:c.id,name:String(c.name).slice(0,60),icon:/^https:\/\//i.test(c.icon||"")?String(c.icon).slice(0,400):"",
+      res:"p",pts:0,at:firebase.firestore.FieldValue.serverTimestamp()});
+    delete S.pick[key];notify("Prediction locked: "+c.name);
+  }catch(e){notify("Could not save your prediction. Try again.")}
+}
+
+/* ---------- 5) settle finished rounds (runs in the background for logged-in users) ---------- */
+async function resolve(){
+  const u=PF.u;if(!u||!db||S.busy)return;S.busy=1;
+  try{
+    const q=await db.collection("pw_preds").where("uid","==",u.uid).where("res","==","p").get();
+    const due=q.docs.filter(d=>endMs(d.data().per)<=Date.now()),cache={};
+    for(const d of due){
+      const p=d.data(),key=(p.mode==="h"?"pwv_h_":"pwv_d_")+p.per;
+      if(!cache[key]){const r=await db.collection(key).orderBy("n","desc").limit(60).get();cache[key]=r.docs.map(x=>Object.assign({id:x.id},x.data()))}
+      const L=cache[key].filter(x=>x.type===p.type),top=L[0]?L[0].n:0,mine=(L.find(x=>x.id===p.cid)||{}).n||0;
+      const win=top>0&&mine===top,pts=win?PTS[p.mode]:0,mk=mkOf(p.per);
+      await db.runTransaction(async t=>{
+        const s=await t.get(d.ref);if(!s.exists||s.data().res!=="p")return;
+        t.update(d.ref,{res:win?"w":"l",pts});
+        if(win)t.set(db.collection("pwm_"+mk).doc(u.uid),{un:(PF.doc&&PF.doc.username)||p.un||"member",pts:firebase.firestore.FieldValue.increment(pts)},{merge:true});
+      });
+      if(win)notify("You won "+pts+" points! "+p.name+" was the most visited "+(p.mode==="h"?"that hour":"that day")+".");
+    }
+  }catch(e){}finally{S.busy=0}
+}
+setInterval(()=>{try{resolve()}catch(e){}},45000);
+setTimeout(()=>{try{resolve()}catch(e){}},6000);
+
+/* ---------- 6) numbers ---------- */
+function calc(){
+  const d=PF.doc||{},mk=S.mk=mkNow(),L=S.board.filter(x=>x.pts>0),u=PF.u;
+  const idx=u?L.findIndex(x=>x.id===u.uid):-1;
+  const rank=S.mine>0?(idx>=0?idx+1:21):0;
+  const amount=(rank>0&&rank<=3&&d.pwcl!==mk)?Math.round(POOL*SPLIT[rank-1]/100):0;
+  return{d,mk,L,rank,amount,pay:isPay(mk),done:d.pwcl===mk};
+}
+
+/* ---------- 7) the screen ---------- */
+const HERO='<svg class="pw-bg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>'
+ +'<linearGradient id="pwg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1230"/><stop offset=".55" stop-color="#1b3a8c"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>'
+ +'<radialGradient id="pwg2" cx=".82" cy=".25" r=".6"><stop offset="0" stop-color="#fbbf24" stop-opacity=".5"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>'
+ +'<linearGradient id="pwg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>'
+ +'<rect width="400" height="220" fill="url(#pwg1)"/><rect width="400" height="220" fill="url(#pwg2)"/>'
+ +'<g fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"><circle cx="322" cy="78" r="38"/><circle cx="322" cy="78" r="68"/><circle cx="322" cy="78" r="98"/><circle cx="322" cy="78" r="128"/></g>'
+ +'<g fill="#fff"><circle cx="30" cy="30" r="1.6" opacity=".8"/><circle cx="90" cy="14" r="1.2" opacity=".6"/><circle cx="150" cy="40" r="1.8" opacity=".7"/><circle cx="210" cy="18" r="1.3" opacity=".6"/><circle cx="262" cy="46" r="1.5" opacity=".8"/><circle cx="372" cy="24" r="1.7" opacity=".7"/><circle cx="60" cy="190" r="1.4" opacity=".5"/><circle cx="180" cy="205" r="1.2" opacity=".5"/></g>'
+ +'<g opacity=".9"><rect x="262" y="40" width="7" height="7" rx="2" fill="#f472b6" transform="rotate(20 265 43)"/><rect x="372" y="60" width="7" height="7" rx="2" fill="#67e8f9" transform="rotate(-25 375 63)"/><rect x="300" y="14" width="6" height="6" rx="2" fill="#fbbf24" transform="rotate(35 303 17)"/><rect x="236" y="96" width="6" height="6" rx="2" fill="#a78bfa" transform="rotate(10 239 99)"/></g>'
+ +'<g fill="#fff"><rect x="270" y="150" width="38" height="70" rx="6" fill-opacity=".16"/><rect x="312" y="128" width="42" height="92" rx="6" fill-opacity=".24"/><rect x="358" y="168" width="38" height="52" rx="6" fill-opacity=".12"/></g>'
+ +'<g font-family="Figtree,Arial,sans-serif" font-weight="700" font-size="20" fill="#fff" fill-opacity=".85" text-anchor="middle"><text x="289" y="182">2</text><text x="333" y="162">1</text><text x="377" y="198">3</text></g>'
+ +'<g transform="translate(333 98)"><path d="M-16 -22h32v14a16 16 0 0 1-32 0z" fill="url(#pwg3)"/><path d="M-16 -18h-9a9 9 0 0 0 9 12M16 -18h9a9 9 0 0 1-9 12" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/><rect x="-3" y="8" width="6" height="10" fill="#f59e0b"/><rect x="-11" y="18" width="22" height="5" rx="2" fill="#fbbf24"/></g>'
+ +'<g fill="none" stroke="#67e8f9" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"><path d="M40 196q20-18 40 0t40 0 40 0"/><path d="M40 208q20-18 40 0t40 0 40 0" stroke-opacity=".28"/></g></svg>';
+
+const logo=x=>'<span class="zlg">'+ZI[x.type]+(/^https:/i.test(x.icon||"")?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(x.icon)+'" onload="var r=this.naturalWidth/this.naturalHeight;if(r>.8&&r<1.25&&this.naturalWidth>24)this.classList.add(\'ok\');else this.remove()" onerror="this.remove()">':'')+'</span>';
+const perLabel=p=>{const t=new Date(startMs(p)+72e5);
+  return p.length>8?P2(t.getUTCHours())+":00":t.toLocaleDateString(undefined,{day:"numeric",month:"short",timeZone:"UTC"})};
+
+function view(){
+  const u=PF.u,c=calc(),en=endInfo(c.mk);
+  const per=S.mode==="h"?hk(kg(36e5)):dk(kg(864e5));S.cdTo=startMs(per);
+  const key=S.mode+S.type,ex=S.preds.find(p=>p.per===per&&p.mode===S.mode&&p.type===S.type);
+  const sel=ex?ex.cid:(S.pick[key]||null),kind=S.type==="tv"?"TV channel":"radio station";
+  const when=S.mode==="h"?"next hour ("+perLabel(per)+" to "+P2((new Date(startMs(per)+72e5).getUTCHours()+1)%24)+":00)"
+    :"tomorrow ("+new Date(startMs(per)+72e5).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"short",timeZone:"UTC"})+")";
+
+  let h = '<div class="pw-sum"><small>Your amount</small><div class="pw-amt">' + num(c.amount) + '<span> FRW</span></div></div>' +
+    '<div class="pw-stats"><div><b>' + (c.rank ? (c.rank > 20 ? "20+" : "#" + c.rank) : "-") + '</b><span>Rank</span></div>' +
+    '<div><b>' + num(S.mine) + '</b><span>Points</span></div>' +
+    '<div><b>' + en.days + '</b><span>Day' + (en.days === 1 ? "" : "s") + ' left</span></div></div>';
+
+  h+=c.done?'<p class="zsub" style="margin-top:10px">You already withdrew this month. Good luck next month!</p>'
+    :c.pay?(c.amount>0?'<button class="zbtn" data-pw="wd">Withdraw '+num(c.amount)+' FRW</button>'
+      :'<p class="zsub" style="margin-top:10px">You are not eligible to withdraw this month. Finish in the top 3 to earn.</p>')
+    :'<p class="zsub" style="margin-top:10px">Withdrawals open on '+en.label+', the last day of the month.</p>';
+
+  h+='<h3 class="zh">Make a prediction</h3>'
+    +'<div class="pw-seg" role="group" aria-label="Type"><button type="button" data-pw="type" data-v="radio" aria-pressed="'+(S.type==="radio")+'">Radio</button><button type="button" data-pw="type" data-v="tv" aria-pressed="'+(S.type==="tv")+'">TV</button></div>'
+    +'<div class="pw-seg" role="group" aria-label="Round"><button type="button" data-pw="mode" data-v="h" aria-pressed="'+(S.mode==="h")+'">Hourly</button><button type="button" data-pw="mode" data-v="d" aria-pressed="'+(S.mode==="d")+'">Daily</button></div>'
+    +'<div class="pw-info">Which <b>'+kind+'</b> will get the most visits <b>'+when+'</b>? Win <b>+'+PTS[S.mode]+' points</b>.<span class="pw-lk">Locks in <b id="pw-cd">--</b></span></div>';
+
+  h+=cands(S.type).map((x,i)=>'<button type="button" class="pw-row'+(sel===x.id?" on":"")+(ex?" lk":"")+'" data-pw="pick" data-id="'+esc(x.id)+'"><span class="ze-n">'+(i+1)+'</span>'+logo(x)
+    +'<span class="zgrow"><b>'+esc(x.name)+'</b><small>'+(x.n?num(x.n)+' visits':'Rwanda favourite')+'</small></span><span class="pw-dot">'+CHK+'</span></button>').join("")
+    ||'<p class="zsub">Loading channels…</p>';
+
+  if(!u)h+='<button class="zbtn" data-pw="login">Log in to predict</button>';
+  else{const same=!!ex;
+    h+='<button class="zbtn" data-pw="lock"'+((!sel||same)?" disabled":"")+'>'+(same?"Prediction locked ✓":"Lock my prediction")+'</button>';}
+
+  if(u){
+    const mine=S.preds.slice().sort((a,b)=>b.per.localeCompare(a.per)||(a.type<b.type?-1:1)).slice(0,8);
+    h+='<h3 class="zh">My predictions</h3>';
+    h+=mine.length?mine.map(p=>'<div class="ze-r">'+logo(p)+'<span class="zgrow"><b>'+esc(p.name)+'</b><small>'+(p.mode==="h"?"Hourly":"Daily")+' · '+(p.type==="tv"?"TV":"Radio")+' · '+perLabel(p.per)+'</small></span>'
+      +'<span class="pw-tag '+(p.res==="w"?"w":p.res==="l"?"l":"")+'">'+(p.res==="w"?"Won +"+p.pts:p.res==="l"?"Lost":"Pending")+'</span></div>').join("")
+      :'<p class="zsub">No predictions yet. Pick a channel above.</p>';
+  }
+
+  h+='<h3 class="zh">Top leaders<span class="pw-live"><i></i>Live</span></h3>';
+  const me=u?u.uid:"",row=(x,i)=>'<div class="ze-r'+(i<3?" w":"")+'"><span class="ze-n">'+(i+1)+'</span><span class="zgrow"><b>'+esc(x.un)+'</b>'+(x.id===me?"<small>You</small>":"")+'</span><span class="ze-v">'+num(x.pts)+' pts</span></div>';
+  h+=c.L.length?c.L.slice(0,10).map(row).join(""):'<p class="zsub">No points yet. Be the first on the board.</p>';
+  if(c.rank>10&&c.rank<=20)h+=row(c.L[c.rank-1],c.rank-1);
+
+  h+='<h3 class="zh">How it works</h3><ul class="pw-rules">'
+    +'<li>Each round, predict the radio or TV channel that gets the most visits on Menya.</li>'
+    +'<li>Hourly rounds win '+PTS.h+' points. Daily rounds win '+PTS.d+' points.</li>'
+    +'<li>You can pick only once per round. Choose carefully, it cannot be changed.</li>'
+    +'<li>Points reset every month. The top 3 players at the end of the month earn money.</li>'
+    +'<li>Withdraw on the last day of the month with MTN or Airtel Mobile Money.</li></ul>';
+  return h;
+}
+
+/* ---------- 8) withdraw ---------- */
+function sheet(c){
+  const pd=(PF.doc||{}).pay||{};S.net=pd.net||S.net||"mtn";
+  zSheet('<h3>Withdraw '+num(c.amount)+' FRW</h3><p class="zsub">Check where we should send your money.</p>'
+   +'<button class="zopt" data-pw="net" data-v="mtn" aria-pressed="'+(S.net==="mtn")+'"><i></i><span><b>MTN Mobile Money</b></span></button>'
+   +'<button class="zopt" data-pw="net" data-v="airtel" aria-pressed="'+(S.net==="airtel")+'"><i></i><span><b>Airtel Money</b></span></button>'
+   +'<input class="zin" id="pw-ph" inputmode="tel" placeholder="Phone number (07...)" value="'+esc(pd.phone||"")+'">'
+   +'<input class="zin" id="pw-nm" placeholder="Account names" value="'+esc(pd.name||"")+'">'
+   +'<p class="zsub" id="pw-er"></p><button class="zbtn" id="pw-go">Withdraw</button><button class="zbtn alt" id="zno">Cancel</button>');
+  $("zno").onclick=zClose;
+  $("pw-go").onclick=async()=>{
+    const er=t=>{$("pw-er").textContent=t},net=S.net;
+    const ph=$("pw-ph").value.replace(/[\s-]/g,"").replace(/^\+?250/,"0"),nm=$("pw-nm").value.trim();
+    if(!(net==="mtn"?/^07[89]\d{7}$/:/^07[23]\d{7}$/).test(ph))return er("Enter a valid "+(net==="mtn"?"MTN (078 or 079)":"Airtel (072 or 073)")+" number.");
+    if(nm.length<3)return er("Enter the account names.");
+    const k=calc();if(!k.pay||k.amount<=0||k.done)return er("Withdrawals are not open for you right now.");
+    $("pw-go").disabled=true;
+    try{
+      await db.collection("payouts").doc("pw_"+k.mk+"_"+PF.u.uid).set({kind:"predict",uid:PF.u.uid,un:k.d.username||"",mk:k.mk,amount:k.amount,net,phone:ph,name:nm,status:"pending",at:firebase.firestore.FieldValue.serverTimestamp()});
+      await pfRef().update({pwcl:k.mk,pay:{net,phone:ph,name:nm}});
+      zClose();notify("Withdrawal sent. You will receive your money soon.");
+    }catch(e){er("Could not send. Try again.");$("pw-go").disabled=false}
+  };
+}
+$("zsheet").addEventListener("click",e=>{
+  const b=e.target.closest('[data-pw="net"]');if(!b)return;
+  S.net=b.dataset.v;document.querySelectorAll('#zsheet [data-pw="net"]').forEach(x=>x.setAttribute("aria-pressed",x===b));
+});
+
+/* ---------- 9) hook into Settings ---------- */
+const oZ=zDraw;
+zDraw=function(){
+  if(!B.classList.contains("set-on"))return;
+  if(ZR.tab!=="pw")return oZ.apply(this,arguments);
+  const h=document.querySelector("#set .zh0 b");if(h)h.textContent="Predict & win";
+  const a=document.activeElement;if(a&&a.classList&&a.classList.contains("zin"))return;
+  S.on=true;sub();
+  $("sbody").innerHTML=view();
+};
+$("sbody").addEventListener("click",e=>{
+  const b=e.target.closest("[data-pw]");if(!b||b.disabled||ZR.tab!=="pw")return;
+  const a=b.dataset.pw;
+  if(a==="type"){S.type=b.dataset.v;rd()}
+  else if(a==="mode"){S.mode=b.dataset.v;rd()}
+  else if(a==="pick"){if(b.classList.contains("lk")){notify("Your pick is locked for this round.");return}if(!PF.u){closeSet();pfMode("in");pfOpen("Log in to predict and win.");return}S.pick[S.mode+S.type]=b.dataset.id;zDraw()}
+  else if(a==="lock")lock();
+  else if(a==="login"){closeSet();pfMode("in");pfOpen("Log in to predict and win.")}
+  else if(a==="wd"){const k=calc();if(k.pay&&k.amount>0&&!k.done)sheet(k)}
+});
+
+/* countdown + start/stop live listeners */
+setInterval(()=>{
+  const on=B.classList.contains("set-on")&&ZR.tab==="pw";
+  if(!on){if(S.on){S.on=false;unsub()}return}
+  if(!S.subs.length||S.day!==dk(kg())||S.uid!==(PF.u?PF.u.uid:""))sub();
+  const el=$("pw-cd");if(!el)return;
+  const ms=S.cdTo-Date.now();
+  if(ms<=0){rd();return}
+  const s=Math.floor(ms/1000),hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;
+  el.textContent=(hh?hh+"h ":"")+P2(mm)+"m "+P2(ss)+"s";
+},1000);
+
+/* ---------- 10) menu row in Settings (under "Your earnings") ---------- */
+function inject(){
+  const box=$("hbody");if(!box||$("pwRow"))return;
+  const at=[...box.querySelectorAll(".hr")].find(r=>/your earnings/i.test(r.textContent));
+  const b=document.createElement("button");b.type="button";b.className="hr";b.id="pwRow";
+  b.innerHTML=SV('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/><path d="M12 12l7-7M17 3v4h4"/>')+"<span>Predict &amp; win</span>";
+  b.onclick=()=>zOpen("pw");
+  if(at)at.after(b);else{const h=[...box.querySelectorAll("h3.zh")].find(x=>x.textContent==="App");h?box.insertBefore(b,h):box.appendChild(b)}
+}
+new MutationObserver(inject).observe($("hbody"),{childList:true});
+inject();
 })();
 </script>
 </body>
