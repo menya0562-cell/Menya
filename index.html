@@ -2830,11 +2830,11 @@ async function loadTv(){
   const add=(name,url,icon,home)=>{
     const k=(name||"").toLowerCase();
     if(!k||!url||seen.has(k))return;
-    if(location.protocol==="https:"&&url.startsWith("http:"))return;
+    if(location.protocol==="https:"&&url.startsWith("http:"))url="https:"+url.slice(5);
     seen.add(k);
     out.push({id:"tv:"+url,type:"tv",cat:"rw",name,url,icon:icon||"",home:home||"",meta:"TV channel"});
   };
-  let lg={},api=null;
+  let lg={},api=null;try{lg=(JSON.parse(localStorage.getItem("rwapi")||"{}").logos)||{}}catch(e){}BACKUP_TV.forEach(([n,u])=>add(n,u,lg[LOGO_FIX[n]],BACKUP_HOME[n]));
   const apiP=rwApi().catch(()=>null);
   try{const c=JSON.parse(localStorage.getItem("rwapi")||"null");if(c&&c.streams){api=c;lg=c.logos||{}}}catch(e){}
   for(const u of TV){
@@ -2871,7 +2871,7 @@ function play(i){
 try{gtag("event","play_channel",{channel_name:s.name,channel_type:s.type,channel_category:s.cat||"radio"})}catch(e){}
   const isHls=/\.m3u8/i.test(s.url);
   if(isHls&&window.Hls&&Hls.isSupported()&&!au.canPlayType("application/vnd.apple.mpegurl")){
-    hls = new Hls({ startLevel: 0, startFragPrefetch: true, capLevelOnFPSDrop: true, capLevelToPlayerSize: true, abrBandWidthFactor: 0.7, abrBandWidthUpFactor: 0.5, maxBufferLength: s.type==="tv"?24:30, maxMaxBufferLength: s.type==="tv"?40:60, maxBufferSize: 20*1000*1000, backBufferLength: 5, maxBufferHole: 0.5, nudgeMaxRetry: 8, manifestLoadingMaxRetry: 1, manifestLoadingTimeOut: 7000, manifestLoadingRetryDelay: 500, levelLoadingMaxRetry: 2, levelLoadingTimeOut: 7000, fragLoadingMaxRetry: 4, fragLoadingTimeOut: 12000 });
+    hls = new Hls({ startLevel: 0, startFragPrefetch: true, capLevelOnFPSDrop: true, capLevelToPlayerSize: true, abrBandWidthFactor: 0.7, abrBandWidthUpFactor: 0.5, maxBufferLength: s.type==="tv"?24:30, maxMaxBufferLength: s.type==="tv"?40:60, maxBufferSize: 20*1000*1000, backBufferLength: 5, maxBufferHole: 0.5, nudgeMaxRetry: 8, manifestLoadingMaxRetry: 3, levelLoadingMaxRetry: 4, fragLoadingMaxRetry: 6 });
 hls.on(Hls.Events.FRAG_LOADED, () => { rec = 0 });
 hls.on(Hls.Events.MANIFEST_PARSED, () => {
   if (s.type !== "tv") return;
@@ -2886,13 +2886,14 @@ hls.on(Hls.Events.MANIFEST_PARSED, () => {
       dbg("HLS "+d.type+" / "+d.details+(d.response?" HTTP "+d.response.code:""));
       if(!d.fatal)return;
       if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&rec<2){rec++;hls.recoverMediaError();return}
+      if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&rec<9&&/^(manifest|level|frag)LoadError$/.test(d.details)&&!(d.response&&d.response.code)){rec=9;hls.destroy();hls=null;au.removeAttribute("crossorigin");au.src=s.url;au.play().catch(()=>{});return}
       if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&rec<3){rec++;hls.startLoad();return}
       if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&rec<9){rec=9;hls.destroy();hls=null;au.src=s.url;au.play().catch(()=>{});return}
       fail(i);
     });
     hls.loadSource(s.url);hls.attachMedia(au);
   }else{au._nocors=false;let nc=false;try{const m=JSON.parse(localStorage.getItem("nocors")||"{}");nc=Date.now()-(m[new URL(s.url).host]||0)<6048e5}catch(e){}if(s.type==="radio"&&!nc)au.crossOrigin="anonymous";else{au._nocors=nc;au.removeAttribute("crossorigin")}au.src=s.url}
-  clearTimeout(wd);wd=setTimeout(()=>{if(cur===i&&au.readyState<3)fail(i)},18000);
+  clearTimeout(wd);wd=setTimeout(()=>{if(cur===i&&au.readyState<3)fail(i)},25000);
   au.play().catch(()=>{});
   if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:"Menya",artwork:s.icon?[{src:s.icon}]:[]})}
   render();
@@ -4604,8 +4605,8 @@ $("pset").addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropaga
 <script>
 /* ===== TV AUTO-RETRY: slow channels (RTV, KC2...) connect on their own ===== */
 (()=>{
-  const R={n:0,t:0,w:0,p:false,quiet:false};
-  const MAX=4;          // retries before showing the error
+  const R=window.TVR={n:0,t:0,w:0,p:false,quiet:false};
+  const MAX=3;          // retries before showing the error
   const WAIT=9000;      // ms to wait for each try before retrying
   const oPlay=play,oFail=fail,oChat=chatSwitch,oWs=window.waitStart;
 
@@ -4614,12 +4615,12 @@ $("pset").addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropaga
   chatSwitch=function(){if(!R.quiet)return oChat.apply(this,arguments)};
   if(oWs)window.waitStart=function(){if(!R.quiet)return oWs.apply(this,arguments)};
 
-  const isTv=i=>{const s=all[i];return !!s&&s.type==="tv"};
+  const isTv=i=>{const s=all[i];return !!s};
 
   function arm(i){
     clearTimeout(R.t);
     if(!isTv(i))return;
-    R.t=setTimeout(()=>{if(cur===i&&au.readyState<3)retry(i)},WAIT);
+    R.t=setTimeout(()=>{if(cur===i&&au.readyState<3)retry(i)},R.n>0?18000:WAIT);
   }
 
   function retry(i){
@@ -4794,6 +4795,31 @@ $("pset").addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropaga
     return x;
   };
   render=function(){if(hold)return;return r0.apply(this,arguments)};
+})();
+/* ===== AUTO-RECONNECT: a stream that stops mid-play comes back on its own ===== */
+(()=>{
+  let st=0,n=0,ok=0,last=-2,good=false;
+  au.addEventListener("playing",()=>{good=true});
+  setInterval(()=>{
+    if(cur!==last){last=cur;st=0;n=0;ok=0;good=false}
+    const s=cur>=0?all[cur]:null;
+    if(!s||!good||au.paused||document.hidden){st=0;return}
+    if(au.readyState>=3){st=0;if(++ok>=60){n=0;ok=0}return}
+    ok=0;
+    if(++st>=(s.type==="tv"?20:12)){st=0;if(n<5){n++;good=false;dbg("RECONNECT "+s.name);play(cur)}}
+  },1000);
+})();
+/* ===== SMART PATIENCE: first try fast, retries patient ===== */
+(()=>{
+  const wrap=()=>{
+    const H=window.Hls;if(!H||H._smart)return;
+    class SH extends H{constructor(c){
+      const p=window.TVR&&window.TVR.n>0;
+      super(Object.assign({},c,p?{manifestLoadingMaxRetry:3,manifestLoadingTimeOut:20000,levelLoadingMaxRetry:4,levelLoadingTimeOut:20000,fragLoadingMaxRetry:6,fragLoadingTimeOut:30000}:{}));
+    }}
+    SH._smart=true;window.Hls=SH;
+  };
+  const o=play;play=function(){wrap();return o.apply(this,arguments)};
 })();
 /* ===== SHARE LINKS THAT WORK FOR PEOPLE IN OTHER COUNTRIES ===== */
 const SH=new URLSearchParams(location.search);   /* read the link before the app clears it */
