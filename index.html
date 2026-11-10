@@ -489,7 +489,7 @@ body:not(:has(#menu)) .main .two{width:100%;max-width:440px;margin:0 auto;paddin
 .jn-st li{display:flex;align-items:center;gap:12px;font:400 15px/22px var(--font);color:var(--mute)}
 .jn-st b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font:600 13px/1 var(--font)}
 .jn .f{border:1px solid var(--divider);border-radius:16px;padding:18px!important;gap:16px}
-.jn #bid{letter-spacing:.14em;font-weight:600;text-transform:uppercase}
+#bid{letter-spacing:.14em;font-weight:600;text-transform:uppercase}
 .ck.done .ck-d{background:var(--good);opacity:1}
 .ck-b:disabled{opacity:.5;cursor:default}
 </style>
@@ -762,11 +762,13 @@ let HS='',HK='',HB=0;
 const hsnap=()=>{const f=document.querySelector('form.f');return D?{k:'p',page,bw:window.bpWho||'',ss:window.setSub||''}:{k:'a',av:authView,at:authTab,ap:window.acctPick?1:0,j:localStorage.bb_join||'',pe:localStorage.bb_pers||'',st:f&&f.classList.contains('s2')?2:1}};
 const hist=()=>{if(HB)return;const s=hsnap(),g=JSON.stringify(s);if(g===HS)return;const rep=!HS||s.k!==HK;HS=g;HK=s.k;history[rep?'replaceState':'pushState'](s,'')};
 addEventListener('popstate',e=>{const s=e.state;if(!s)return;
- if(D){if(s.k!=='p')return;page=s.page;window.bpWho=s.bw;window.setSub=s.ss||''}
- else{if(s.k!=='a')return;authView=s.av;authTab=s.at;window.acctPick=s.ap;if(s.j)localStorage.bb_join=s.j;else localStorage.removeItem('bb_join');if(s.pe)localStorage.bb_pers=s.pe;else localStorage.removeItem('bb_pers')}
+ if(D){if(s.k!=='p')return history.back();page=s.page;window.bpWho=s.bw;window.setSub=s.ss||''}
+ else{if(s.k!=='a')return history.back();authView=s.av;authTab=s.at;window.acctPick=s.ap;if(s.j)localStorage.bb_join=s.j;else localStorage.removeItem('bb_join');if(s.pe)localStorage.bb_pers=s.pe;else localStorage.removeItem('bb_pers')}
  HB=1;HS=JSON.stringify(s);HK=s.k;render();
  if(!D&&s.st===2){const f=document.querySelector('form.f');f&&f.classList.replace('s1','s2')}
  HB=0});
+addEventListener('pageshow',e=>{if(e.persisted&&D&&!localStorage.getItem(SK)){tw.forEach(f=>f());tw=[];me=D=null;authTab='in';authView='land';render()}});
+addEventListener('storage',e=>{if(e.key===SK&&!e.newValue&&D){tw.forEach(f=>f());tw=[];me=D=null;authTab='in';authView='land';render()}});
 const tm=()=>{$('menu').classList.toggle('open');$('mback').classList.toggle('open')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('menu')&&$('menu').classList.contains('open'))tm()});
 function bindCountry(){const s=$('ctry'),c=$('cur');if(s&&c){const f=()=>c.value=s.selectedOptions[0].dataset.c;s.onchange=f;f()}}
@@ -819,7 +821,7 @@ if(!WE)return h+clockBox()+viewOnly(P,c);
  return h+`${clockBox()}<h2>Add a sale</h2><form class="f" onsubmit="return F.wkSale(event)"><div><label>Item</label><select name="pid" id="wsp" onchange="F.wkPrice()" required>${o}</select></div><div class="r2"><div><label>Quantity</label><input name="qty" type="number" min="0.01" step="any" value="1" required></div><div><label>Price each (${esc(c)})</label><input name="price" id="wspr" type="number" min="0" step="any" value="${P[0]?P[0].price:''}" required></div></div><div><label>Date</label><input name="date" type="date" value="${d}" required></div><input type="hidden" name="pay" value="cash"><button class="btn">Send sale</button></form>
 <h2>Customer takes on credit</h2><form class="f" onsubmit="return F.wkCredit(event)"><div><label>Customer name</label><input name="cust" autocomplete="off" required></div><div><label>Item</label><select name="pid" onchange="{const p=(WT.products||[]).find(x=>x.id===this.value);if(p)$('wcpr').value=p.price}" required>${o}</select></div><div class="r2"><div><label>Quantity</label><input name="qty" type="number" min="0.01" step="any" value="1" required></div><div><label>Price each (${esc(c)})</label><input name="price" id="wcpr" type="number" min="0" step="any" value="${P[0]?P[0].price:''}" required></div></div><div class="r2"><div><label>Date</label><input name="date" type="date" value="${d}" required></div><div><label>Pay by (optional)</label><input name="due" type="date"></div></div><button class="btn">Send to owner</button></form>${owedBox()}<h2>Report a damaged item</h2><form class="f" onsubmit="return F.wkDmg(event)"><div><label>Item</label><select name="pid" required>${o}</select></div><div class="r2"><div><label>Quantity</label><input name="qty" type="number" min="0.01" step="any" value="1" required></div><div><label>Date</label><input name="date" type="date" value="${d}" required></div></div><div><label>Reason</label><input name="why"></div><button class="btn">Send</button></form>
 <h2>Sent from this phone</h2>${tbl(['Date','Item','#Qty','Type'],[...D.sales.map(x=>({...x,k:'Sale'})),...D.damages.map(x=>({...x,k:'Damaged'}))].sort((a,b)=>a.date<b.date?1:-1).slice(0,30).map(x=>`<tr><td>${x.date}</td><td>${esc(x.name)}</td><td class="n">${x.qty}</td><td>${x.k}</td></tr>`),'Nothing sent yet.')}`},
-join() { const c = localStorage.bb_join; return `<div class="two"><div class="jn"><div class="jn-ic">${sIc('team')}</div><h1>Join your team</h1><p class="jn-s">Ask your boss for the <b>Business ID</b>. Send your request and the owner will approve you.</p><ol class="jn-st"><li><b>1</b><span>Fill in your details</span></li><li><b>2</b><span>Owner approves you</span></li><li><b>3</b><span>Clock in and send your work</span></li></ol><form class="f" onsubmit="return F.joinGo(event)"><div><label>Your full name</label><input name="name" required></div><div><label>Email</label><input name="email" type="email" autocomplete="email" required></div><div><label>Password (6+ characters)</label><input name="pw" type="password" minlength="6" autocomplete="current-password" required></div><div><label>Business ID</label><input name="bid" id="bid" value="${c&&c.length>1?esc(c):''}" autocomplete="off" required></div><button class="btn big">Send request to join</button></form><p class="sw"><a href="#" onclick="F.joinCancel();return false">Back</a></p></div></div>` },
+join() { const c = localStorage.bb_join; return `<div class="two"><p class="lead">Ask your boss for the <b>Business ID</b>. Send your request and the owner will approve you.</p><form class="f" onsubmit="return F.joinGo(event)"><div><label>Your full name</label><input name="name" required></div><div class="r2"><div><label>Email</label><input name="email" type="email" autocomplete="email" required></div><div><label>Password (6+ characters)</label><input name="pw" type="password" minlength="6" autocomplete="current-password" required></div></div><div><label>Business ID</label><input name="bid" id="bid" value="${c&&c.length>1?esc(c):''}" autocomplete="off" required></div><button class="btn">Send request to join</button><p class="sw"><a href="#" onclick="F.joinCancel();return false">Back</a></p></form></div>` },
  joinOld2() { const c = localStorage.bb_join; return`<div class="two"><form class="f" onsubmit="return F.joinGo(event)"><div class="st1"><p class="lead">Enter <b>your name</b>, <b>email</b>, a <b>password</b> and the <b>Business ID</b> your boss gave you. The owner must approve you before you can start.</p><h3>Join as a worker</h3><div><label>Your full name</label><input name="name" required></div><div class="r2"><div><label>Email</label><input name="email" type="email" autocomplete="email" required></div><div><label>Password (6+ characters)</label><input name="pw" type="password" minlength="6" autocomplete="current-password" required></div></div><div><label>Business ID</label><input name="bid" value="${c&&c.length>1?esc(c):''}" autocapitalize="characters" autocomplete="off" required></div><button class="btn">Send request</button></div></form><p class="sw"><a href="#" onclick="F.joinCancel();return false">Back</a></p></div>`},
 bizpro(){const o=db.u[me].own;if(!o)return`<h1>Business Pro</h1><p>Turn on Team first so workers can join, clock in and send their work.</p><button class="btn sm" onclick="go('workers')">Open Workers</button>`;
  const P=window.bpP||'month',t=today(),bk=n=>{const d=new Date();d.setDate(d.getDate()-n);return dstr(d.getTime())},f=P==='today'?t:P==='week'?bk(6):P==='month'?mstart():'0000-01-01',inr=d=>d>=f&&d<=t,at=D.att||[],nm=s=>s&&s.includes(' · ')?s.split(' · ').pop():'',S={};
@@ -1056,7 +1058,47 @@ padd(e,k){e.preventDefault();const v=fd(e),P=D.pers,a=+v.amt;if(!(a>0))return fa
 pneedAdd(e){e.preventDefault();const v=fd(e);D.pers.need.push({id:uid(),name:v.name.trim(),amt:+v.amt||0,done:false});save();toast('Added');render();return false},
 async pbuy(id){const x=D.pers.need.find(y=>y.id===id);if(!x||!await dlg({title:'Mark as bought?',text:'It will be added to your expenses so your totals stay right.',ok:'Yes, bought'}))return;x.done=true;D.pers.out.push({id:uid(),date:today(),amt:x.amt,cat:'Other',note:x.name});save();toast('Saved · Added to expenses');render()},
 async pdel(k,id){if(!await dlg({title:'Delete this?',text:'This entry will be removed and your totals will be updated.',ok:'Delete',danger:true}))return;D.pers[k]=D.pers[k].filter(x=>x.id!==id);save();toast('Deleted');render()},
-psum(){if(planKey()==='free')return dlg({title:'Download is part of Personal Pro',text:'Get Personal Pro to download your summary and back up your records.',ok:'See price'}).then(r=>{if(r)sGo('plan')});const P=D.pers,q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s)&&isNaN(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},row=r=>r.map(q).join(','),sum=r=>r.reduce((t,x)=>t+(+x.amt||0),0),mo={},desc=(x,y)=>x.date<y.date?1:-1;
+async psum(){if(planKey()==='free')return dlg({title:'Download is part of Personal Pro',text:'Get Personal Pro to download your summary and back up your records.',ok:'See price'}).then(r=>{if(r)sGo('plan')});
+ if(!window.jspdf||!window.jspdf.jsPDF)return toast('No internet. Connect once to make the PDF');
+ try{
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4'}),c=C(),t=today(),P=D.pers,
+ z=s=>String(s??'').replace(/[\u202f\u00a0]/g,' ').replace(/[^\x20-\xFF\u2013\u2014\u2018\u2019\u201C\u201D]/g,'?'),
+ sum=r=>r.reduce((s,x)=>s+(+x.amt||0),0),desc=(x,y)=>x.date<y.date?1:-1,mo={};
+ P.in.forEach(x=>{const k=x.date.slice(0,7);(mo[k]=mo[k]||{i:0,o:0}).i+=x.amt});
+ P.out.forEach(x=>{const k=x.date.slice(0,7);(mo[k]=mo[k]||{i:0,o:0}).o+=x.amt});
+ const cat=P.out.reduce((o,x)=>(o[x.cat||'Other']=(o[x.cat||'Other']||0)+x.amt,o),{}),ti=sum(P.in),to=sum(P.out),tn=sum(P.need.filter(x=>!x.done));
+ let started=false;
+ const S=(title,head,body,nums=[],foot)=>{
+  let y=started?doc.lastAutoTable.finalY+38:112;
+  if(y>680){doc.addPage();y=56}
+  doc.setFontSize(14);doc.setTextColor(17,19,23);doc.text(z(title),40,y);
+  const cs={},al=i=>nums.includes(i)?'right':'left',has=body.length>0;nums.forEach(i=>cs[i]={halign:'right'});
+  doc.autoTable({startY:y+10,theme:'grid',
+   head:[head.map((h,i)=>({content:z(h).toUpperCase(),styles:{halign:al(i)}}))],
+   body:has?body.map(r=>r.map(z)):[[{content:'Nothing here yet.',colSpan:head.length,styles:{halign:'left',textColor:[110,118,132]}}]],
+   foot:has&&foot?[foot.map((f,i)=>({content:z(f),styles:{halign:al(i)}}))]:undefined,
+   styles:{fontSize:9.5,cellPadding:{top:7,bottom:7,left:8,right:8},textColor:[17,19,23],lineColor:[225,228,233],lineWidth:.7,valign:'middle'},
+   headStyles:{fillColor:[244,245,247],textColor:[100,108,122],fontStyle:'bold',fontSize:8},
+   footStyles:{fillColor:[244,245,247],textColor:[17,19,23],fontStyle:'bold'},
+   alternateRowStyles:{fillColor:[255,255,255]},
+   columnStyles:cs,margin:{left:40,right:40},
+   didParseCell:d=>{if(d.section==='body'&&nums.includes(d.column.index)&&/^-\d/.test(String(d.cell.raw)))d.cell.styles.textColor=[200,30,30]}});
+  started=true};
+ doc.setFontSize(22);doc.setTextColor(17,19,23);doc.text(z((db.u[me]||{}).name||'Biz Books'),40,54);
+ doc.setFontSize(10);doc.setTextColor(100);doc.text(z('My money summary · '+t+' · amounts in '+c),40,70);
+ S('Totals',['Item','Amount'],[['Money earned',m(ti)],['Money spent',m(to)],['Balance',m(ti-to)],['Still needed',m(tn)]],[1]);
+ const mk=Object.keys(mo).sort();
+ S('By month',['Month','Earned','Spent','Left'],mk.map(k=>[k,m(mo[k].i),m(mo[k].o),m(mo[k].i-mo[k].o)]),[1,2,3],['Total',m(ti),m(to),m(ti-to)]);
+ S('Spending by category',['Category','Amount'],Object.entries(cat).sort((x,y)=>y[1]-x[1]).map(([k,v])=>[k,m(v)]),[1],['Total',m(to)]);
+ S('Money earned',['Date','From','Amount'],[...P.in].sort(desc).map(x=>[x.date,x.who,m(x.amt)]),[2],['','Total',m(ti)]);
+ S('Money spent',['Date','Category','What for','Amount'],[...P.out].sort(desc).map(x=>[x.date,x.cat,x.note,m(x.amt)]),[3],['','','Total',m(to)]);
+ S('What I need',['Item','Cost','Status'],P.need.map(x=>[x.name,m(x.amt),x.done?'Bought':'Still needed']),[1]);
+ const n=doc.internal.getNumberOfPages();
+ for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text('Page '+i+' of '+n,doc.internal.pageSize.getWidth()/2,820,{align:'center'})}
+ doc.save('my-money-summary-'+t+'.pdf');toast('Saved · PDF downloaded')
+ }catch(x){console.error(x);toast('Could not make the PDF')}
+},
+psumOld(){if(planKey()==='free')return dlg({title:'Download is part of Personal Pro',text:'Get Personal Pro to download your summary and back up your records.',ok:'See price'}).then(r=>{if(r)sGo('plan')});const P=D.pers,q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s)&&isNaN(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},row=r=>r.map(q).join(','),sum=r=>r.reduce((t,x)=>t+(+x.amt||0),0),mo={},desc=(x,y)=>x.date<y.date?1:-1;
  P.in.forEach(x=>{const k=x.date.slice(0,7);(mo[k]=mo[k]||{i:0,o:0}).i+=x.amt});
  P.out.forEach(x=>{const k=x.date.slice(0,7);(mo[k]=mo[k]||{i:0,o:0}).o+=x.amt});
  const cat=P.out.reduce((o,x)=>(o[x.cat]=(o[x.cat]||0)+x.amt,o),{});
