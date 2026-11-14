@@ -821,6 +821,52 @@ body.stage-on #ppb{display:grid}
 .sysr button:last-child{background:rgba(0,0,0,.08);color:inherit}
 .sysb small{display:block;margin-top:6px;font-size:11px;opacity:.6}
 
+/* Channel notice opens as its own bottom screen */
+html body #chat #sysmsg:not([hidden]){
+  position:fixed !important;inset:0 !important;z-index:60 !important;order:0 !important;
+  display:flex !important;align-items:flex-end;justify-content:center;
+  margin:0 !important;padding:0 !important;max-height:none !important;overflow:visible !important;
+  border:0 !important;background:rgba(0,0,0,.45);
+}
+html body #chat #sysmsg:not([hidden]) .cav{display:none}
+html body #chat #sysmsg:not([hidden]) .sysb{
+  width:100%;max-width:560px !important;box-sizing:border-box;
+  background:var(--bg);color:var(--ink);
+  border-radius:24px 24px 0 0;
+  padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));
+  max-height:70vh;overflow-y:auto;
+  box-shadow:0 -8px 30px rgba(0,0,0,.18);
+  animation:sysUp .22s ease-out;
+}
+html body #chat #sysmsg:not([hidden]) .sysb b{font:600 20px/26px var(--font);margin-bottom:8px}
+html body #chat #sysmsg:not([hidden]) .sysb p{font:400 15px/22px var(--font);color:var(--mute);margin:0 0 6px}
+html body #chat #sysmsg:not([hidden]) .sysr{margin-top:16px;gap:10px}
+html body #chat #sysmsg:not([hidden]) .sysr button{flex:1;height:48px;border-radius:14px;font-size:16px}
+html body #chat #sysmsg:not([hidden]) .sysb small{text-align:center;margin-top:12px}
+/* Channel notice: shows inside the page under the title. No popup */
+html body #chat #chead{order:-3 !important}
+html body #chat #cmedia{order:-2 !important}
+html body #chat #sysmsg:not([hidden]){
+  position:static !important;inset:auto !important;z-index:auto !important;order:-1 !important;
+  display:flex !important;flex-direction:column;align-items:stretch;justify-content:flex-start;
+  margin:0 !important;padding:12px 14px !important;max-height:none !important;overflow:visible !important;
+  background:var(--bg) !important;border:0 !important;
+}
+html body #chat #sysmsg:not([hidden]) .cav{display:none}
+html body #chat #sysmsg:not([hidden]) .sysb{
+  width:100%;max-width:none !important;box-sizing:border-box;background:var(--tint);
+  border-radius:16px;padding:16px !important;max-height:none;overflow:visible;box-shadow:none;animation:none;
+}
+html body #chat #sysmsg:not([hidden]) .sysb b{font:600 18px/24px var(--font);margin-bottom:6px}
+html body #chat #sysmsg:not([hidden]) .sysb p{font:400 15px/22px var(--font);color:var(--mute);margin:0 0 4px}
+html body #chat #sysmsg:not([hidden]) .sysr{margin-top:14px;gap:10px}
+html body #chat #sysmsg:not([hidden]) .sysr button{flex:1;height:46px;border-radius:12px;font-size:16px}
+html body #chat #sysmsg:not([hidden]) .sysb small{text-align:center;margin-top:10px}
+
+/* On the "Create a private room" screen, the notice replaces it while showing */
+html body.chat-off #chat:not([data-mode="group"]):has(#sysmsg:not([hidden])) #cnote{display:none !important}
+html body.chat-off #chat:not([data-mode="group"]) #sysmsg:not([hidden]){flex:1 1 auto}
+
 /* Failure notice: pinned under the channel title, above messages and the input */
 html body #chat #chead{order:-3 !important}
 html body #chat #cmedia{order:-2 !important}
@@ -1190,6 +1236,7 @@ body.chat-off #chat:not([data-mode="group"]) #chead{border-bottom:0 !important}
   .brand{order:1 !important;position:static !important;transform:none !important;margin-right:auto !important}
   #mbtn{display:grid;order:9;color:var(--ink)}
   #mbtn:active{background:var(--tint)}
+  #mbtn[aria-expanded="true"]::after{display:none !important}
   #mbtn.dot::after{content:"";position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;
     background:var(--live);border:2px solid var(--bg)}
 
@@ -3385,11 +3432,89 @@ function tellWhy(s){
   e.hidden=false;
   e.innerHTML='<div class="cav">M</div><div class="sysb"><b>'+esc(r[0])+'</b><p>'+esc(r[1])+'</p><p>'+esc(r[2])+'</p><div class="sysr"><button type="button" id="sysretry">Try again</button><button type="button" id="sysclose">Dismiss</button></div><small>Only you can see this</small></div>';
   $("sysretry").onclick=()=>{hideWhy();if(cur>=0)play(cur)};
-  $("sysclose").onclick=hideWhy;
+  $("sysclose").onclick = hideWhy;
+  e.onclick = ev => { if (ev.target === e) hideWhy() };
   const m=$("cmsgs");if(m)m.scrollTop=m.scrollHeight;
 }
 au.addEventListener("playing",hideWhy);
 /* ===== END WHY IT FAILED ===== */
+/* ===== FAILED SCREEN: shown inside the player when a channel or station will not play ===== */
+(()=>{
+  const st=document.createElement("style");
+  st.textContent=`
+#failcard{position:fixed;left:0;right:0;top:0;height:var(--tvh,56.25vw);z-index:55;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:14px;padding:50px 16px 12px;color:#fff;background:radial-gradient(120% 100% at 50% 0%,#2b303b 0%,#14171d 62%,#0c0e12 100%);pointer-events:none;overflow:hidden}
+#failcard[hidden],body:not(.stage-on) #failcard{display:none !important}
+body.stage-on[data-stype="radio"] #failcard{z-index:51;background:transparent}
+body:has(#failcard:not([hidden])) #sinfo{display:none !important}
+body:has(#failcard:not([hidden])) #sw{visibility:hidden !important}
+body:has(#failcard:not([hidden])) #recbtn,
+body:has(#failcard:not([hidden])) #wait,
+body:has(#failcard:not([hidden])) #rvfb{display:none !important}
+#failcard svg{flex:none;width:84px;height:70px;overflow:visible}
+#failcard .fct{min-width:0;max-width:260px;text-align:left}
+#failcard h3{margin:0 0 4px;font:600 16px/21px var(--font,system-ui,sans-serif);color:#fff}
+#failcard p{margin:0;font:400 13px/18px var(--font,system-ui,sans-serif);color:rgba(255,255,255,.78)}
+#failcard .fcb{display:flex;gap:8px;margin-top:10px;pointer-events:auto}
+#failcard button{height:34px;padding:0 14px;border-radius:999px;font:600 13px/34px var(--font,system-ui,sans-serif);white-space:nowrap}
+#fcretry{background:#fff;color:#111}
+#fcalts{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}
+#failcard .fcl path{animation:fcL 2.2s ease-in-out infinite}
+#failcard .fcl path:nth-child(2){animation-delay:.25s}
+#failcard .fcl path:nth-child(3){animation-delay:.5s}
+#failcard .fcr path{stroke-dasharray:2 7;animation:fcR 1.7s steps(1) infinite}
+#failcard .fcr path:nth-child(2){animation-delay:.4s}
+#failcard .fcr path:nth-child(3){animation-delay:.9s}
+#failcard .fcx{transform-box:fill-box;transform-origin:center;animation:fcPop .5s cubic-bezier(.3,1.6,.5,1) both,fcShake 3.2s 1s ease-in-out infinite}
+@keyframes fcL{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes fcR{0%{opacity:.5}30%{opacity:.08}55%{opacity:.4}80%{opacity:.12}100%{opacity:.5}}
+@keyframes fcPop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes fcShake{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(-9deg)}94%{transform:rotate(9deg)}97%{transform:rotate(-5deg)}}
+@media (prefers-reduced-motion:reduce){#failcard *{animation:none !important}}
+`;
+  document.head.appendChild(st);
+
+  const SVG=`<svg viewBox="0 0 120 100" aria-hidden="true" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g class="fcl"><path d="M48.4 36.2A18 18 0 0 0 48.4 63.8"/><path d="M39.4 25.5A32 32 0 0 0 39.4 74.5"/><path d="M30.4 14.8A46 46 0 0 0 30.4 85.2"/></g>
+<g class="fcr"><path d="M71.6 36.2A18 18 0 0 1 71.6 63.8"/><path d="M80.6 25.5A32 32 0 0 1 80.6 74.5"/><path d="M89.6 14.8A46 46 0 0 1 89.6 85.2"/></g>
+<path d="M53 41V59L66 50Z" stroke-width="5"/>
+<g class="fcx"><circle cx="92" cy="78" r="15" fill="#e5322d" stroke="#14171d" stroke-width="4"/><path d="M86 72L98 84M98 72L86 84" stroke-width="3.5"/></g></svg>`;
+
+  function reasonOf(){
+    const h=window.lastHls||"",code=(h.match(/HTTP (\d+)/)||[])[1]||"",ec=au.error?au.error.code:0;
+    if(!navigator.onLine)return "your phone is offline";
+    if(code==="404"||code==="410")return "it moved or removed its stream link";
+    if(code==="401"||code==="403")return "it does not allow playback from your place or from this website";
+    if(/^5/.test(code))return "its server is having trouble right now";
+    if(/bufferStalled|fragParsing|bufferAppend|codec|mediaError/i.test(h)||ec===3)return "its stream format is not supported on your phone";
+    if(/manifestLoad|levelLoad|fragLoad|Network/i.test(h)||ec===2)return "it may be off air, or your connection is too weak";
+    if(ec===4)return "it is offline or uses a format your phone cannot play";
+    return "nothing arrived for a while, so it may be off air";
+  }
+  const card=()=>{
+    let e=document.getElementById("failcard");if(e)return e;
+    e=document.createElement("div");e.id="failcard";e.hidden=true;
+    e.innerHTML=SVG+'<div class="fct"><h3 id="fct"></h3><p id="fcw"></p><p id="fca">You can see other alternatives.</p><div class="fcb"><button type="button" id="fcretry">Try again</button><button type="button" id="fcalts">See alternatives</button></div></div>';
+    document.body.appendChild(e);
+    document.getElementById("fcretry").onclick=()=>{e.hidden=true;if(cur>=0)play(cur)};
+    document.getElementById("fcalts").onclick=()=>{e.hidden=true;if(window.closeStage)closeStage()};
+    return e;
+  };
+  const hide=()=>{const e=document.getElementById("failcard");if(e)e.hidden=true};
+  window.menyaFail=function(s){
+    if(!document.body.classList.contains("stage-on"))return;
+    s=s||(cur>=0?all[cur]:null);if(!s)return;
+    const e=card(),what=s.type==="tv"?"channel":"station",why=reasonOf();
+    document.getElementById("fct").textContent="This "+what+" is not working";
+    document.getElementById("fcw").textContent="Because "+why+".";
+    document.getElementById("fca").hidden=!!s.room;
+    document.getElementById("fcalts").hidden=!!s.room;
+    e.hidden=false;
+  };
+  au.addEventListener("playing",hide);
+  au.addEventListener("loadstart",hide);
+  const _p=play;play=function(){hide();return _p.apply(this,arguments)};
+  new MutationObserver(()=>{if(!document.body.classList.contains("stage-on"))hide()}).observe(document.body,{attributes:true,attributeFilter:["class"]});
+})();
 /* ===== BACKGROUND PLAY ===== */
 let tvAuto=false,want=false;
 au.addEventListener("play",()=>{want=true});
@@ -3951,6 +4076,54 @@ function zDraw(){
   document.querySelectorAll("[data-z]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.z===ZR.tab));
   $("sbody").innerHTML=ZR.tab==="nt"?zNt():ZR.tab==="pr"?zPr():zFr();
 }
+/* ===== ROOM GUIDELINES: its own screen ===== */
+(()=>{
+  const RG=[
+    ["Invite only","Only people with your room link can join. Share it with friends you know, and never post it publicly."],
+    ["Be respectful","No bullying, threats, hate speech or harassment. Everyone in a room is a guest."],
+    ["Keep it safe","No sexual content, graphic violence, or anything illegal. Do not share other people's private details."],
+    ["Protect your privacy","Never share passwords, bank or mobile money details, or your address in a room."],
+    ["No spam","Do not flood the chat, advertise, or send scams or suspicious links."],
+    ["Messages stay on your phone", "Room messages are saved only on your own phone, never loaded from a server. You see messages sent while you are in the room. Anything sent while you were away cannot be loaded later, so you will not see it."],
+    ["Clearing your data", "If you clear your browser data or reinstall the app, your saved messages are gone and cannot be brought back."],
+    ["Room limits","Free accounts can have up to 3 rooms. Messages can be up to 300 characters."],
+    ["You are in control","The owner can delete a room at any time, which closes it for everyone. You can leave a room whenever you want."],
+    ["What happens if rules are broken","Menya may remove rooms that break these guidelines."]
+  ];
+  const ROW='<h3 class="zh">Room guidelines</h3><button class="zr" type="button" data-gd="1"><div class="zav ic">'+I_LK+'</div><div class="zgrow"><b>Read the room guidelines</b><small>Simple rules to keep rooms safe and friendly</small></div><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+  const SHIELD='<svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 6l20 7v15c0 14-8.5 25-20 30C20.5 53 12 42 12 28V13z"/><path d="M23 32l6 6 12-13"/></svg>';
+
+  /* Private rooms screen: drop any old long list, add one row */
+  const oFr=zFr;
+  zFr=function(){
+    let h=oFr.apply(this,arguments);
+    const i=h.indexOf('<h3 class="zh">Room guidelines</h3>');
+    if(i>-1)h=h.slice(0,i);
+    return h+ROW;
+  };
+
+  /* The guidelines screen */
+  function gview(){
+    return '<div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 20px"><div style="color:var(--ink)">'+SHIELD+'</div><h3 class="zh" style="margin:12px 0 4px">Keep rooms safe and friendly</h3><p class="zsub">These simple rules apply to everyone in a private room.</p></div>'
+      +RG.map((g,k)=>'<div class="zr" style="cursor:default;align-items:flex-start"><div class="zav ic" style="flex:none;font:600 15px/1 var(--font)">'+(k+1)+'</div><div class="zgrow"><b style="white-space:normal">'+g[0]+'</b><small style="white-space:normal">'+g[1]+'</small></div></div>').join("");
+  }
+  const oDraw=zDraw;
+  zDraw=function(){
+    if(!document.body.classList.contains("set-on"))return;
+    if(ZR.tab!=="gd")return oDraw.apply(this,arguments);
+    const h=document.querySelector("#set .zh0 b");if(h)h.textContent="Room guidelines";
+    const sb=document.getElementById("sbody");sb.innerHTML=gview();sb.scrollTop=0;
+    const sc=document.getElementById("set");if(sc)sc.scrollTop=0;
+  };
+  document.getElementById("sbody").addEventListener("click",e=>{
+    if(e.target.closest("[data-gd]")){ZR.tab="gd";zDraw()}
+  });
+  /* back arrow: from guidelines go to Private rooms first */
+  const mb=document.getElementById("mbtn");
+  if(mb)mb.addEventListener("click",e=>{
+    if(document.body.classList.contains("set-on")&&ZR.tab==="gd"){e.stopImmediatePropagation();e.preventDefault();ZR.tab="fr";zDraw()}
+  },true);
+})();
 function zBuy(){
   if(!PF.u){closeSet();pfMode("in");pfOpen("Log in to get Menya Premium.");return}
   const y=ZR.plan==="y";
@@ -4444,6 +4617,8 @@ if (bd.classList.contains("chat-open")) {
 
   function setMenu(open){
     menu.hidden=!open;mbtn.setAttribute("aria-expanded",open);
+    mbtn.querySelector("svg").innerHTML=open?'<path d="M15 5l-7 7 7 7"/>':'<path d="M4 9h16M4 15h16"/>';
+    mbtn.setAttribute("aria-label",open?"Back":"Menu");
     if(open){try{setNotes(false)}catch(e){}}
   }
   function place(){
@@ -4887,7 +5062,7 @@ $("pset").addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropaga
 
   /* run only after the LAST failure (after the auto-retry gave up) */
   const oTell=tellWhy;
-  tellWhy=function(){finalHit=true;return oTell.apply(this,arguments)};
+  tellWhy=function(s){finalHit=false;try{window.menyaFail(s)}catch(e){}};
   const oFail=fail;
   fail=function(i){
     finalHit=false;
@@ -12069,6 +12244,37 @@ body.ovl:not(.stage-on):not(.group-on) #lfs>h2{visibility:hidden !important}
     B.classList.toggle("ovl",L.some(c=>B.classList.contains(c))||!!(l&&l.classList.contains("on")));
   };
   new MutationObserver(upd).observe(B,{attributes:true,attributeFilter:["class"]});
+  { /* back arrow instead of the two lines on every full screen */
+    const mb=document.getElementById("mbtn");
+    if(mb){
+      const ARROW='<path d="M15 5l-7 7 7 7"/>',LINES='<path d="M4 9h16M4 15h16"/>';
+      const stl=document.createElement("style");
+      stl.textContent="#mbtn.fullback::after{display:none !important}";
+      document.head.appendChild(stl);
+      const isFull=()=>B.classList.contains("ovl")&&!B.classList.contains("stage-on")&&!B.classList.contains("group-on");
+      const sync=()=>{
+        const full=isFull(),open=mb.getAttribute("aria-expanded")==="true",svg=mb.querySelector("svg");
+        mb.classList.toggle("fullback",full||open);
+        if(svg)svg.innerHTML=(full||open)?ARROW:LINES;
+        mb.setAttribute("aria-label",(full||open)?"Back":"Menu");
+      };
+      new MutationObserver(sync).observe(B,{attributes:true,attributeFilter:["class"]});
+      new MutationObserver(sync).observe(mb,{attributes:true,attributeFilter:["aria-expanded"]});
+      mb.addEventListener("click",e=>{
+        if(!isFull()||mb.getAttribute("aria-expanded")==="true")return;
+        e.stopImmediatePropagation();e.preventDefault();
+        const lf=document.getElementById("lfs");if(lf)lf.classList.remove("on");
+        try{if(B.classList.contains("set-on"))closeSet()}catch(x){}
+        try{if(B.classList.contains("prof-on"))pfClose()}catch(x){}
+        if(isFull()){
+          const bk=[...document.querySelectorAll('button[aria-label="Back"],button[aria-label="Close"]')]
+            .find(b=>b.id!=="cback"&&b.id!=="mbtn"&&b.offsetParent!==null);
+          if(bk)bk.click();
+        }
+      },true);
+      sync();
+    }
+  }
   const l=document.getElementById("lfs");
   if(l)new MutationObserver(upd).observe(l,{attributes:true,attributeFilter:["class"]});
   upd();
