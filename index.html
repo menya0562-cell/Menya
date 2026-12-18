@@ -433,8 +433,8 @@ mark{background:rgba(255,200,0,.35);color:inherit;border-radius:3px;padding:0 1p
 .cw,.cg{grid-template-columns:repeat(7,minmax(0,1fr))}
 .dy{aspect-ratio:auto;width:100%;min-width:0;height:40px;padding:0}
 .pcard{overflow:hidden;max-width:calc(100vw - 24px)}
-.menu.ow .mi:nth-child(4){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h14v4'/%3E%3Cpath d='M3 7v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2z'/%3E%3Ccircle cx='17' cy='14.5' r='1'/%3E%3C/svg%3E")}
-.menu.ow .mi:nth-child(5){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4'/%3E%3C/svg%3E")}
+.menu.ow .mi:nth-child(4),.bnav.ow .mi:nth-child(4){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h14v4'/%3E%3Cpath d='M3 7v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2z'/%3E%3Ccircle cx='17' cy='14.5' r='1'/%3E%3C/svg%3E")}
+.menu.ow .mi:nth-child(5),.bnav.ow .mi:nth-child(5){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4'/%3E%3C/svg%3E")}
 .gt{display:flex;gap:4px;padding:4px;margin:6px 0 22px;background:var(--tint);border-radius:14px}
 .gt button{flex:1;border:0;background:none;color:var(--mute);font:500 15px/20px var(--font);padding:10px 8px;border-radius:10px;cursor:pointer;white-space:nowrap}
 .gt button.on{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(15,17,21,.14)}
@@ -460,7 +460,7 @@ body:not(:has(#menu)) .main .two{width:100%;max-width:440px;margin:0 auto;paddin
 }
 @media print{.brand{display:none!important}}
 .mi.ins{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/%3E%3C/svg%3E")}
-@media (display-mode: standalone){.mi.th{display:none!important}.mi.out{margin-top:auto}}
+
 /* v12 clock card */
 .ck{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--divider);border-radius:16px;padding:14px 14px 14px 16px;margin:16px 0 8px}
 .ck-l{display:flex;align-items:center;gap:12px;min-width:0}
@@ -501,6 +501,60 @@ body:not(:has(#menu)) .main .two{width:100%;max-width:440px;margin:0 auto;paddin
 @keyframes bcShake{0%,100%{transform:none}15%{transform:translateX(-8px) rotate(-1.5deg)}30%{transform:translateX(7px) rotate(1.5deg)}45%{transform:translateX(-5px) rotate(-1deg)}60%{transform:translateX(4px) rotate(1deg)}75%{transform:translateX(-2px)}}
 @media(prefers-reduced-motion:reduce){.bcard{animation:none}}
 @media print{.bcard{display:none!important}}
+/* ===== bottom nav (mobile only) ===== */
+.bnav{display:none}
+@media(max-width:899px){
+.bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:22;background:var(--bg);border-top:1px solid var(--divider);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+.bnav .mi{flex:1;min-width:0;width:auto;flex-direction:column;justify-content:flex-start;gap:4px;padding:6px 2px;border-radius:10px;text-align:center;color:var(--mute);font:500 10.5px/14px var(--font)}
+.bnav .mi span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bnav .mi::before{width:24px;height:24px}
+.bnav .mi.on{color:var(--ink);font-weight:600}
+.menu .mi:not(.wkm):not(.ins):not(.th):not(.out){display:none}
+.main{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+html body .toast,html body .toast.err{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
+}
+@media print{.bnav{display:none!important}}
+/* ===== analytics overview ===== */
+.an-hero{background:var(--tint);border-radius:16px;padding:20px;margin:12px 0}
+.an-hero small{display:block;color:var(--mute);font:500 14px/20px var(--font)}
+.an-hero strong{display:block;font:700 36px/44px var(--font);letter-spacing:-.02em;word-break:break-word;margin:2px 0 4px}
+.an-hero strong i{font:500 16px/20px var(--font);font-style:normal;color:var(--mute);letter-spacing:0}
+.an-hero p{margin:0 0 16px;color:var(--ink)}
+.an-bar{height:10px;border-radius:99px;background:var(--tint2);overflow:hidden}
+.an-hero .an-bar{background:var(--bg)}
+.an-bar i{display:block;height:100%;border-radius:99px}
+.an-bl{display:flex;justify-content:space-between;gap:8px;margin-top:8px;color:var(--mute);font:400 13px/18px var(--font)}
+.an-k{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.an-d{display:block;margin-top:4px;color:var(--mute);font:500 12px/16px var(--font)}
+.an-ch{display:flex;gap:8px;height:150px;background:var(--tint);border-radius:16px;padding:16px 12px 10px}
+.an-c{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.5}
+.an-c.on{opacity:1}
+.an-p{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px}
+.an-p i{width:40%;max-width:14px;min-height:2px;border-radius:4px 4px 0 0}
+.an-c span{font:500 11px/14px var(--font);color:var(--mute)}
+.an-lg{display:flex;gap:16px;margin-top:8px;color:var(--mute);font:500 12px/16px var(--font)}
+.an-lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.an-cats{display:grid;gap:14px}
+.an-rt{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font:400 15px/20px var(--font)}
+.an-rt b{font-weight:500}
+.an-rt span{color:var(--mute)}
+@media(min-width:900px){.an-hero strong{font-size:44px;line-height:52px}.an-ch{height:200px}}
+.an-ins{display:grid;gap:0}
+.an-i{position:relative;background:none;padding:14px 0;border-bottom:1px solid var(--divider);color:var(--ink);font:400 15px/22px var(--font)}
+.an-i:last-child{border-bottom:0}
+.an-i.g,.an-i.b{padding-left:20px}
+.an-i.g::before,.an-i.b::before{content:"";position:absolute;left:0;top:21px;width:8px;height:8px;border-radius:50%;background:var(--good)}
+.an-i.b::before{background:var(--bad)}
+.an-n{margin-top:12px;font:400 12px/18px var(--font)}
+.an-st{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--bg)}
+.an-st i{display:block;height:100%}
+.an-sl{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:10px;color:var(--mute);font:400 13px/18px var(--font)}
+.an-sl i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.an-t{background:var(--tint);border-radius:14px;padding:4px 16px}
+.an-t div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--divider)}
+.an-t div:last-child{border-bottom:0}
+.an-t span{color:var(--mute);font:400 14px/20px var(--font)}
+.an-t b{font:600 16px/22px var(--font)}
 </style>
 <script>try{var _ST=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(localStorage.bb_theme==='black'){document.documentElement.dataset.theme='black';document.getElementById('tc').content='#000000'}}catch(e){}</script></head>
 <body>
@@ -746,7 +800,7 @@ const grpOf=p=>Object.keys(GROUPS).find(k=>GROUPS[k].some(x=>x[0]===p))||p;
 const tabBar=()=>{const g=GROUPS[grpOf(page)];if(!g||isW()||isP())return'';return`<div class="gt">${g.map(([k,n])=>`<button class="${page===k?'on':''}" onclick="go('${k}')">${n}</button>`).join('')}</div>`};
 function render(){if(!D&&authView==='land')authView='form';if(isP()&&!PPAGES.some(p=>p[0]===page))page='pov';
  $('who').innerHTML=D?`<button class="mbtn" onclick="tm()" aria-label="Menu"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`:'';
- $('nav').innerHTML=D?`<div class="mback" id="mback" onclick="tm()"></div><div class="menu${!isW()&&!isP()?' ow':''}" id="menu">${(isW()?WPAGES:isP()?PPAGES:PAGES).map(([k,n])=>`<button class="mi ${grpOf(page)===k?'on':''}" onclick="go('${k}')">${n}</button>`).join('')}${(db.u[me]||{}).own?`<button class="mi wkm ${page==='workers'||page==='bizpro'?'on':''}" onclick="go('workers')">Team<span id="wkb">${TM.filter(w=>w.status==='pending').length?' ('+TM.filter(w=>w.status==='pending').length+')':''}</span></button>`:''}${isW()&&!isInst()?`<button class="mi ins" onclick="$('menu').classList.remove('open');$('mback').classList.remove('open');F.install()">Install app</button>`:''}<button class="mi th${document.documentElement.dataset.theme==='black'?' sun':''}" onclick="setTheme(document.documentElement.dataset.theme==='black'?'light':'black');render()">${document.documentElement.dataset.theme==='black'?'Light theme':'Black theme'}</button><button class="mi out" onclick="F.logout()">Log out</button></div>`:'';
+ $('nav').innerHTML=D?`<div class="mback" id="mback" onclick="tm()"></div><div class="menu${!isW()&&!isP()?' ow':''}" id="menu">${(isW()?WPAGES:isP()?PPAGES:PAGES).map(([k,n])=>`<button class="mi ${grpOf(page)===k?'on':''}" onclick="go('${k}')">${n}</button>`).join('')}${(db.u[me]||{}).own?`<button class="mi wkm ${page==='workers'||page==='bizpro'?'on':''}" onclick="go('workers')">Team<span id="wkb">${TM.filter(w=>w.status==='pending').length?' ('+TM.filter(w=>w.status==='pending').length+')':''}</span></button>`:''}${isW()&&!isInst()?`<button class="mi ins" onclick="$('menu').classList.remove('open');$('mback').classList.remove('open');F.install()">Install app</button>`:''}<button class="mi th${document.documentElement.dataset.theme==='black'?' sun':''}" onclick="setTheme(document.documentElement.dataset.theme==='black'?'light':'black');render()">${document.documentElement.dataset.theme==='black'?'Light theme':'Black theme'}</button><button class="mi out" onclick="F.logout()">Log out</button></div><nav class="bnav${!isW()&&!isP()?' ow':''}">${(isW()?WPAGES:isP()?PPAGES:PAGES).map(([k,n])=>`<button class="mi ${grpOf(page)===k?'on':''}" onclick="go('${k}')"><span>${({'Money earned':'Earned','Money spent':'Spent'})[n]||n}</span></button>`).join('')}</nav>`:'';
  $('app').innerHTML=D?tabBar()+V[isW()?'wk':page]():V.auth();$('app').dataset.v=D?'':(localStorage.bb_join||localStorage.bb_pers?'join':authView);document.querySelector('.hdr b').textContent=!D&&authView==='form'?(localStorage.bb_join?'Join a team':localStorage.bb_pers?'Create your account':authTab==='in'?'Log in to your account':'Create your account'):'Menya Books';
  if(!D)bindCountry();
  window.scrollTo(0,0);skin();hist()}
@@ -855,7 +909,49 @@ bizpro(){const o=db.u[me].own;if(!o)return`<h1>Business Pro</h1><p>Turn on Team 
  const W=TM.some(x=>x.id===window.bpWho)?window.bpWho:'';if(W)return bpStats(W);
  const t=today(),at=D.att||[],roster=TM.filter(w=>w.status==='approved').map(w=>{const r=[...at].reverse().find(y=>y.wid===w.id&&(!y.outAt||y.date===t));const s=!r?'Not clocked in':!r.outAt?'At work since '+hm(r.inAt)+(r.date!==t?' ('+r.date+')':''):'Left at '+hm(r.outAt)+' · '+((r.outAt-r.inAt)/36e5).toFixed(1)+' h';return`<div class="wk" onclick="window.bpWho='${w.id}';render()" style="cursor:pointer"><div class="wk-a">${esc(w.name.trim().charAt(0))}</div><div class="wk-i"><b>${esc(w.name)}</b><small>${s}</small></div></div>`});
  return`<h1>Business Pro</h1>${planCard()}${roster.length?'':bpEmpty()}<div${roster.length?'':' hidden'}><h2 class="st-g">At work today</h2>${roster.join('')}<h2 class="st-g">Worker stats</h2><div class="sr${window.bpQ?' has':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bps" type="search" placeholder="Search workers" autocomplete="off" value="${esc(window.bpQ||'')}" oninput="bpSr(this.value)"><button type="button" class="sr-x" aria-label="Clear" onclick="bpSr('');$('bps').focus()">×</button></div><div id="bpres">${bpList()}</div></div>`},
-pov(){const ym=window.pm||today().slice(0,7),P=D.pers,sum=a=>a.reduce((t,x)=>t+(+x.amt||0),0),inM=P.in.filter(x=>x.date.slice(0,7)===ym),outM=P.out.filter(x=>x.date.slice(0,7)===ym),ei=sum(inM),eo=sum(outM),bal=sum(P.in)-sum(P.out),nt=sum(P.need.filter(x=>!x.done)),lab=new Date(ym+'-01T00:00:00').toLocaleDateString([],{month:'long',year:'numeric'}),by={};
+pov(){const ym=window.pm||today().slice(0,7),pv=mshift(ym,-1),P=D.pers,sum=a=>a.reduce((t,x)=>t+(+x.amt||0),0),mo=(a,k)=>sum(a.filter(x=>x.date.slice(0,7)===k)),now=today(),cur=ym===now.slice(0,7),dim=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate(),dy=cur?+now.slice(8):dim,part=cur&&dy<dim,pd=cur?dy:99,mp=a=>sum(a.filter(x=>x.date.slice(0,7)===pv&&+x.date.slice(8,10)<=pd)),ei=mo(P.in,ym),eo=mo(P.out,ym),left=ei-eo,bal=sum(P.in)-sum(P.out),nt=sum(P.need.filter(x=>!x.done)),pi=mp(P.in),po=mp(P.out),lab=new Date(ym+'-01T00:00:00').toLocaleDateString([],{month:'long',year:'numeric'}),cl=n=>n<0?'var(--bad)':'var(--good)',mc=n=>m(n)+' '+esc(C()),than=part?'the same days last month':'last month',chg=(a,b,badUp)=>{if(!ei&&!eo)return'';if(!b)return a?'<span class="an-d">New this month</span>':'';const p=Math.round((a-b)/b*100);if(!p)return'<span class="an-d">Same as '+than+'</span>';const up=p>0,bad=badUp?up:!up;return`<span class="an-d" style="color:${bad?'var(--bad)':'var(--good)'}">${up?'▲':'▼'} ${Math.abs(p)}% vs ${than}</span>`},by={};
+ P.out.filter(x=>x.date.slice(0,7)===ym).forEach(x=>by[x.cat]=(by[x.cat]||0)+x.amt);
+ const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]),top=cats[0],rate=ei>0?Math.round(left/ei*100):0,used=ei>0?Math.min(100,Math.round(eo/ei*100)):(eo>0?100:0),msg=ei<=0&&eo<=0?'No activity this month yet.':ei<=0?'You spent money but recorded no income.':left>=0?`You kept <b>${rate}%</b> of what you earned.`:`You spent <b>${Math.round(eo/ei*100)}%</b> of what you earned, <b>${m(-left)}</b> more than came in.`,tr=[];
+ for(let i=5;i>=0;i--){const k=mshift(ym,-i);tr.push({k,i:mo(P.in,k),o:mo(P.out,k)})}
+ const mx=Math.max(1,...tr.map(x=>Math.max(x.i,x.o))),mn=k=>new Date(k+'-01T00:00:00').toLocaleDateString([],{month:'short'}),
+ big=P.out.filter(x=>x.date.slice(0,7)===ym).sort((a,b)=>b.amt-a.amt)[0],sp=tr.filter(x=>x.o>0).slice(-3),avM=sp.length?sp.reduce((t,x)=>t+x.o,0)/sp.length:0,avg=eo/Math.max(1,dy),ins=[],adv=[];
+ if(ei<=0&&eo<=0)ins.push(['n','Nothing is recorded for '+lab+' yet. Add your income and spending to see insights.']);
+ else{
+  if(eo>0)ins.push(['n',`You spend about <b>${mc(avg)}</b> a day.`+(part?` At this pace ${lab} ends near <b>${mc(avg*dim)}</b> spent, and you have earned ${mc(ei)} so far.`:'')]);
+  if(po>0&&eo>0){const d=eo-po,p=Math.round(Math.abs(d)/po*100);ins.push([d>0?'b':'g',`Spending is <b>${mc(Math.abs(d))}</b> (${p}%) ${d>0?'higher':'lower'} than ${than}.`])}
+  if(pi>0&&ei>0){const d=ei-pi,p=Math.round(Math.abs(d)/pi*100);ins.push([d>=0?'g':'b',`Income is <b>${mc(Math.abs(d))}</b> (${p}%) ${d>=0?'higher':'lower'} than ${than}.`])}
+  if(top&&eo>0)ins.push([top[1]/eo>.5?'b':'n',`<b>${esc(top[0])}</b> is your biggest category at <b>${Math.round(top[1]/eo*100)}%</b> of spending (${mc(top[1])}).`]);
+  if(big&&P.out.filter(x=>x.date.slice(0,7)===ym).length>1)ins.push(['n',`Your largest single expense was <b>${mc(big.amt)}</b> on ${esc(big.cat)}${big.note?' ('+esc(big.note)+')':''}.`])}
+ if(ei<=0&&eo<=0)adv.push('Record every income and expense for a few weeks. The advice gets sharper with more data.');
+ else{
+  if(left<0){adv.push(`You are <b>${mc(-left)}</b> over your income this month.`+(part?' If more income is still coming, this may improve. If not, close':' Close')+' the gap by trimming spending rather than drawing down savings month after month.');
+   if(top)adv.push(`Start with <b>${esc(top[0])}</b>. Cutting it by a fifth would save about <b>${mc(top[1]*.2)}</b>.`);
+   if(bal>0)adv.push(`If every month looked like this one, your balance of ${mc(bal)} would last about <b>${(bal/-left).toFixed(1)} months</b>.`)}
+  else{adv.push(rate<10?`You kept only <b>${rate}%</b> of your income. A common target is 10 to 20%. Set that amount aside as soon as money comes in.`:`You kept <b>${rate}%</b>, which is a healthy margin. Move part of it to savings as soon as money comes in, before it gets spent.`);
+   if(top&&eo>0&&top[1]/eo>.5)adv.push(`<b>${esc(top[0])}</b> takes ${Math.round(top[1]/eo*100)}% of your spending. When one category is this large, a small change there makes the biggest difference.`)}
+  if(po>0&&eo>po*1.2)adv.push(`Spending is up ${Math.round((eo-po)/po*100)}% compared with ${than}. Check recent entries for anything avoidable.`);
+  if(avM>0){const tg=avM*3;adv.push(bal>=tg?`Your balance covers about <b>${(bal/avM).toFixed(1)} months</b> of spending, so a 3-month emergency cushion is in place.`:bal>0?`Build an emergency cushion of about <b>${mc(tg)}</b> (3 months of spending). You are at ${Math.round(bal/tg*100)}% of it.`:'Your balance is not positive. Rebuilding a small cushion should come before new spending.')}
+  if(nt>0)adv.push(bal>=nt?`Your balance covers your whole needs list (${mc(nt)}). Buy by priority and avoid adding extras.`:`Your needs list (${mc(nt)}) is more than your balance. Rank it, buy the essentials first, and set aside about <b>${mc(nt-bal)}</b> for the rest.`)}
+ return`<h1>Hello, ${esc(db.u[me].name.split(' ')[0])}</h1><div style="display:flex;align-items:center;gap:12px;margin:8px 0"><button class="dots" style="margin-left:-10px" onclick="window.pm=mshift('${ym}',-1);render()">‹</button><b>${lab}</b><button class="dots" onclick="window.pm=mshift('${ym}',1);render()">›</button></div>
+<div class="an-hero"><small>Left this month</small><strong style="color:${cl(left)}">${m(left)} <i>${esc(C())}</i></strong><p>${msg}</p><div class="an-bar"><i style="width:${used}%;background:${left<0?'var(--bad)':'var(--good)'}"></i></div><div class="an-bl"><span>Spent ${used}% of income</span><span>${m(eo)} / ${m(ei)}</span></div></div>
+<div class="an-k"><div class="card"><small>Money earned</small><strong style="color:var(--good)">${m(ei)}</strong>${chg(ei,pi,false)}</div><div class="card"><small>Money spent</small><strong style="color:var(--bad)">${m(eo)}</strong>${chg(eo,po,true)}</div></div>
+<div class="an-k" style="margin-top:12px"><div class="card"><small>Total balance</small><strong style="color:${cl(bal)}">${m(bal)}</strong><span class="an-d">All earned minus all spent</span></div><div class="card"><small>Still needed</small><strong>${m(nt)}</strong><span class="an-d" style="color:${!nt?'var(--mute)':bal>=nt?'var(--good)':'var(--bad)'}">${!nt?'Nothing on your list':bal>=nt?'Covered by your balance':'Short by '+m(nt-bal)}</span></div></div>
+<h2>What your numbers say</h2><div class="an-ins">${ins.map(([t,s])=>`<div class="an-i ${t}">${s}</div>`).join('')}</div>
+<h2>Last 6 months</h2><div class="an-ch">${tr.map(x=>`<div class="an-c${x.k===ym?' on':''}"><div class="an-p"><i style="height:${Math.round(x.i/mx*100)}%;background:var(--good)"></i><i style="height:${Math.round(x.o/mx*100)}%;background:var(--bad)"></i></div><span>${mn(x.k)}</span></div>`).join('')}</div><div class="an-lg"><span><i style="background:var(--good)"></i>Earned</span><span><i style="background:var(--bad)"></i>Spent</span></div>
+<h2>Where your money went</h2>${cats.length?`<div class="an-cats">${cats.map(([c,v],j)=>{const p=Math.round(v/eo*100);return`<div><div class="an-rt"><b>${esc(c)}</b><span>${m(v)} · ${p}%</span></div><div class="an-bar"><i style="width:${p}%;background:${j?'var(--ink)':'var(--bad)'};opacity:${j?Math.max(.25,1-j*.18):1}"></i></div></div>`}).join('')}</div>`:'<p>No spending this month.</p>'}
+<h2>Advice</h2><div class="an-ins">${adv.slice(0,4).map(s=>`<div class="an-i a">${s}</div>`).join('')}</div><p class="an-n">Based only on what you recorded here. General guidance, not professional financial advice.</p>`},
+povV1(){const ym=window.pm||today().slice(0,7),pv=mshift(ym,-1),P=D.pers,sum=a=>a.reduce((t,x)=>t+(+x.amt||0),0),mo=(a,k)=>sum(a.filter(x=>x.date.slice(0,7)===k)),ei=mo(P.in,ym),eo=mo(P.out,ym),left=ei-eo,bal=sum(P.in)-sum(P.out),nt=sum(P.need.filter(x=>!x.done)),pi=mo(P.in,pv),po=mo(P.out,pv),lab=new Date(ym+'-01T00:00:00').toLocaleDateString([],{month:'long',year:'numeric'}),cl=n=>n<0?'var(--bad)':'var(--good)',chg=(a,b,badUp)=>{if(!b)return a?'<span class="an-d">New this month</span>':'';const p=Math.round((a-b)/b*100);if(!p)return'<span class="an-d">Same as last month</span>';const up=p>0,bad=badUp?up:!up;return`<span class="an-d" style="color:${bad?'var(--bad)':'var(--good)'}">${up?'▲':'▼'} ${Math.abs(p)}% vs last month</span>`},by={};
+ P.out.filter(x=>x.date.slice(0,7)===ym).forEach(x=>by[x.cat]=(by[x.cat]||0)+x.amt);
+ const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]),rate=ei>0?Math.round(left/ei*100):0,used=ei>0?Math.min(100,Math.round(eo/ei*100)):(eo>0?100:0),msg=ei<=0&&eo<=0?'No activity this month yet.':ei<=0?'You spent money but recorded no income.':left>=0?`You kept <b>${rate}%</b> of what you earned.`:`You spent <b>${Math.round(eo/ei*100)}%</b> of what you earned, <b>${m(-left)}</b> more than came in.`,tr=[];
+ for(let i=5;i>=0;i--){const k=mshift(ym,-i);tr.push({k,i:mo(P.in,k),o:mo(P.out,k)})}
+ const mx=Math.max(1,...tr.map(x=>Math.max(x.i,x.o))),mn=k=>new Date(k+'-01T00:00:00').toLocaleDateString([],{month:'short'});
+ return`<h1>Hello, ${esc(db.u[me].name.split(' ')[0])}</h1><div style="display:flex;align-items:center;gap:12px;margin:8px 0"><button class="dots" style="margin-left:-10px" onclick="window.pm=mshift('${ym}',-1);render()">‹</button><b>${lab}</b><button class="dots" onclick="window.pm=mshift('${ym}',1);render()">›</button></div>
+<div class="an-hero"><small>Left this month</small><strong style="color:${cl(left)}">${m(left)} <i>${esc(C())}</i></strong><p>${msg}</p><div class="an-bar"><i style="width:${used}%;background:${left<0?'var(--bad)':'var(--good)'}"></i></div><div class="an-bl"><span>Spent ${used}% of income</span><span>${m(eo)} / ${m(ei)}</span></div></div>
+<div class="an-k"><div class="card"><small>Money earned</small><strong style="color:var(--good)">${m(ei)}</strong>${chg(ei,pi,false)}</div><div class="card"><small>Money spent</small><strong style="color:var(--bad)">${m(eo)}</strong>${chg(eo,po,true)}</div></div>
+<div class="an-k" style="margin-top:12px"><div class="card"><small>Total balance</small><strong style="color:${cl(bal)}">${m(bal)}</strong><span class="an-d">All earned minus all spent</span></div><div class="card"><small>Still needed</small><strong>${m(nt)}</strong><span class="an-d" style="color:${!nt?'var(--mute)':bal>=nt?'var(--good)':'var(--bad)'}">${!nt?'Nothing on your list':bal>=nt?'Covered by your balance':'Short by '+m(nt-bal)}</span></div></div>
+<h2>Last 6 months</h2><div class="an-ch">${tr.map(x=>`<div class="an-c${x.k===ym?' on':''}"><div class="an-p"><i style="height:${Math.round(x.i/mx*100)}%;background:var(--good)"></i><i style="height:${Math.round(x.o/mx*100)}%;background:var(--bad)"></i></div><span>${mn(x.k)}</span></div>`).join('')}</div><div class="an-lg"><span><i style="background:var(--good)"></i>Earned</span><span><i style="background:var(--bad)"></i>Spent</span></div>
+<h2>Where your money went</h2>${cats.length?`<div class="an-cats">${cats.map(([c,v],j)=>{const p=Math.round(v/eo*100);return`<div><div class="an-rt"><b>${esc(c)}</b><span>${m(v)} · ${p}%</span></div><div class="an-bar"><i style="width:${p}%;background:${j?'var(--ink)':'var(--bad)'};opacity:${j?Math.max(.25,1-j*.18):1}"></i></div></div>`}).join('')}</div><p style="margin-top:14px"><b>${esc(cats[0][0])}</b> is your biggest cost at ${Math.round(cats[0][1]/eo*100)}% of spending.</p>`:'<p>No spending this month.</p>'}`},
+povOld(){const ym=window.pm||today().slice(0,7),P=D.pers,sum=a=>a.reduce((t,x)=>t+(+x.amt||0),0),inM=P.in.filter(x=>x.date.slice(0,7)===ym),outM=P.out.filter(x=>x.date.slice(0,7)===ym),ei=sum(inM),eo=sum(outM),bal=sum(P.in)-sum(P.out),nt=sum(P.need.filter(x=>!x.done)),lab=new Date(ym+'-01T00:00:00').toLocaleDateString([],{month:'long',year:'numeric'}),by={};
  outM.forEach(x=>by[x.cat]=(by[x.cat]||0)+x.amt);
  const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]),cl=n=>n<0?'var(--bad)':'var(--good)';
  return`<h1>Hello, ${esc(db.u[me].name.split(' ')[0])}</h1><div style="display:flex;align-items:center;gap:12px;margin:8px 0"><button class="dots" style="margin-left:-10px" onclick="window.pm=mshift('${ym}',-1);render()">‹</button><b>${lab}</b><button class="dots" onclick="window.pm=mshift('${ym}',1);render()">›</button></div>
@@ -903,7 +999,56 @@ ${authTab==='in'?`<p class="lead">Log in to your account to <b>continue where yo
 <div><label>Address / town</label><input name="addr"></div><button class="btn">Create account</button><button type="button" class="btn alt" onclick="F.back()">Back</button></div></form><p class="sw">Already have an account? <a href="#" onclick="authTab='in';render();return false">Log in instead</a></p>`}
 </div><div class="feat" style="grid-template-columns:1fr!important;margin-top:0">${[['Register your business in minutes','Create your account and add your business name, type, country, phone, address and tax number. Your currency is set for you, whether you trade in shillings, naira, cedi, rand, francs, dollars or euros. Biz Books works for small businesses in every African country and on every continent.'],['List what you sell','Add every product and service you offer, with what it costs you and the price you sell it at. For products, enter how many you have in stock. Each time you sell or lose an item, your stock goes down automatically, so you always know what is left and what you must buy again.'],['Record what you sold today','Pick the item, enter the quantity and save. Choose cash or mobile money if the customer paid now, or credit if they will pay later. Customers who owe you are kept in one list, and you tap one button when they pay.'],['Record what got damaged or lost','Items break, expire or get stolen. Write them down with the reason, and Biz Books takes them out of your stock and counts the cost as a loss, so your profit shows the truth and not only the good days.'],['See your profit or loss','Your profit is worked out from the numbers you entered: sales, minus the cost of what you sold, minus damaged stock, minus your expenses like rent, transport and wages. Check today, this week, this month or any dates you choose.'],['Keep a proper cashbook','Every sale, expense, loan, stock purchase and withdrawal goes into your cashbook with money in, money out and a running balance. You can always see how much cash you really have, and where the rest went.'],['Get all your financial documents','Income statement, balance sheet, cash flow statement, statement of changes in equity and notes to the financial statements are created from your records. Print them or save them as PDF for a bank, a loan, a tax office, an investor or a visa application.']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div></div>`},
 
-home(){const t=today(),d=st(t,t),mo=st(mstart(),t),b=bal(t),ts=D.sales.filter(x=>x.date===t);
+home(){const t=today(),ym=t.slice(0,7),ms=mstart(),dy=+t.slice(8),dim=new Date(+t.slice(0,4),+t.slice(5,7),0).getDate(),pk=mshift(ym,-1),d=st(t,t),mo=st(ms,t),pv=st(pk+'-01',pk+'-'+t.slice(8)),b=bal(t),ts=D.sales.filter(x=>x.date===t),ns=D.sales.filter(x=>x.date>=ms&&x.date<=t),dmM=D.damages.filter(x=>x.date>=ms&&x.date<=t),mc=n=>esc(C())+' '+m(n),cost=mo.cogs+mo.dmg+mo.exp,base=Math.max(mo.rev,cost),w=v=>base>0?(v/base*100).toFixed(1):0,sh=v=>mo.rev>0?Math.round(v/mo.rev*100):0,nm=sh(mo.net),gm=sh(mo.gross),than='the same days last month',
+ chg=(a,c,badUp)=>{if(!a&&!c)return'';if(!c)return'<span class="an-d">New this month</span>';const p=Math.round((a-c)/c*100);if(!p)return'<span class="an-d">No change vs '+than+'</span>';const up=p>0,bad=badUp?up:!up;return`<span class="an-d" style="color:${bad?'var(--bad)':'var(--good)'}">${up?'▲':'▼'} ${Math.abs(p)}% vs ${than}</span>`},
+ PM={};ns.forEach(x=>{const k=x.pid||x.name,p=D.products.find(y=>y.id===x.pid),o=PM[k]||(PM[k]={n:p?p.name:String(x.name||'Item').split(' · ')[0],rev:0,pr:0,q:0}),a=x.qty*x.price;o.rev+=a;o.pr+=a-x.qty*x.cost;o.q+=x.qty});
+ const pl=Object.values(PM).sort((a,b)=>b.rev-a.rev),bp=[...pl].sort((a,b)=>b.pr-a.pr)[0],wk=pl.filter(o=>mo.rev>0&&o.rev>0&&o.pr/o.rev<.1&&o.rev/mo.rev>=.1)[0],ex=Object.entries(mo.expBy).sort((a,b)=>b[1]-a[1]),
+ DM={};dmM.forEach(x=>{const k=x.pid||x.name,o=DM[k]||(DM[k]={n:x.name,c:0});o.c+=x.qty*x.cost});
+ const dl=Object.values(DM).sort((a,b)=>b.c-a.c),od=crData().filter(y=>y.ow>.005&&y.due&&y.due<t),odA=od.reduce((s,y)=>s+y.ow,0),
+ sw=D.products.filter(p=>p.kind==='product').map(p=>{const u=units(p),o=PM[p.id],r=o?o.q/Math.max(1,dy):0;return{n:p.name,u,days:r>0?u/r:null,sold:!!o}}).filter(x=>x.sold&&(x.u<=0||(x.days!==null&&x.days<=7))).sort((a,b)=>a.u-b.u),tr=[];
+ for(let i=5;i>=0;i--){const k=mshift(ym,-i),s=st(k+'-01',k+'-31');tr.push({k,i:s.rev,o:s.cogs+s.dmg+s.exp})}
+ const mx=Math.max(1,...tr.map(x=>Math.max(x.i,x.o))),mn=k=>new Date(k+'-01T00:00:00').toLocaleDateString([],{month:'short'}),ins=[],adv=[],
+ msg=!mo.rev&&!cost?'No sales or expenses recorded this month yet.':!mo.rev?'You have costs but no sales this month yet.':mo.net>=0?`For every 100 you sell, you keep <b>${nm}</b> as profit.`:`Costs are <b>${sh(cost)}%</b> of your sales, so you are losing <b>${mc(-mo.net)}</b>.`;
+ if(!mo.rev&&!cost)ins.push(['n','Nothing is recorded for this month yet.']);
+ else{
+  if(mo.rev>0){const av=mo.rev/Math.max(1,dy);ins.push(['n',`You made <b>${ns.length}</b> sale(s) this month, about <b>${mc(av)}</b> a day. At this pace the month ends near <b>${mc(av*dim)}</b> in sales.`]);
+   if(pv.rev>0){const df=mo.rev-pv.rev,p=Math.round(Math.abs(df)/pv.rev*100);ins.push([df>=0?'g':'b',`Sales are <b>${mc(Math.abs(df))}</b> (${p}%) ${df>=0?'higher':'lower'} than ${than}.`])}
+   ins.push([nm<0?'b':nm<10?'n':'g',`After the cost of what you sold, you keep <b>${gm}%</b> of sales (gross margin). After damage and expenses you keep <b>${nm}%</b>.`]);
+}
+  if(ex[0]&&mo.exp>0)ins.push(['n',`Your biggest expense is <b>${esc(ex[0][0])}</b>: ${mc(ex[0][1])} (${Math.round(ex[0][1]/mo.exp*100)}% of expenses).`]);
+  if(bp&&bp.pr>0)ins.push(['g',`<b>${esc(bp.n)}</b> earns you the most profit: <b>${mc(bp.pr)}</b> from ${+bp.q.toFixed(2)} sold.`]);
+  if(wk)ins.push(['b',`<b>${esc(wk.n)}</b> brings ${Math.round(wk.rev/mo.rev*100)}% of your sales but keeps only <b>${Math.round(wk.pr/wk.rev*100)}%</b> after its cost. Its price may be too low.`]);
+  if(b.ar>.005)ins.push([odA>0?'b':'n',`Customers owe you <b>${mc(b.ar)}</b>${mo.rev>0?`, about ${Math.round(b.ar/mo.rev*100)}% of this month's sales`:''}.`+(odA>0?` <b>${mc(odA)}</b> of it is overdue (${od.length} customer${od.length>1?'s':''}).`:'')]);
+  if(mo.dmg>0)ins.push(['b',`Damaged items cost you <b>${mc(mo.dmg)}</b>${mo.rev>0?` (${(mo.dmg/mo.rev*100).toFixed(1)}% of sales)`:''}${dl[0]?`. The most affected is <b>${esc(dl[0].n)}</b>`:''}.`]);
+  if(mo.exp>0&&b.cash>0)ins.push(['n',`Your cash in hand would cover about <b>${Math.round(b.cash/(mo.exp/Math.max(1,dy)))} days</b> of expenses at this month's pace.`])}
+ if(!D.products.length)adv.push('Add your products or services first, then record your opening capital in the Cashbook. The analysis needs both.');
+ else if(!mo.rev&&!cost)adv.push('Record every sale and expense, including small ones. The profit figures are only as accurate as your records.');
+ else{
+  if(mo.net<0)adv.push(`You are making a loss of <b>${mc(-mo.net)}</b> this month.`+(mo.rev>0&&mo.cogs/mo.rev>.75?` Stock cost takes ${sh(mo.cogs)}% of your sales, so raise prices a little or buy cheaper.`:ex[0]?` Look at <b>${esc(ex[0][0])}</b> first, your biggest expense.`:' Check that every sale is recorded.'));
+  else if(mo.rev>0&&nm<10)adv.push(`Your profit margin is thin (<b>${nm}%</b>). Raising prices by 5% on your best sellers would add about <b>${mc(mo.rev*.05)}</b> if customers keep buying the same amounts.`);
+  else if(mo.rev>0)adv.push(`Your profit margin is healthy at <b>${nm}%</b>. Keep part of the profit in the business as stock or cash instead of withdrawing all of it.`);
+  if(b.cash<0)adv.push('Your cash is below zero. Something may be missing, so check that your opening capital, loans and payments are in the Cashbook.');
+  if(mo.draw>Math.max(0,mo.net))adv.push(`You withdrew <b>${mc(mo.draw)}</b> as owner drawings, more than this month's profit${mo.net>0?' of '+mc(mo.net):''}. Taking out more than you earn shrinks the business.`);
+  if(odA>0)adv.push(`Follow up the overdue customers first (<b>${mc(odA)}</b>). Ask for part payment now, and give every credit sale a due date.`);
+  else if(mo.rev>0&&b.ar/mo.rev>.3)adv.push(`Customers owe you ${Math.round(b.ar/mo.rev*100)}% of a month's sales. Money owed is not cash, so give credit only to customers who pay on time.`);
+  if(sw.length)adv.push(`Restock <b>${sw.slice(0,3).map(x=>esc(x.n)).join(', ')}</b> soon: they are finished or will run out within about a week.`);
+  if(mo.rev>0&&mo.dmg/mo.rev>.03&&dl[0])adv.push(`Damage is ${(mo.dmg/mo.rev*100).toFixed(1)}% of sales. Check how <b>${esc(dl[0].n)}</b> is stored, or buy it in smaller amounts.`);
+  if(pl.length>1&&mo.rev>0&&pl[0].rev/mo.rev>.5)adv.push(`<b>${esc(pl[0].n)}</b> brings ${sh(pl[0].rev)}% of your sales. If it slows down, your income drops fast, so grow a second strong product.`)}
+ const seg=[['Stock cost',mo.cogs,'var(--ink)',.25],['Damaged',mo.dmg,'var(--bad)',1],['Expenses',mo.exp,'var(--ink)',.55],['Profit',Math.max(0,mo.net),'var(--good)',1]];
+ return`<h1>${esc(D.biz.name)}</h1><p>${esc(D.biz.type)} · ${esc(D.biz.country)} · ${esc(C())} · ${new Date().toDateString()}</p>
+${D.products.length?'':'<p class="card">Start here: add your products or services, then add your opening capital in the Cashbook.</p>'}
+<div class="an-hero"><small>Net profit this month</small><strong style="color:${mo.net<0?'var(--bad)':'var(--good)'}">${m(mo.net)} <i>${esc(C())}</i></strong><p>${msg}</p><div class="an-st">${seg.map(([n,v,c,o])=>`<i style="width:${w(v)}%;background:${c};opacity:${o}"></i>`).join('')}</div><div class="an-sl">${seg.map(([n,v,c,o])=>`<span><i style="background:${c};opacity:${o}"></i>${n} ${sh(v)}%</span>`).join('')}</div></div>
+<div class="an-k"><div class="card"><small>Sales this month</small><strong>${m(mo.rev)}</strong>${chg(mo.rev,pv.rev,false)}</div><div class="card"><small>Expenses this month</small><strong>${m(mo.exp)}</strong>${chg(mo.exp,pv.exp,true)}</div></div>
+<div class="an-k" style="margin-top:12px"><div class="card"><small>Cash in hand</small><strong style="color:${b.cash<0?'var(--bad)':'inherit'}">${m(b.cash)}</strong><span class="an-d">Money you hold now</span></div><div class="card"><small>Owed by customers</small><strong>${m(b.ar)}</strong><span class="an-d" style="color:${odA>0?'var(--bad)':'var(--mute)'}">${odA>0?m(odA)+' overdue':'Nothing overdue'}</span></div></div>
+<h2>Today</h2><div class="an-t"><div><span>Sold</span><b>${m(d.rev)}</b></div><div><span>Profit (before expenses)</span><b style="color:${d.gross-d.dmg<0?'var(--bad)':'inherit'}">${m(d.gross-d.dmg)}</b></div><div><span>Damaged (cost)</span><b>${m(d.dmg)}</b></div></div>
+<p style="margin-top:12px">${ts.length?'Today you made <b>'+ts.length+'</b> sale(s) and sold <b>'+ts.reduce((s,x)=>s+x.qty,0)+'</b> item(s) for <b>'+C()+' '+m(d.rev)+'</b>. You sold: '+ts.map(x=>x.qty+' '+esc(x.name)).join(', ')+'.'+(d.credit>0?' Customers have not paid <b>'+C()+' '+m(d.credit)+'</b> yet.':''):'You have not made any sale today yet.'}</p>
+<h2>What your numbers say</h2><div class="an-ins">${ins.slice(0,9).map(([k,s])=>`<div class="an-i ${k}">${s}</div>`).join('')}</div>
+<h2>Last 6 months</h2><div class="an-ch">${tr.map(x=>`<div class="an-c${x.k===ym?' on':''}"><div class="an-p"><i style="height:${Math.round(x.i/mx*100)}%;background:var(--good)"></i><i style="height:${Math.round(x.o/mx*100)}%;background:var(--bad)"></i></div><span>${mn(x.k)}</span></div>`).join('')}</div><div class="an-lg"><span><i style="background:var(--good)"></i>Sales</span><span><i style="background:var(--bad)"></i>All costs</span></div>
+${pl.length?`<h2>Best sellers this month</h2><div class="an-cats">${pl.slice(0,5).map(o=>{const mg=o.rev>0?Math.round(o.pr/o.rev*100):0;return`<div><div class="an-rt"><b>${esc(o.n)}</b><span>${m(o.rev)} · ${mg}% margin</span></div><div class="an-bar"><i style="width:${Math.max(2,sh(o.rev))}%;background:${mg<10?'var(--bad)':'var(--good)'}"></i></div></div>`}).join('')}</div><p class="an-n">Red means the margin after the product's cost is under 10%.</p>`:''}
+${ex.length?`<h2>Where expenses went</h2><div class="an-cats">${ex.slice(0,5).map(([c,v],j)=>`<div><div class="an-rt"><b>${esc(c)}</b><span>${m(v)} · ${Math.round(v/mo.exp*100)}%</span></div><div class="an-bar"><i style="width:${Math.round(v/mo.exp*100)}%;background:${j?'var(--ink)':'var(--bad)'};opacity:${j?Math.max(.25,1-j*.18):1}"></i></div></div>`).join('')}</div>`:''}
+${sw.length?`<h2>Stock watch</h2><div class="an-ins">${sw.slice(0,5).map(x=>`<div class="an-i ${x.u<=0?'b':'n'}"><b>${esc(x.n)}</b> · ${x.u<=0?'finished':'about '+Math.max(1,Math.ceil(x.days))+' day(s) left ('+(+x.u.toFixed(2))+' in stock)'}</div>`).join('')}</div>`:''}
+<h2>Advice</h2><div class="an-ins">${adv.slice(0,4).map(s=>`<div class="an-i a">${s}</div>`).join('')}</div><p class="an-n">Based on what you've recorded. Not professional advice.</p>`},
+homeOld(){const t=today(),d=st(t,t),mo=st(mstart(),t),b=bal(t),ts=D.sales.filter(x=>x.date===t);
  return`<h1>${esc(D.biz.name)}</h1><p>${esc(D.biz.type)} · ${esc(D.biz.country)} · ${new Date().toDateString()}</p>
 <div class="grid"><div class="card"><small>Sold today</small><strong>${C()} ${m(d.rev)}</strong></div><div class="card"><small>Profit today (before expenses)</small><strong class="${cls(d.gross-d.dmg)}">${C()} ${m(d.gross-d.dmg)}</strong></div><div class="card"><small>Damaged today (cost)</small><strong>${C()} ${m(d.dmg)}</strong></div><div class="card"><small>Cash in hand</small><strong class="${cls(b.cash)}">${C()} ${m(b.cash)}</strong></div></div>
 <h2>This month</h2><div class="grid"><div class="card"><small>Sales</small><strong>${C()} ${m(mo.rev)}</strong></div><div class="card"><small>Expenses</small><strong>${C()} ${m(mo.exp)}</strong></div><div class="card"><small>Net profit / loss</small><strong class="${cls(mo.net)}">${C()} ${m(mo.net)}</strong></div><div class="card"><small>Owed by customers</small><strong>${C()} ${m(b.ar)}</strong></div></div>
@@ -999,7 +1144,7 @@ const isInst=()=>matchMedia('(display-mode: standalone)').matches||navigator.sta
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(r=>{try{if(Notification.permission==='granted'&&r.periodicSync)r.periodicSync.register('bb-daily',{minInterval:12*36e5}).catch(()=>{})}catch(e){}}).catch(()=>{});
 
 const bcHide=()=>{const e=document.getElementById('bcard');if(e)e.remove()};
-const bcShow=()=>{bcHide();let k='';
+const bcShow=()=>{bcHide();let k='';if(!D)return;
  if(!(isInst()||window._bcInst)){if(!sessionStorage.bc_i)k='i'}
  else if('Notification' in window&&Notification.permission==='default'&&!sessionStorage.bc_n)k='n';
  if(!k)return;
@@ -1025,7 +1170,7 @@ async login(e){e.preventDefault();spin(1);const v=fd(e),k=v.email.trim().toLower
 async reset() { const r = await dlg({ title: 'Reset password', text: 'We will email you a link to choose a new password.', ok: 'Send link', fields: [{ label: 'Email', type: 'email' }] }); if (!r) return; try { await bbAuth.sendPasswordResetEmail(r[0].trim()) } catch (x) { return toast(authErr(x)) } toast('Check your email') },
  next() { const f = document.querySelector('form.f');if([...f.querySelectorAll('.st1 input')].every(i=>i.reportValidity())){f.classList.replace('s1','s2');scrollTo(0,0);hist()}},
 back(){document.querySelector('form.f').classList.replace('s2','s1');scrollTo(0,0);hist()},
-enter(k){me=k;D=db.u[k].d;localStorage.setItem(SK,k);page='home';bnInit();render()},
+enter(k){me=k;D=db.u[k].d;localStorage.setItem(SK,k);page='home';bnInit();render();setTimeout(bcShow,2500)},
 async teamOn(){if(!await dlg({title:'Turn on Team?',text:'Your product names and selling prices (not your costs) will be shared so workers can pick items. Workers can only add sales and damaged items, and only after you approve them.',ok:'Turn on'}))return;spin(1);const u=bbAuth.currentUser,code='BB'+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');try{await bbDb.collection('bb_invites').doc(code).set({owner:u.uid,name:D.biz.name});await bbDb.collection('bb_teams').doc(u.uid).set(teamDoc(code));db.u[me].own={code};localStorage.setItem(K,JSON.stringify(db));startTeam();toast('Team is on')}catch(x){toast(authErr(x))}spin(0);render()},
 teamShare(){const l=teamLink();if(navigator.share)navigator.share({title:'Join '+D.biz.name,text:'Join my team on Biz Books',url:l}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(l).then(()=>toast('Link copied'))},
 async teamNew(){if(!await dlg({title:'Make a new Business ID?',text:'The old ID stops working. Approved workers keep working.',ok:'New ID'}))return;spin(1);const u=bbAuth.currentUser,old=db.u[me].own.code,code='BB'+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');try{await bbDb.collection('bb_invites').doc(code).set({owner:u.uid,name:D.biz.name});await bbDb.collection('bb_invites').doc(old).delete();db.u[me].own.code=code;localStorage.setItem(K,JSON.stringify(db));teamPub()}catch(x){return toast(authErr(x))}spin(0);render()},
@@ -1248,7 +1393,7 @@ async wipe(){const r=await dlg({title:'Delete your account?',text:'Your login an
 };
 render();
 if(!sessionStorage.bb_s){sessionStorage.bb_s=1;track('visit')}
-setTimeout(bcShow,1500);
+
 {const jc=new URLSearchParams(location.search).get('join');if(jc){if(!D){localStorage.bb_join=jc;render()}history.replaceState(history.state,'',location.pathname)}}
 bbAuth.onAuthStateChanged(async u=>{
  if(bbBusy)return;
@@ -1258,7 +1403,7 @@ bbAuth.onAuthStateChanged(async u=>{
  const o=db.u[k];
  const swap=!!(c&&(!o||(c._u||0)>((o.d||{})._u||0)));if(c&&(!o||(c._u||0)>((o.d||{})._u||0)))db.u[k]=Object.assign({},o||{},{name:u.displayName||(o&&o.name)||'',d:c,cloud:true},c.pers?{role:'personal'}:{});
  else if(!o){toast('No data for this account on this phone. Turn on Cloud backup on your other phone first, or create a new account.');bbAuth.signOut();return}
- delete db.u[k].h;const fresh=me!==k;me=k;D=db.u[k].d;
+ delete db.u[k].h;const fresh=me!==k;me=k;D=db.u[k].d;setTimeout(bcShow,2500);
  localStorage.setItem(SK,k);localStorage.setItem(K,JSON.stringify(db));
  if(fresh)page='home';spin(0);if(fresh||swap)render();cloud();startTeam();bnInit();
 });
