@@ -277,6 +277,7 @@ body.dj #chart .ch-in,body.pl #chart .ch-in{padding-bottom:260px}
 #bn button{flex:1;border:0;background:none;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;font:500 11px/14px var(--font);padding:4px 0}
 #bn button[aria-current="true"]{color:var(--ink)}
 #player,#dj{bottom:var(--bnh);padding-bottom:12px}
+body:has(#chart.on) #player,body:has(#chart.on) #dj{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .toast{bottom:calc(var(--bnh) + 16px)}
 body.pl .toast,body.dj .toast{bottom:calc(var(--bnh) + 150px)}
 .main{padding-bottom:calc(var(--bnh) + 24px)}
@@ -2573,7 +2574,7 @@ function route(){
 (function(){
   var b=$("shr");
   b.onclick=function(){
-    var u=(location.origin&&location.origin!=="null"?location.origin:"")+(CURPATH||"/")+(window.SHARE_TAIL||"");
+    var p=(CURPATH&&CURPATH!=="/chart")?CURPATH:"/";var u=(location.origin&&location.origin!=="null"?location.origin:"")+p;
     if(navigator.share){navigator.share({title:"menya finder",url:u}).catch(function(){})}
     else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){toast("Link copied")},function(){toast(u)})}
     else toast(u);
