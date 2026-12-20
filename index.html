@@ -3516,5 +3516,104 @@ detectCountry().then(function(c){ if(c) artistsOf([c]); });
 })();
 </script>
 <script>route();</script>
+
+<!-- ===== Firebase Analytics (isolated; never affects the app) ===== -->
+<script type="module">
+(async function(){
+  try{
+    var V="10.12.2";
+    var appM = await import("https://www.gstatic.com/firebasejs/"+V+"/firebase-app.js");
+    var anM  = await import("https://www.gstatic.com/firebasejs/"+V+"/firebase-analytics.js");
+    if(!(await anM.isSupported())) return;
+
+    var app = appM.initializeApp({
+      apiKey: "AIzaSyC8pmK_gQsjFlYID9uwlxoeoUp0NGtmxZQ",
+      authDomain: "sportpre-69123.firebaseapp.com",
+      projectId: "sportpre-69123",
+      storageBucket: "sportpre-69123.firebasestorage.app",
+      messagingSenderId: "210702903592",
+      appId: "1:210702903592:web:63ea951f2243f52de5c81d",
+      measurementId: "G-46Y1K4H98M"
+    }, "menya-analytics");
+    var an = anM.getAnalytics(app);
+
+    function cut(s,n){ return String(s==null?"":s).replace(/\s+/g," ").trim().slice(0,n||100); }
+    function track(name,p){ try{ anM.logEvent(an,name,p||{}); }catch(e){} }
+    function isMedia(t){ return t && t.tagName && /^(AUDIO|VIDEO)$/.test(t.tagName); }
+    function title(){ var pn=document.getElementById("pn"); return cut(pn&&pn.textContent,100); }
+
+    try{ anM.setUserProperties(an,{ app_mode:(matchMedia("(display-mode: standalone)").matches||navigator.standalone)?"installed":"browser" }); }catch(e){}
+
+    /* page / screen changes */
+    var lastPath = location.pathname+location.search;
+    function pv(){
+      var p = location.pathname+location.search;
+      if(p===lastPath) return; lastPath=p;
+      track("page_view",{ page_path:cut(location.pathname), page_location:cut(location.href), page_title:cut(document.title) });
+    }
+    ["pushState","replaceState"].forEach(function(k){
+      var o=history[k];
+      history[k]=function(){ var r=o.apply(this,arguments); setTimeout(pv,0); return r; };
+    });
+    addEventListener("popstate",function(){ setTimeout(pv,0); });
+
+    /* every button / link / chip click */
+    document.addEventListener("click",function(e){
+      try{
+        var t=e.target.closest&&e.target.closest("button,a,[role=button],.chip,[data-m],[onclick]");
+        if(!t) return;
+        track("ui_click",{
+          label:cut(t.getAttribute("aria-label")||t.id||t.textContent,60),
+          element_id:cut(t.id,40),
+          tag:t.tagName.toLowerCase(),
+          page_path:cut(location.pathname,60)
+        });
+      }catch(x){}
+    },true);
+
+    /* searches */
+    function srch(e){
+      if(e.key!=="Enter") return;
+      var v=cut(e.target.value,100); if(!v) return;
+      track("search",{ search_term:v, search_mode:(typeof mode!=="undefined")?cut(mode,20):"" });
+    }
+    ["q","hq"].forEach(function(id){ var el=document.getElementById(id); if(el) el.addEventListener("keydown",srch); });
+
+    /* audio / video: play, finish, fail */
+    var lastSrc="";
+    document.addEventListener("play",function(e){
+      var m=e.target; if(!isMedia(m)) return;
+      var s=m.currentSrc||m.src; if(!s||s===lastSrc) return; lastSrc=s;
+      track("media_play",{ media_type:m.tagName.toLowerCase(), title:title() });
+    },true);
+    document.addEventListener("ended",function(e){
+      if(isMedia(e.target)) track("media_complete",{ media_type:e.target.tagName.toLowerCase(), title:title() });
+    },true);
+    document.addEventListener("error",function(e){
+      var m=e.target; if(isMedia(m)&&(m.currentSrc||m.src)) track("media_error",{ media_type:m.tagName.toLowerCase(), title:title() });
+    },true);
+
+    /* JavaScript errors (max 10 per visit) */
+    var ec=0;
+    addEventListener("error",function(e){
+      if(!e.message||ec++>9) return;
+      track("js_error",{ message:cut(e.message,100), source:cut((e.filename||"").split("/").pop(),40), line:e.lineno||0 });
+    });
+    addEventListener("unhandledrejection",function(e){
+      if(ec++>9) return;
+      track("js_error",{ message:cut((e.reason&&e.reason.message)||e.reason,100), source:"promise" });
+    });
+
+    /* time spent, install, offline */
+    var t0=Date.now();
+    document.addEventListener("visibilitychange",function(){
+      if(document.visibilityState==="hidden") track("time_spent",{ seconds:Math.round((Date.now()-t0)/1000) });
+      else t0=Date.now();
+    });
+    addEventListener("appinstalled",function(){ track("app_installed"); });
+    addEventListener("offline",function(){ track("went_offline"); });
+  }catch(e){ /* analytics must never break the app */ }
+})();
+</script>
 </body>
 </html>
