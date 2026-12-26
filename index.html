@@ -1974,8 +1974,17 @@ function auSearch(q){
     });
 }
 function bkFetch(q,err){
-  return dzSearch(q).catch(function(){return auSearch(q)}).then(function(l){
+  function none(){return []}
+  return Promise.all([dzSearch(q).catch(none),auSearch(q).catch(none)]).then(function(r){
+    var l=[], seen={};
+    function add(x){
+      if(!x) return;
+      var k=((x.trackName||"")+"|"+x.artistName).toLowerCase();
+      if(!seen[k]){seen[k]=1;l.push(x)}
+    }
+    for(var i=0;i<Math.max(r[0].length,r[1].length);i++){add(r[0][i]);add(r[1][i])}
     if(!l.length) throw (err||new Error("empty"));
+    l=l.slice(0,q.n);
     return {resultCount:l.length,results:l,_src:1};
   });
 }
@@ -2009,6 +2018,7 @@ function jget(u){
   return null;
 }
 function jput(u,d){
+  if(d&&d.results&&!d.results.length){delete JC[u];return}
   var o={t:Date.now(),d:d}; JC[u]=o;
   if(d&&d._src) return;               /* backup results: memory only, their links expire */
   try{
@@ -3590,7 +3600,7 @@ if(sh){fetch(DB_URL+"/s/"+sh[1]+".json").then(function(r){return r.json()}).then
 var h=location.hash.match(/^#s=([\w-]+)$/); if(!h) return;
 try{history.replaceState(history.state,"",location.pathname+location.search)}catch(e){}
 var d, ids;
-try{d=dec(h[1]); ids=d.i.map(Number).filter(Boolean).slice(0,20)}catch(e){toast("This surprise link is broken");return}
+try{d=dec(h[1]); ids=d.i.filter(Boolean).slice(0,20)}catch(e){toast("This surprise link is broken");return}
 
 var css=document.createElement("style");
 css.textContent=
@@ -3705,11 +3715,37 @@ function open(){
 }
 function load(){
   var b=$("gO"); b.disabled=true; b.textContent="Loading…";
-  jsonp("https://itunes.apple.com/lookup?id="+ids.join(",")+"&country="+(/^[a-z]{2}$/.test(d.c)?d.c:"us")).then(function(r){
-    songs=ids.map(function(id){return (r.results||[]).filter(function(t){return t.trackId===id&&t.previewUrl})[0]}).filter(Boolean);
-    if(!songs.length) throw 0;
-    b.disabled=false; b.textContent="Open the letter"; b.onclick=open;
-  }).catch(function(){b.disabled=false; b.textContent="Try again"; b.onclick=load});
+  var found={}, c=/^[a-z]{2}$/.test(d.c)?d.c:"us";
+  var num=ids.filter(function(x){return /^\d+$/.test(x)});
+  function apple(list,country){
+    if(!list.length) return Promise.resolve();
+    return _jsonp0("https://itunes.apple.com/lookup?id="+list.join(",")+"&country="+country).then(function(r){
+      (r.results||[]).forEach(function(t){if(t.previewUrl) found[t.trackId]=t});
+    }).catch(function(){});
+  }
+  function add(id,name,artist,url,img){
+    if(url) found[id]={trackId:id,trackName:name,artistName:artist,previewUrl:url,artworkUrl100:img||""};
+  }
+  function backup(id){
+    var s=String(id), k=s.slice(0,2), r=s.slice(2);
+    if(k==="dz") return _jsonp0("https://api.deezer.com/track/"+r+"?output=jsonp").then(function(x){
+      add(id,x.title,x.artist&&x.artist.name,x.preview,x.album&&x.album.cover_medium);
+    }).catch(function(){});
+    if(k==="au") return fetch("https://api.audius.co/v1/tracks/"+r+"?app_name=menyafinder").then(function(x){return x.json()}).then(function(j){
+      var x=j.data;
+      add(id,x.title,x.user&&x.user.name,"https://api.audius.co/v1/tracks/"+r+"/stream?app_name=menyafinder",x.artwork&&x.artwork["150x150"]);
+    }).catch(function(){});
+    return Promise.resolve();
+  }
+  var job=apple(num,c).then(function(){
+    return apple(num.filter(function(x){return !found[x]}),"us");
+  });
+  Promise.all([job].concat(ids.map(backup))).then(function(){
+    songs=ids.map(function(id){return found[id]}).filter(Boolean);
+    b.disabled=false;
+    if(!songs.length){b.textContent="Try again"; b.onclick=load; return}
+    b.textContent="Open the letter"; b.onclick=open;
+  });
 }
 load();
 })();
